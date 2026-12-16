@@ -97,7 +97,7 @@
     /* Standard surface gradient cards */
     .card-grad {
       background: linear-gradient(
-        145deg,
+        100deg,
         var(--surface-card) 0%,
         color-mix(in srgb, var(--brand) 6%, var(--surface-card)) 55%,
         color-mix(in srgb, var(--brand-2) 12%, var(--surface-card)) 100%
@@ -191,71 +191,13 @@
           <!-- Rendered by JS -->
         </div>
 
-        <!-- Right: Quick Theme Swatches + Theme & Colors Popover -->
+        <!-- Right: Personal Settings Button -->
         <div class="flex items-center gap-2.5">
-          <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]">
-            <span class="text-xs text-[var(--ink-muted)] mr-1">Theme:</span>
-            <div id="header-swatches" class="flex items-center gap-1.5"></div>
-          </div>
-
-          <div class="relative">
-            <button id="theme-popover-btn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium transition cursor-pointer">
-              <span id="active-color-dot" class="w-4 h-4 rounded-full border border-black/15 brand-grad-bg"></span>
-              <span>Theme &amp; Colors</span>
-              <svg class="w-3.5 h-3.5 text-[var(--ink-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-
-            <!-- Customizer Popover -->
-            <div id="theme-popover" class="hidden absolute right-0 mt-2 w-80 max-w-[92vw] rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] shadow-xl p-4 z-50 space-y-4">
-              <div class="flex items-center justify-between">
-                <span class="font-semibold text-sm">Customize Colors</span>
-                <button id="theme-popover-close" type="button" class="text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] px-1.5 py-0.5 rounded cursor-pointer">Done</button>
-              </div>
-
-              <div>
-                <div class="text-xs font-medium text-[var(--ink-muted)] mb-2">Color Themes</div>
-                <div id="popover-swatches" class="grid grid-cols-2 gap-2"></div>
-              </div>
-
-              <div class="pt-2 border-t border-[var(--surface-border)] space-y-2">
-                <div class="text-xs font-medium text-[var(--ink-muted)]">Custom Colors</div>
-                <div class="grid grid-cols-2 gap-2">
-                  <label class="space-y-1">
-                    <span class="text-xs text-[var(--ink-muted)] block">Start Color</span>
-                    <div class="flex items-center gap-1.5">
-                      <input id="custom-color-1" type="color" value="#15803d" class="w-8 h-8 rounded-lg border border-[var(--surface-border)] bg-transparent cursor-pointer p-0.5 shrink-0" />
-                      <input id="custom-hex-1" type="text" value="#15803D" maxlength="7" class="w-full min-w-0 px-2 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs font-mono uppercase" />
-                    </div>
-                  </label>
-                  <label class="space-y-1">
-                    <span class="text-xs text-[var(--ink-muted)] block">End Color</span>
-                    <div class="flex items-center gap-1.5">
-                      <input id="custom-color-2" type="color" value="#0d9488" class="w-8 h-8 rounded-lg border border-[var(--surface-border)] bg-transparent cursor-pointer p-0.5 shrink-0" />
-                      <input id="custom-hex-2" type="text" value="#0D9488" maxlength="7" class="w-full min-w-0 px-2 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs font-mono uppercase" />
-                    </div>
-                  </label>
-                </div>
-              </div>
-
-              <div class="pt-2 border-t border-[var(--surface-border)]">
-                <div class="text-xs font-medium text-[var(--ink-muted)] mb-2">Card Style</div>
-                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--surface-muted)] border border-[var(--surface-border)]">
-                  <button type="button" data-card-choice="soft" class="card-style-btn px-2 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Soft</button>
-                  <button type="button" data-card-choice="bold" class="card-style-btn px-2 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Vibrant</button>
-                  <button type="button" data-card-choice="flat" class="card-style-btn px-2 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Clean</button>
-                </div>
-              </div>
-
-              <div class="pt-2 border-t border-[var(--surface-border)]">
-                <div class="text-xs font-medium text-[var(--ink-muted)] mb-2">Display Mode</div>
-                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--surface-muted)] border border-[var(--surface-border)]">
-                  <button type="button" data-surface-choice="auto" class="surface-btn px-2 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Auto</button>
-                  <button type="button" data-surface-choice="light" class="surface-btn px-2 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Light</button>
-                  <button type="button" data-surface-choice="dark" class="surface-btn px-2 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Dark</button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <button id="open-settings-btn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium transition cursor-pointer">
+            <span class="w-3.5 h-3.5 rounded-full border border-black/15 brand-grad-bg shrink-0"></span>
+            <svg class="w-3.5 h-3.5 text-current opacity-80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+          </button>
         </div>
       </div>
     </header>
@@ -280,6 +222,14 @@
           <div id="sidebar-context-card" class="rounded-2xl border card-grad p-3.5 space-y-2 shadow-sm">
             <!-- Rendered by JS -->
           </div>
+
+          <button id="sidebar-settings-btn" type="button" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-card)]">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span class="truncate">Settings</span>
+            </span>
+            <span class="w-3.5 h-3.5 rounded-full border border-white/40 brand-grad-bg shrink-0"></span>
+          </button>
         </div>
 
         <div class="rounded-2xl border card-grad p-3.5 space-y-1 shadow-sm">
@@ -363,9 +313,16 @@
       }
 
       const PRIORITY_RANK = { Critical: 4, High: 3, Medium: 2, Low: 1 };
+      const DEFAULT_PREFS = { brand1: "#15803d", brand2: "#0d9488", cardStyle: "soft", surfaceMode: "light" };
+      const STORAGE_PREFS_KEY = "obparks_user_prefs_v1";
+      const STORAGE_USER_KEY = "obparks_last_user_v1";
 
       const state = {
         portal: "team", // "team" | "dept" | "manager"
+        showSettings: false,
+        hasUnsavedSettings: false,
+        userPrefsMap: {},
+
         teamTab: "opened", // "opened" | "new"
         teamStatusFilter: "all", // "all" | "Not Started" | "In Progress" | "Paused" | "Done" | "overdue"
         teamDeptFilter: "all",
@@ -687,6 +644,85 @@
         }, 4000);
       }
 
+      function loadAllSavedPrefs() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_PREFS_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function persistAllSavedPrefs(map) {
+        try {
+          window.localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(map));
+        } catch (err) {
+          // Safe fallback when storage is unavailable
+        }
+      }
+
+      function loadLastUser() {
+        try {
+          return window.localStorage.getItem(STORAGE_USER_KEY) || "";
+        } catch (err) {
+          return "";
+        }
+      }
+
+      function persistLastUser(name) {
+        try {
+          window.localStorage.setItem(STORAGE_USER_KEY, name);
+        } catch (err) {
+          // Safe fallback when storage is unavailable
+        }
+      }
+
+      function getSavedPrefs(staffName) {
+        const entry = (state.userPrefsMap && state.userPrefsMap[staffName]) || {};
+        return {
+          brand1: entry.brand1 || DEFAULT_PREFS.brand1,
+          brand2: entry.brand2 || DEFAULT_PREFS.brand2,
+          cardStyle: entry.cardStyle || DEFAULT_PREFS.cardStyle,
+          surfaceMode: entry.surfaceMode || DEFAULT_PREFS.surfaceMode
+        };
+      }
+
+      function loadUserPrefsIntoState(staffName) {
+        const prefs = getSavedPrefs(staffName);
+        state.brand1 = prefs.brand1;
+        state.brand2 = prefs.brand2;
+        state.cardStyle = prefs.cardStyle;
+        state.surfaceMode = prefs.surfaceMode;
+        state.hasUnsavedSettings = false;
+      }
+
+      function isPrefsDirty() {
+        const saved = getSavedPrefs(state.currentStaff);
+        return (
+          state.brand1.toLowerCase() !== saved.brand1.toLowerCase() ||
+          state.brand2.toLowerCase() !== saved.brand2.toLowerCase() ||
+          state.cardStyle !== saved.cardStyle ||
+          state.surfaceMode !== saved.surfaceMode
+        );
+      }
+
+      function discardUnsavedSettings() {
+        loadUserPrefsIntoState(state.currentStaff);
+      }
+
+      function saveCurrentPrefsForUser(staffName) {
+        if (!state.userPrefsMap) state.userPrefsMap = {};
+        state.userPrefsMap[staffName] = {
+          brand1: state.brand1,
+          brand2: state.brand2,
+          cardStyle: state.cardStyle,
+          surfaceMode: state.surfaceMode
+        };
+        persistAllSavedPrefs(state.userPrefsMap);
+        state.hasUnsavedSettings = false;
+      }
+
       function applyTheme() {
         const shell = document.getElementById("app-shell");
         shell.setAttribute("data-surface", state.surfaceMode);
@@ -717,41 +753,6 @@
             ? "card-style-btn px-2 py-1.5 rounded-lg text-xs font-semibold brand-grad-bg cursor-pointer"
             : "card-style-btn px-2 py-1.5 rounded-lg text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer";
         });
-
-        renderSwatches();
-      }
-
-      function renderSwatches() {
-        const headerContainer = document.getElementById("header-swatches");
-        const popoverContainer = document.getElementById("popover-swatches");
-
-        if (headerContainer) {
-          headerContainer.innerHTML = PALETTES.map((p) => {
-            const active = state.brand1.toLowerCase() === p.hex1.toLowerCase() && state.brand2.toLowerCase() === p.hex2.toLowerCase();
-            return (
-              '<button type="button" data-hex1="' + p.hex1 + '" data-hex2="' + p.hex2 + '" title="' + escapeHtml(p.name) + '" ' +
-              'class="w-5 h-5 rounded-full cursor-pointer transition-transform ' + (active ? "scale-110 ring-2 ring-offset-1 ring-[var(--ink)]" : "hover:scale-110 opacity-90 hover:opacity-100") + '" ' +
-              'style="background: linear-gradient(135deg, ' + p.hex1 + ', ' + p.hex2 + ');"></button>'
-            );
-          }).join("");
-        }
-
-        if (popoverContainer) {
-          popoverContainer.innerHTML = PALETTES.map((p) => {
-            const active = state.brand1.toLowerCase() === p.hex1.toLowerCase() && state.brand2.toLowerCase() === p.hex2.toLowerCase();
-            return (
-              '<button type="button" data-hex1="' + p.hex1 + '" data-hex2="' + p.hex2 + '" ' +
-              'class="flex items-center gap-2 p-2 rounded-xl border text-left cursor-pointer transition ' +
-              (active ? "brand-soft font-semibold" : "border-[var(--surface-border)] hover:bg-[var(--surface-muted)]") + '">' +
-                '<span class="w-5 h-5 rounded-full shrink-0 border border-black/15" style="background: linear-gradient(135deg, ' + p.hex1 + ', ' + p.hex2 + ');"></span>' +
-                '<span class="min-w-0">' +
-                  '<span class="block text-xs truncate">' + escapeHtml(p.name) + '</span>' +
-                  '<span class="block text-xs text-[var(--ink-muted)] truncate">' + escapeHtml(p.desc) + '</span>' +
-                '</span>' +
-              '</button>'
-            );
-          }).join("");
-        }
       }
 
       function renderHeaderControls() {
@@ -761,7 +762,7 @@
           { id: "manager", label: "Manager View" }
         ];
         document.getElementById("portal-switcher").innerHTML = portals.map((p) => {
-          const active = state.portal === p.id;
+          const active = !state.showSettings && state.portal === p.id;
           return (
             '<button type="button" data-switch-portal="' + p.id + '" ' +
             'class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ' +
@@ -770,6 +771,13 @@
             '</button>'
           );
         }).join("");
+
+        const settingsBtn = document.getElementById("open-settings-btn");
+        if (settingsBtn) {
+          settingsBtn.className = state.showSettings
+            ? "inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-transparent brand-grad-bg shadow-sm text-xs font-semibold transition cursor-pointer"
+            : "inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium transition cursor-pointer";
+        }
       }
 
       function renderSidebar() {
@@ -885,7 +893,7 @@
         }
 
         document.getElementById("nav-tabs").innerHTML = navItems.map((item) => {
-          const active = activeKey === item.id;
+          const active = !state.showSettings && activeKey === item.id;
           return (
             '<button type="button" data-subtab="' + item.id + '" ' +
             'class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer ' +
@@ -897,6 +905,13 @@
         }).join("");
 
         document.getElementById("sidebar-context-card").innerHTML = contextHtml;
+
+        const sidebarSettingsBtn = document.getElementById("sidebar-settings-btn");
+        if (sidebarSettingsBtn) {
+          sidebarSettingsBtn.className = state.showSettings
+            ? "w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer brand-grad-bg shadow-sm"
+            : "w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-card)]";
+        }
       }
 
       function renderStatusPill(status) {
@@ -1083,6 +1098,7 @@
                       '<label for="ticket-file-input" class="px-3 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">' +
                         '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>' +
                         'Choose Files' +
+
                       '</label>' +
                     '</div>' +
                     '<div class="text-xs text-[var(--ink-muted)]">Attach photos, PDFs, or spreadsheets.</div>' +
@@ -1949,12 +1965,137 @@
         );
       }
 
+      // ====================================
+      // PERSONAL USER SETTINGS PAGE
+      // ====================================
+      function renderSettingsPage() {
+        const profileOpts = STAFF_PROFILES.map((s) =>
+          '<option value="' + escapeHtml(s.name) + '"' + (state.currentStaff === s.name ? " selected" : "") + '>' + escapeHtml(s.name + " · " + s.deptName) + '</option>'
+        ).join("");
+
+        const presetCardsHtml = PALETTES.map((p) => {
+          const active = state.brand1.toLowerCase() === p.hex1.toLowerCase() && state.brand2.toLowerCase() === p.hex2.toLowerCase();
+          return (
+            '<button type="button" data-hex1="' + p.hex1 + '" data-hex2="' + p.hex2 + '" ' +
+            'class="text-left rounded-2xl border p-3.5 transition cursor-pointer space-y-2.5 ' +
+            (active ? "ring-2 ring-[var(--brand)] border-transparent card-kpi-grad shadow-sm" : "card-grad hover:opacity-95") + '">' +
+              '<div class="h-3 w-full rounded-full border border-black/10" style="background: linear-gradient(135deg, ' + p.hex1 + ', ' + p.hex2 + ');"></div>' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div class="min-w-0">' +
+                  '<div class="text-xs font-bold truncate">' + escapeHtml(p.name) + '</div>' +
+                  '<div class="text-xs text-[var(--ink-muted)] kpi-muted truncate">' + escapeHtml(p.desc) + '</div>' +
+                '</div>' +
+                (active ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full brand-grad-bg shrink-0">Selected</span>' : "") +
+              '</div>' +
+            '</button>'
+          );
+        }).join("");
+
+        return (
+          '<div class="max-w-4xl mx-auto space-y-5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-3">' +
+              '<div>' +
+                '<h1 class="text-xl font-bold tracking-tight">Settings</h1>' +
+                '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Choose your personal color theme and display preferences. Saved preferences stay active every time you sign in.</p>' +
+              '</div>' +
+              '<button type="button" id="settings-back-btn" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">← Back</button>' +
+            '</div>' +
+
+            '<div class="rounded-2xl border card-grad p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+              '<div>' +
+                '<label for="settings-user-select" class="text-xs font-semibold block">Preferences for:</label>' +
+                '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Your theme applies to your dashboard across all views until you change it.</p>' +
+              '</div>' +
+              '<select id="settings-user-select" class="w-full sm:w-72 px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-semibold cursor-pointer">' + profileOpts + '</select>' +
+            '</div>' +
+
+            '<div class="rounded-2xl border card-grad p-5 shadow-sm space-y-4">' +
+              '<div>' +
+                '<h2 class="text-base font-bold">1. Color Theme</h2>' +
+                '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Pick one of the Park District themes below or customize your own colors.</p>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' + presetCardsHtml + '</div>' +
+              '<div class="pt-3 border-t border-[var(--surface-border)]">' +
+                '<div class="text-xs font-semibold mb-2">Custom Colors</div>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                  '<label class="space-y-1">' +
+                    '<span class="text-xs text-[var(--ink-muted)] block">Primary Color</span>' +
+                    '<div class="flex items-center gap-2">' +
+                      '<input id="custom-color-1" type="color" value="' + escapeHtml(state.brand1) + '" class="w-9 h-9 rounded-lg border border-[var(--surface-border)] bg-transparent cursor-pointer p-0.5 shrink-0" />' +
+                      '<input id="custom-hex-1" type="text" value="' + escapeHtml(state.brand1.toUpperCase()) + '" maxlength="7" class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-mono uppercase" />' +
+                    '</div>' +
+                  '</label>' +
+                  '<label class="space-y-1">' +
+                    '<span class="text-xs text-[var(--ink-muted)] block">Accent Color</span>' +
+                    '<div class="flex items-center gap-2">' +
+                      '<input id="custom-color-2" type="color" value="' + escapeHtml(state.brand2) + '" class="w-9 h-9 rounded-lg border border-[var(--surface-border)] bg-transparent cursor-pointer p-0.5 shrink-0" />' +
+                      '<input id="custom-hex-2" type="text" value="' + escapeHtml(state.brand2.toUpperCase()) + '" maxlength="7" class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-mono uppercase" />' +
+                    '</div>' +
+                  '</label>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="rounded-2xl border card-grad p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+              '<div>' +
+                '<div class="text-xs font-semibold mb-2">2. Card Style</div>' +
+                '<div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--surface-muted)] border border-[var(--surface-border)]">' +
+                  '<button type="button" data-card-choice="soft" class="card-style-btn px-2 py-2 rounded-lg text-xs font-medium transition cursor-pointer">Soft</button>' +
+                  '<button type="button" data-card-choice="bold" class="card-style-btn px-2 py-2 rounded-lg text-xs font-medium transition cursor-pointer">Vibrant</button>' +
+                  '<button type="button" data-card-choice="flat" class="card-style-btn px-2 py-2 rounded-lg text-xs font-medium transition cursor-pointer">Clean</button>' +
+                '</div>' +
+              '</div>' +
+              '<div>' +
+                '<div class="text-xs font-semibold mb-2">Display Mode</div>' +
+                '<div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--surface-muted)] border border-[var(--surface-border)]">' +
+                  '<button type="button" data-surface-choice="auto" class="surface-btn px-2 py-2 rounded-lg text-xs font-medium transition cursor-pointer">Auto</button>' +
+                  '<button type="button" data-surface-choice="light" class="surface-btn px-2 py-2 rounded-lg text-xs font-medium transition cursor-pointer">Light</button>' +
+                  '<button type="button" data-surface-choice="dark" class="surface-btn px-2 py-2 rounded-lg text-xs font-medium transition cursor-pointer">Dark</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="rounded-2xl border card-grad p-5 shadow-sm space-y-3">' +
+              '<div class="text-xs font-semibold text-[var(--ink-muted)] uppercase tracking-wider">3. Live Preview</div>' +
+              '<div class="rounded-2xl border card-hero-grad p-4 flex flex-wrap items-center justify-between gap-3">' +
+                '<div>' +
+                  '<div class="text-sm font-bold">Oak Brook Park District</div>' +
+                  '<div class="text-xs opacity-90 hero-sub">Preview of your dashboard header, buttons, and cards</div>' +
+                '</div>' +
+                '<span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm">Sample Button</span>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                '<div class="rounded-2xl border card-kpi-grad p-3.5">' +
+                  '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Active Requests</div>' +
+                  '<div class="text-xl font-bold tabular-nums mt-0.5">12</div>' +
+                '</div>' +
+                '<div class="rounded-2xl border card-kpi-grad p-3.5">' +
+                  '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Completed This Month</div>' +
+                  '<div class="text-xl font-bold tabular-nums mt-0.5">28</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="rounded-2xl border card-grad p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">' +
+              '<button type="button" id="reset-settings-btn" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Reset to Default</button>' +
+              '<div class="flex flex-wrap items-center gap-2.5">' +
+                '<span id="settings-unsaved-badge" class="text-xs font-semibold text-amber-600 px-2.5 py-1 rounded-full bg-amber-500/15 ' + (state.hasUnsavedSettings ? "" : "hidden") + '">Unsaved changes</span>' +
+                '<button type="button" id="settings-cancel-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Cancel</button>' +
+                '<button type="button" id="save-settings-btn" class="brand-grad-bg px-5 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Save Preferences</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
       function render() {
         applyTheme();
         renderHeaderControls();
         renderSidebar();
         const container = document.getElementById("view-container");
-        if (state.portal === "team") {
+        if (state.showSettings) {
+          container.innerHTML = renderSettingsPage();
+        } else if (state.portal === "team") {
           container.innerHTML = renderTeamPortal();
         } else if (state.portal === "dept") {
           container.innerHTML = renderDeptPortal();
@@ -2058,6 +2199,7 @@
           }
         );
       }
+
 
       function openNewProjectModal() {
         const leadOptions = Array.from(new Set(STAFF_PROFILES.map((s) => s.name).concat(state.departments.map((d) => d.head))));
@@ -2367,9 +2509,128 @@
         if (staffSelect) {
           staffSelect.addEventListener("change", (e) => {
             state.currentStaff = e.target.value;
+            persistLastUser(state.currentStaff);
+            loadUserPrefsIntoState(state.currentStaff);
             state.lastSubmittedBanner = null;
             state.teamStatusFilter = "all";
             render();
+          });
+        }
+
+        function syncSettingsUnsavedUi() {
+          state.hasUnsavedSettings = isPrefsDirty();
+          applyTheme();
+          const badge = document.getElementById("settings-unsaved-badge");
+          if (badge) badge.classList.toggle("hidden", !state.hasUnsavedSettings);
+        }
+
+        const settingsBackBtn = document.getElementById("settings-back-btn");
+        if (settingsBackBtn) {
+          settingsBackBtn.addEventListener("click", () => {
+            discardUnsavedSettings();
+            state.showSettings = false;
+            render();
+          });
+        }
+
+        const settingsCancelBtn = document.getElementById("settings-cancel-btn");
+        if (settingsCancelBtn) {
+          settingsCancelBtn.addEventListener("click", () => {
+            discardUnsavedSettings();
+            state.showSettings = false;
+            render();
+          });
+        }
+
+        const saveSettingsBtn = document.getElementById("save-settings-btn");
+        if (saveSettingsBtn) {
+          saveSettingsBtn.addEventListener("click", () => {
+            saveCurrentPrefsForUser(state.currentStaff);
+            showToast("Preferences Saved", "Your theme has been saved for " + state.currentStaff + ".");
+            render();
+          });
+        }
+
+        const resetSettingsBtn = document.getElementById("reset-settings-btn");
+        if (resetSettingsBtn) {
+          resetSettingsBtn.addEventListener("click", () => {
+            state.brand1 = DEFAULT_PREFS.brand1;
+            state.brand2 = DEFAULT_PREFS.brand2;
+            state.cardStyle = DEFAULT_PREFS.cardStyle;
+            state.surfaceMode = DEFAULT_PREFS.surfaceMode;
+            saveCurrentPrefsForUser(state.currentStaff);
+            showToast("Default Theme Restored", "Default color preferences saved for " + state.currentStaff + ".");
+            render();
+          });
+        }
+
+        const settingsUserSelect = document.getElementById("settings-user-select");
+        if (settingsUserSelect) {
+          settingsUserSelect.addEventListener("change", (e) => {
+            state.currentStaff = e.target.value;
+            persistLastUser(state.currentStaff);
+            loadUserPrefsIntoState(state.currentStaff);
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-hex1]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.brand1 = btn.getAttribute("data-hex1");
+            state.brand2 = btn.getAttribute("data-hex2");
+            state.hasUnsavedSettings = isPrefsDirty();
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-card-choice]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.cardStyle = btn.getAttribute("data-card-choice");
+            state.hasUnsavedSettings = isPrefsDirty();
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-surface-choice]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.surfaceMode = btn.getAttribute("data-surface-choice");
+            state.hasUnsavedSettings = isPrefsDirty();
+            render();
+          });
+        });
+
+        const customColor1 = document.getElementById("custom-color-1");
+        if (customColor1) {
+          customColor1.addEventListener("input", (e) => {
+            state.brand1 = e.target.value;
+            syncSettingsUnsavedUi();
+          });
+        }
+        const customHex1 = document.getElementById("custom-hex-1");
+        if (customHex1) {
+          customHex1.addEventListener("input", (e) => {
+            const val = e.target.value.trim();
+            if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+              state.brand1 = val;
+              syncSettingsUnsavedUi();
+            }
+          });
+        }
+        const customColor2 = document.getElementById("custom-color-2");
+        if (customColor2) {
+          customColor2.addEventListener("input", (e) => {
+            state.brand2 = e.target.value;
+            syncSettingsUnsavedUi();
+          });
+        }
+        const customHex2 = document.getElementById("custom-hex-2");
+        if (customHex2) {
+          customHex2.addEventListener("input", (e) => {
+            const val = e.target.value.trim();
+            if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+              state.brand2 = val;
+              syncSettingsUnsavedUi();
+            }
           });
         }
 
@@ -2978,6 +3239,10 @@
       document.getElementById("portal-switcher").addEventListener("click", (e) => {
         const btn = e.target.closest("[data-switch-portal]");
         if (!btn) return;
+        if (state.showSettings) {
+          discardUnsavedSettings();
+          state.showSettings = false;
+        }
         state.portal = btn.getAttribute("data-switch-portal");
         closeMobileSidebar();
         render();
@@ -2986,6 +3251,10 @@
       document.getElementById("nav-tabs").addEventListener("click", (e) => {
         const btn = e.target.closest("[data-subtab]");
         if (!btn) return;
+        if (state.showSettings) {
+          discardUnsavedSettings();
+          state.showSettings = false;
+        }
         const tab = btn.getAttribute("data-subtab");
         if (state.portal === "team") state.teamTab = tab;
         else if (state.portal === "dept") state.deptTab = tab;
@@ -2994,62 +3263,16 @@
         render();
       });
 
-      const themePopover = document.getElementById("theme-popover");
-      document.getElementById("theme-popover-btn").addEventListener("click", (e) => {
-        e.stopPropagation();
-        themePopover.classList.toggle("hidden");
-      });
-      document.getElementById("theme-popover-close").addEventListener("click", () => {
-        themePopover.classList.add("hidden");
-      });
-      document.addEventListener("click", (e) => {
-        if (!themePopover.contains(e.target) && !e.target.closest("#theme-popover-btn")) {
-          themePopover.classList.add("hidden");
-        }
+      document.getElementById("open-settings-btn").addEventListener("click", () => {
+        state.showSettings = true;
+        closeMobileSidebar();
+        render();
       });
 
-      document.getElementById("app-shell").addEventListener("click", (e) => {
-        const swatch = e.target.closest("[data-hex1]");
-        if (swatch) {
-          state.brand1 = swatch.getAttribute("data-hex1");
-          state.brand2 = swatch.getAttribute("data-hex2");
-          applyTheme();
-          return;
-        }
-        const cardBtn = e.target.closest("[data-card-choice]");
-        if (cardBtn) {
-          state.cardStyle = cardBtn.getAttribute("data-card-choice");
-          applyTheme();
-          return;
-        }
-        const surfaceBtn = e.target.closest("[data-surface-choice]");
-        if (surfaceBtn) {
-          state.surfaceMode = surfaceBtn.getAttribute("data-surface-choice");
-          applyTheme();
-        }
-      });
-
-      document.getElementById("custom-color-1").addEventListener("input", (e) => {
-        state.brand1 = e.target.value;
-        applyTheme();
-      });
-      document.getElementById("custom-hex-1").addEventListener("input", (e) => {
-        const val = e.target.value.trim();
-        if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
-          state.brand1 = val;
-          applyTheme();
-        }
-      });
-      document.getElementById("custom-color-2").addEventListener("input", (e) => {
-        state.brand2 = e.target.value;
-        applyTheme();
-      });
-      document.getElementById("custom-hex-2").addEventListener("input", (e) => {
-        const val = e.target.value.trim();
-        if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
-          state.brand2 = val;
-          applyTheme();
-        }
+      document.getElementById("sidebar-settings-btn").addEventListener("click", () => {
+        state.showSettings = true;
+        closeMobileSidebar();
+        render();
       });
 
       function openMobileSidebar() {
@@ -3071,10 +3294,15 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           closeModal();
-          themePopover.classList.add("hidden");
         }
       });
 
+      state.userPrefsMap = loadAllSavedPrefs();
+      const lastUser = loadLastUser();
+      if (lastUser && STAFF_PROFILES.some((s) => s.name === lastUser)) {
+        state.currentStaff = lastUser;
+      }
+      loadUserPrefsIntoState(state.currentStaff);
       render();
     })();
   </script>
