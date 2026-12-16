@@ -305,12 +305,12 @@
 
     <!-- Modal Container (inside #app-shell to inherit theme/gradient vars) -->
     <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <div id="modal-panel" class="w-full max-w-lg rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink)] shadow-2xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-[var(--surface-border)] flex items-center justify-between">
+      <div id="modal-panel" class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink)] shadow-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-[var(--surface-border)] flex items-center justify-between shrink-0">
           <h3 id="modal-title" class="font-semibold text-base">Modal</h3>
           <button id="modal-close-btn" type="button" class="text-xs px-2 py-1 rounded-lg border border-[var(--surface-border)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer">Esc</button>
         </div>
-        <div id="modal-body" class="p-5"></div>
+        <div id="modal-body" class="p-5 overflow-y-auto"></div>
       </div>
     </div>
 
@@ -508,7 +508,6 @@
         return null;
       }
 
-      // Bidirectional sync helpers between Tasks and Tickets
       function syncTicketFromTask(task) {
         const linked = state.tickets.find((tk) => tk.taskId === task.id);
         if (!linked) return;
@@ -1392,23 +1391,24 @@
 
             return (
               '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
-                '<button type="button" data-toggle-dept="' + d.dept.id + '" class="w-full px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-[var(--surface-muted)]/40 transition text-left cursor-pointer">' +
-                  '<div class="flex items-center gap-3 min-w-0">' +
-                    '<svg class="w-4 h-4 text-[var(--ink-muted)] transition-transform ' + (expanded ? "rotate-90" : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>' +
+                '<div class="w-full px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-[var(--surface-muted)]/40 transition">' +
+                  '<button type="button" data-toggle-dept="' + d.dept.id + '" class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer">' +
+                    '<svg class="w-4 h-4 text-[var(--ink-muted)] shrink-0 transition-transform ' + (expanded ? "rotate-90" : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>' +
                     '<div class="min-w-0 flex items-center gap-2 flex-wrap">' +
                       '<span class="font-semibold text-sm">' + escapeHtml(d.dept.name) + '</span>' +
                       '<span class="text-xs text-[var(--ink-muted)]">Head: ' + escapeHtml(d.dept.head) + '</span>' +
                       (d.overdueCount > 0 ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">' + d.overdueCount + ' overdue</span>' : "") +
                     '</div>' +
-                  '</div>' +
-                  '<div class="flex items-center gap-3 shrink-0">' +
+                  '</button>' +
+                  '<div class="flex items-center gap-2.5 shrink-0">' +
                     '<span class="text-xs text-[var(--ink-muted)] tabular-nums">' + d.doneCount + '/' + d.tasks.length + ' tasks</span>' +
-                    '<div class="w-28 h-2 rounded-full bg-[var(--surface-muted)] overflow-hidden hidden sm:block">' +
+                    '<div class="w-24 h-2 rounded-full bg-[var(--surface-muted)] overflow-hidden hidden sm:block">' +
                       '<div class="h-full rounded-full brand-grad-bar transition-all duration-300" style="width:' + d.pct + '%;"></div>' +
                     '</div>' +
                     '<span class="text-xs font-bold tabular-nums px-2.5 py-1 rounded-lg brand-soft border">' + d.pct + '%</span>' +
+                    '<button type="button" data-add-dept-task="' + d.dept.id + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">+ Task</button>' +
                   '</div>' +
-                '</button>' +
+                '</div>' +
                 (expanded ? '<div>' + rowsHtml + '</div>' : "") +
               '</div>'
             );
@@ -1441,10 +1441,15 @@
             '<div class="space-y-6">' +
               '<div class="flex flex-wrap items-center justify-between gap-3">' +
                 '<div class="flex flex-wrap items-center gap-2">' + projectTabsHtml + '</div>' +
-                '<button type="button" id="open-add-task-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer inline-flex items-center gap-1.5">' +
-                  '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
-                  'Add Task to ' + escapeHtml(project.name) +
-                '</button>' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<button type="button" id="open-new-project-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer inline-flex items-center gap-1.5">' +
+                    '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+                    'New Project' +
+                  '</button>' +
+                  '<button type="button" id="open-add-task-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold shadow-sm cursor-pointer inline-flex items-center gap-1.5">' +
+                    '+ Add Task to ' + escapeHtml(project.name) +
+                  '</button>' +
+                '</div>' +
               '</div>' +
 
               '<div class="rounded-2xl border card-grad p-5 shadow-sm space-y-5">' +
@@ -1713,6 +1718,261 @@
             });
           }
         );
+      }
+
+      function openNewProjectModal() {
+        const leadOptions = Array.from(new Set(STAFF_PROFILES.map((s) => s.name).concat(state.departments.map((d) => d.head))));
+        const draft = {
+          name: "",
+          subtitle: "",
+          lead: "Robert Pechous",
+          targetDate: "2027-06-18",
+          selectedDepts: {},
+          errors: []
+        };
+
+        function addBlankRow(deptId) {
+          const dept = getDept(deptId);
+          if (!draft.selectedDepts[deptId]) draft.selectedDepts[deptId] = [];
+          draft.selectedDepts[deptId].push({
+            title: "",
+            assignee: dept.members[0] || dept.head,
+            due: draft.targetDate || "2027-06-18",
+            priority: "Medium"
+          });
+        }
+
+        function renderModalContent() {
+          const selectedIds = Object.keys(draft.selectedDepts);
+          const leadSelectHtml = leadOptions.map((n) =>
+            '<option value="' + escapeHtml(n) + '"' + (draft.lead === n ? " selected" : "") + '>' + escapeHtml(n) + '</option>'
+          ).join("");
+
+          const deptToggleHtml = state.departments.map((d) => {
+            const on = !!draft.selectedDepts[d.id];
+            return (
+              '<button type="button" data-np-toggle-dept="' + d.id + '" ' +
+              'class="px-3 py-2 rounded-xl border text-left transition cursor-pointer ' +
+              (on ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-muted)]/60 hover:bg-[var(--surface-muted)]") + '">' +
+                '<div class="text-xs font-bold truncate">' + escapeHtml(d.name) + '</div>' +
+                '<div class="text-xs truncate ' + (on ? "text-white/85" : "text-[var(--ink-muted)]") + '">Head: ' + escapeHtml(d.head) + '</div>' +
+              '</button>'
+            );
+          }).join("");
+
+          const treeBranchesHtml = selectedIds.length === 0
+            ? '<div class="rounded-xl border border-dashed border-[var(--surface-border)] p-4 text-center text-xs text-[var(--ink-muted)]">Select one or more departments above to build your Project → Departments → Tasks hierarchy.</div>'
+            : selectedIds.map((deptId) => {
+                const dept = getDept(deptId);
+                const rows = draft.selectedDepts[deptId] || [];
+                const memberOpts = dept.members.map((m) => escapeHtml(m));
+                const rowsHtml = rows.map((row, idx) =>
+                  '<div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center pt-2">' +
+                    '<input type="text" data-np-row-title="' + deptId + '" data-np-idx="' + idx + '" value="' + escapeHtml(row.title) + '" placeholder="Task for ' + escapeHtml(dept.name) + '..." ' +
+                      'class="sm:col-span-5 px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                    '<select data-np-row-assignee="' + deptId + '" data-np-idx="' + idx + '" class="sm:col-span-3 px-2 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' +
+                      memberOpts.map((m) => '<option value="' + m + '"' + (row.assignee === m ? " selected" : "") + '>' + m + '</option>').join("") +
+                    '</select>' +
+                    '<input type="date" data-np-row-due="' + deptId + '" data-np-idx="' + idx + '" value="' + escapeHtml(row.due) + '" class="sm:col-span-3 px-2 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                    '<button type="button" data-np-remove-row="' + deptId + '" data-np-idx="' + idx + '" class="sm:col-span-1 text-rose-600 font-bold text-xs py-1 cursor-pointer">×</button>' +
+                  '</div>'
+                ).join("");
+
+                return (
+                  '<div class="ml-3 pl-3 border-l-2 border-[var(--brand)] space-y-2 py-1">' +
+                    '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/50 p-3">' +
+                      '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                        '<div class="text-xs font-bold">' + escapeHtml(dept.name) + ' <span class="font-normal text-[var(--ink-muted)]">· Head: ' + escapeHtml(dept.head) + '</span></div>' +
+                        '<button type="button" data-np-add-row="' + deptId + '" class="text-xs font-semibold px-2.5 py-1 rounded-lg brand-soft border cursor-pointer">+ Add Task</button>' +
+                      '</div>' +
+                      rowsHtml +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join("");
+
+          const errHtml = draft.errors.length === 0
+            ? ""
+            : '<div class="rounded-xl border border-rose-500/50 bg-rose-500/10 p-3 text-xs text-rose-600 font-medium">Please complete: ' + escapeHtml(draft.errors.join(", ")) + '</div>';
+
+          document.getElementById("modal-body").innerHTML =
+            '<form id="new-project-form" novalidate class="space-y-4">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border card-kpi-grad p-3">' +
+                '<div class="text-xs"><strong class="block">Build Project Tree &amp; Notify Heads</strong><span class="text-[var(--ink-muted)] kpi-muted">Creates the Project → Departments → Tasks hierarchy live.</span></div>' +
+                '<button type="button" id="np-load-template" class="px-3 py-1.5 rounded-lg bg-[var(--surface-card)] text-[var(--ink)] border border-[var(--surface-border)] text-xs font-semibold cursor-pointer shrink-0">Load Event Template</button>' +
+              '</div>' +
+              errHtml +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                '<div>' +
+                  '<label class="block text-xs font-semibold mb-1">Project Name <span class="text-rose-600">*</span></label>' +
+                  '<input id="np-name" value="' + escapeHtml(draft.name) + '" placeholder="e.g., Summer Park Fest 2027" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-xs font-semibold mb-1">Subtitle / Event Description</label>' +
+                  '<input id="np-subtitle" value="' + escapeHtml(draft.subtitle) + '" placeholder="e.g., Central Park Community Festival" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                '<div>' +
+                  '<label class="block text-xs font-semibold mb-1">Project Lead <span class="text-rose-600">*</span></label>' +
+                  '<select id="np-lead" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' + leadSelectHtml + '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-xs font-semibold mb-1">Target Date <span class="text-rose-600">*</span></label>' +
+                  '<input id="np-date" type="date" value="' + escapeHtml(draft.targetDate) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
+                '</div>' +
+              '</div>' +
+              '<div>' +
+                '<div class="text-xs font-semibold mb-1.5">1. Select Departments in Hierarchy <span class="text-rose-600">*</span></div>' +
+                '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">' + deptToggleHtml + '</div>' +
+              '</div>' +
+              '<div class="space-y-2">' +
+                '<div class="text-xs font-semibold">2. Hierarchy Tree Preview (' + escapeHtml(draft.name || "New Project") + ' → Departments → Tasks)</div>' +
+                '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] p-3 space-y-2">' +
+                  '<div class="text-xs font-bold flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full brand-grad-bg"></span><span>' + escapeHtml(draft.name || "New Project") + ' (Lead: ' + escapeHtml(draft.lead) + ')</span></div>' +
+                  treeBranchesHtml +
+                '</div>' +
+              '</div>' +
+              '<div class="flex justify-end gap-2 pt-2">' +
+                '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
+                '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Create Project &amp; Notify Heads</button>' +
+              '</div>' +
+            '</form>';
+
+          bindModalForm();
+        }
+
+        function bindModalForm() {
+          document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+
+          document.getElementById("np-load-template").addEventListener("click", () => {
+            draft.name = "Summer Park Fest 2027";
+            draft.subtitle = "Central Park Outdoor Concert, Food & Family Games";
+            draft.lead = "Robert Pechous";
+            draft.targetDate = "2027-06-18";
+            draft.errors = [];
+            draft.selectedDepts = {
+              "dept-it": [{ title: "Deploy stage Wi-Fi & vendor POS hotspots", assignee: "Hlay Aliotte", due: "2027-06-15", priority: "High" }],
+              "dept-parks": [{ title: "Mark vendor booths & set up park fencing", assignee: "Jake Stachowiak", due: "2027-06-16", priority: "High" }],
+              "dept-fac": [{ title: "Stage power distribution & generator check", assignee: "Valerie Louthan", due: "2027-06-16", priority: "Medium" }],
+              "dept-mkt": [{ title: "Launch event promo page & sponsor banners", assignee: "Amanda Woods", due: "2027-06-10", priority: "Medium" }]
+            };
+            renderModalContent();
+          });
+
+          document.getElementById("np-name").addEventListener("input", (e) => { draft.name = e.target.value; });
+          document.getElementById("np-subtitle").addEventListener("input", (e) => { draft.subtitle = e.target.value; });
+          document.getElementById("np-lead").addEventListener("change", (e) => { draft.lead = e.target.value; });
+          document.getElementById("np-date").addEventListener("change", (e) => { draft.targetDate = e.target.value; });
+
+          document.querySelectorAll("[data-np-toggle-dept]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const deptId = btn.getAttribute("data-np-toggle-dept");
+              if (draft.selectedDepts[deptId]) delete draft.selectedDepts[deptId];
+              else addBlankRow(deptId);
+              renderModalContent();
+            });
+          });
+
+          document.querySelectorAll("[data-np-add-row]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              addBlankRow(btn.getAttribute("data-np-add-row"));
+              renderModalContent();
+            });
+          });
+
+          document.querySelectorAll("[data-np-remove-row]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const deptId = btn.getAttribute("data-np-remove-row");
+              const idx = parseInt(btn.getAttribute("data-np-idx"), 10);
+              draft.selectedDepts[deptId].splice(idx, 1);
+              if (draft.selectedDepts[deptId].length === 0) delete draft.selectedDepts[deptId];
+              renderModalContent();
+            });
+          });
+
+          document.querySelectorAll("[data-np-row-title]").forEach((el) => {
+            el.addEventListener("input", () => {
+              const deptId = el.getAttribute("data-np-row-title");
+              const idx = parseInt(el.getAttribute("data-np-idx"), 10);
+              draft.selectedDepts[deptId][idx].title = el.value;
+            });
+          });
+          document.querySelectorAll("[data-np-row-assignee]").forEach((el) => {
+            el.addEventListener("change", () => {
+              const deptId = el.getAttribute("data-np-row-assignee");
+              const idx = parseInt(el.getAttribute("data-np-idx"), 10);
+              draft.selectedDepts[deptId][idx].assignee = el.value;
+            });
+          });
+          document.querySelectorAll("[data-np-row-due]").forEach((el) => {
+            el.addEventListener("change", () => {
+              const deptId = el.getAttribute("data-np-row-due");
+              const idx = parseInt(el.getAttribute("data-np-idx"), 10);
+              draft.selectedDepts[deptId][idx].due = el.value;
+            });
+          });
+
+          document.getElementById("new-project-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const errs = [];
+            if (!draft.name.trim()) errs.push("Project Name");
+            if (!draft.lead) errs.push("Project Lead");
+            if (!draft.targetDate) errs.push("Target Date");
+            if (Object.keys(draft.selectedDepts).length === 0) errs.push("At least 1 Department");
+            if (errs.length > 0) {
+              draft.errors = errs;
+              showToast("Missing Project Details", "Please fill in: " + errs.join(", "), "error");
+              renderModalContent();
+              return;
+            }
+
+            const projId = "proj-" + Date.now();
+            const tasks = [];
+            const notifiedHeads = [];
+            Object.keys(draft.selectedDepts).forEach((deptId, dIdx) => {
+              const dept = getDept(deptId);
+              notifiedHeads.push(dept.head + " (" + dept.name + ")");
+              state.expandedDepts[deptId] = true;
+              const rows = draft.selectedDepts[deptId];
+              rows.forEach((r, rIdx) => {
+                tasks.push({
+                  id: "t-" + Date.now() + "-" + dIdx + "-" + rIdx,
+                  deptId,
+                  title: (r.title || "").trim() || (dept.name + " kickoff & readiness checklist"),
+                  assignee: r.assignee || dept.head,
+                  requester: draft.lead,
+                  due: r.due || draft.targetDate,
+                  status: "Not Started",
+                  pct: 0,
+                  priority: r.priority || "Medium"
+                });
+              });
+            });
+
+            state.projects.push({
+              id: projId,
+              name: draft.name.trim(),
+              subtitle: draft.subtitle.trim() || "Oak Brook Park District Cross-Department Project",
+              lead: draft.lead,
+              targetDate: draft.targetDate,
+              tasks
+            });
+            state.activeProjectId = projId;
+
+            pushEmailNotification(
+              "Project Hierarchy Created",
+              notifiedHeads.join(", "),
+              "[New Project] " + draft.name.trim() + " — " + tasks.length + " tasks assigned",
+              "Project Lead " + draft.lead + " created the project tree across " + notifiedHeads.length + " department(s).",
+              draft.name.trim() + " Created"
+            );
+            closeModal();
+            render();
+          });
+        }
+
+        openModal("New Project & Hierarchy Builder", "", renderModalContent);
       }
 
       function openAddDeptModal() {
@@ -2157,6 +2417,16 @@
               "Reminder Sent"
             );
             renderSidebar();
+          });
+        });
+
+        const addProjBtn = document.getElementById("open-new-project-btn");
+        if (addProjBtn) addProjBtn.addEventListener("click", openNewProjectModal);
+
+        document.querySelectorAll("[data-add-dept-task]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openAddTaskModal(btn.getAttribute("data-add-dept-task"));
           });
         });
 
