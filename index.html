@@ -181,12 +181,8 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-semibold text-sm sm:text-base tracking-tight truncate">Project &amp; Ticket Hub</span>
-              <span id="dynamic-route-pill" class="text-xs px-2 py-0.5 rounded-full border border-[var(--surface-border)] bg-[var(--surface-muted)] text-[var(--ink-muted)] font-mono">projects.obparks.org/portal/tickets</span>
             </div>
-            <div class="text-xs text-[var(--ink-muted)] flex items-center gap-1.5">
-              <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span>M365 Entra SSO Connected</span>
-            </div>
+            <div class="text-xs text-[var(--ink-muted)]">Oak Brook Park District</div>
           </div>
         </div>
 
@@ -195,10 +191,10 @@
           <!-- Rendered by JS -->
         </div>
 
-        <!-- Right: Quick Gradient Swatches + Theme & Colors Popover -->
+        <!-- Right: Quick Theme Swatches + Theme & Colors Popover -->
         <div class="flex items-center gap-2.5">
           <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]">
-            <span class="text-xs text-[var(--ink-muted)] mr-1">Gradient:</span>
+            <span class="text-xs text-[var(--ink-muted)] mr-1">Theme:</span>
             <div id="header-swatches" class="flex items-center gap-1.5"></div>
           </div>
 
@@ -212,17 +208,17 @@
             <!-- Customizer Popover -->
             <div id="theme-popover" class="hidden absolute right-0 mt-2 w-80 max-w-[92vw] rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] shadow-xl p-4 z-50 space-y-4">
               <div class="flex items-center justify-between">
-                <span class="font-semibold text-sm">Customize Theme &amp; Gradients</span>
+                <span class="font-semibold text-sm">Customize Colors</span>
                 <button id="theme-popover-close" type="button" class="text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] px-1.5 py-0.5 rounded cursor-pointer">Done</button>
               </div>
 
               <div>
-                <div class="text-xs font-medium text-[var(--ink-muted)] mb-2">Gradient Presets</div>
+                <div class="text-xs font-medium text-[var(--ink-muted)] mb-2">Color Themes</div>
                 <div id="popover-swatches" class="grid grid-cols-2 gap-2"></div>
               </div>
 
               <div class="pt-2 border-t border-[var(--surface-border)] space-y-2">
-                <div class="text-xs font-medium text-[var(--ink-muted)]">Custom 2-Color Gradient</div>
+                <div class="text-xs font-medium text-[var(--ink-muted)]">Custom Colors</div>
                 <div class="grid grid-cols-2 gap-2">
                   <label class="space-y-1">
                     <span class="text-xs text-[var(--ink-muted)] block">Start Color</span>
@@ -242,16 +238,16 @@
               </div>
 
               <div class="pt-2 border-t border-[var(--surface-border)]">
-                <div class="text-xs font-medium text-[var(--ink-muted)] mb-2">Card Gradient Style</div>
+                <div class="text-xs font-medium text-[var(--ink-muted)] mb-2">Card Style</div>
                 <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--surface-muted)] border border-[var(--surface-border)]">
                   <button type="button" data-card-choice="soft" class="card-style-btn px-2 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Soft</button>
-                  <button type="button" data-card-choice="bold" class="card-style-btn px-2 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Bold</button>
-                  <button type="button" data-card-choice="flat" class="card-style-btn px-2 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Flat</button>
+                  <button type="button" data-card-choice="bold" class="card-style-btn px-2 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Vibrant</button>
+                  <button type="button" data-card-choice="flat" class="card-style-btn px-2 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Clean</button>
                 </div>
               </div>
 
               <div class="pt-2 border-t border-[var(--surface-border)]">
-                <div class="text-xs font-medium text-[var(--ink-muted)] mb-2">Surface Mode</div>
+                <div class="text-xs font-medium text-[var(--ink-muted)] mb-2">Display Mode</div>
                 <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--surface-muted)] border border-[var(--surface-border)]">
                   <button type="button" data-surface-choice="auto" class="surface-btn px-2 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Auto</button>
                   <button type="button" data-surface-choice="light" class="surface-btn px-2 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Light</button>
@@ -289,10 +285,10 @@
         <div class="rounded-2xl border card-grad p-3.5 space-y-1 shadow-sm">
           <div class="text-xs font-semibold flex items-center gap-1.5">
             <span class="w-2.5 h-2.5 rounded-full brand-grad-bg"></span>
-            <span>Role-Isolated Design</span>
+            <span>Need Help?</span>
           </div>
           <p class="text-xs text-[var(--ink-muted)] leading-relaxed">
-            Focused single-purpose pages with category filters and sorting. Click any menu item to switch views.
+            Questions about a request or project? Contact your department head or email support@obparks.org.
           </p>
         </div>
       </aside>
@@ -310,7 +306,7 @@
       <div id="modal-panel" class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink)] shadow-2xl overflow-hidden">
         <div class="px-5 py-4 border-b border-[var(--surface-border)] flex items-center justify-between shrink-0">
           <h3 id="modal-title" class="font-semibold text-base">Modal</h3>
-          <button id="modal-close-btn" type="button" class="text-xs px-2 py-1 rounded-lg border border-[var(--surface-border)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer">Esc</button>
+          <button id="modal-close-btn" type="button" class="text-xs px-2 py-1 rounded-lg border border-[var(--surface-border)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer">Close</button>
         </div>
         <div id="modal-body" class="p-5 overflow-y-auto"></div>
       </div>
@@ -323,20 +319,20 @@
   <script>
     (function () {
       const PALETTES = [
-        { id: "park-emerald", name: "Park Emerald", hex1: "#15803d", hex2: "#0d9488", desc: "OBParks green-teal" },
-        { id: "ocean-sky", name: "Ocean Sky", hex1: "#2563eb", hex2: "#06b6d4", desc: "M365 blue-cyan" },
-        { id: "pink-5k", name: "Pink 5K Rose", hex1: "#e11d48", hex2: "#9333ea", desc: "Rose-violet glow" },
-        { id: "modern-indigo", name: "Modern Indigo", hex1: "#4f46e5", hex2: "#7c3aed", desc: "Indigo-purple" },
-        { id: "sunset-amber", name: "Sunset Amber", hex1: "#ea580c", hex2: "#eab308", desc: "Warm terracotta" },
-        { id: "aurora-slate", name: "Aurora Slate", hex1: "#334155", hex2: "#0f766e", desc: "Executive slate" }
+        { id: "park-emerald", name: "Park Emerald", hex1: "#15803d", hex2: "#0d9488", desc: "Green & Teal" },
+        { id: "ocean-sky", name: "Ocean Sky", hex1: "#2563eb", hex2: "#06b6d4", desc: "Blue & Sky" },
+        { id: "pink-5k", name: "Pink 5K Rose", hex1: "#e11d48", hex2: "#9333ea", desc: "Rose & Plum" },
+        { id: "modern-indigo", name: "Modern Indigo", hex1: "#4f46e5", hex2: "#7c3aed", desc: "Indigo & Violet" },
+        { id: "sunset-amber", name: "Sunset Amber", hex1: "#ea580c", hex2: "#eab308", desc: "Amber & Gold" },
+        { id: "aurora-slate", name: "Aurora Slate", hex1: "#334155", hex2: "#0f766e", desc: "Slate & Teal" }
       ];
 
       const TODAY = "2026-12-15";
 
       const STAFF_PROFILES = [
         { name: "Brian DeWolf", deptName: "Recreation" },
-        { name: "Robert Pechous", deptName: "Dir. of Recreation & Comm." },
-        { name: "Amanda Woods", deptName: "Marketing & Comm." },
+        { name: "Robert Pechous", deptName: "Recreation & Communications" },
+        { name: "Amanda Woods", deptName: "Marketing & Communications" },
         { name: "Valerie Louthan", deptName: "Facilities" },
         { name: "Jake Stachowiak", deptName: "Parks & Planning" },
         { name: "Hlay Aliotte", deptName: "IT Administrator" },
@@ -349,16 +345,16 @@
         "Central Park / Pavilion",
         "Tennis Center",
         "Splash Island / Aquatics",
-        "Website / Intranet / Remote"
+        "Website / Remote"
       ];
 
       const DEPT_REQUEST_TYPES = {
-        "dept-it": ["PC / Hardware", "Key Fob / Access", "Website / Intranet", "Printer / Network", "Email / Accounts", "Other"],
+        "dept-it": ["Computer / Equipment", "Key Fob / Access", "Website", "Printer / Network", "Email / Accounts", "Other"],
         "dept-fac": ["Building / Doors", "Electrical / HVAC", "Room Setup", "Safety / Security", "Other"],
         "dept-parks": ["Trails & Grounds", "Event Barricades", "Signage / Lighting", "Other"],
         "dept-mkt": ["Flyer / Print", "Website / Social", "Sponsor Collateral", "eNewsletter", "Other"],
         "dept-rec": ["Program Setup", "Volunteer Staffing", "Registration Roster", "Other"],
-        "dept-fin": ["Vendor Payment", "Permit / PO", "HR / Onboarding", "Other"],
+        "dept-fin": ["Vendor Payment", "Permit / Purchase Order", "HR / Onboarding", "Other"],
         "dept-ent": ["Tennis Center", "Event Parking", "Facility Booking", "Other"]
       };
 
@@ -430,10 +426,10 @@
           { id: "dept-it", slug: "it", name: "IT", head: "Hlay Aliotte", headEmail: "it@obparks.org", members: ["Hlay Aliotte", "Bob Johnson", "Mallory Price"] },
           { id: "dept-fac", slug: "facilities", name: "Facilities", head: "Valerie Louthan", headEmail: "facilities@obparks.org", members: ["Valerie Louthan", "Lily Ventura"] },
           { id: "dept-parks", slug: "parks", name: "Parks & Planning", head: "Jake Stachowiak", headEmail: "parks@obparks.org", members: ["Jake Stachowiak", "Bob Johnson"] },
-          { id: "dept-mkt", slug: "marketing", name: "Marketing & Comm.", head: "Amanda Woods", headEmail: "marketing@obparks.org", members: ["Amanda Woods", "Holly O'Brien", "Rachel Jones"] },
+          { id: "dept-mkt", slug: "marketing", name: "Marketing & Communications", head: "Amanda Woods", headEmail: "marketing@obparks.org", members: ["Amanda Woods", "Holly O'Brien", "Rachel Jones"] },
           { id: "dept-rec", slug: "recreation", name: "Recreation", head: "Robert Pechous", headEmail: "recreation@obparks.org", members: ["Robert Pechous", "Brian DeWolf", "Kathy Chartrand"] },
           { id: "dept-fin", slug: "finance", name: "Finance & HR", head: "Marco Salinas", headEmail: "finance@obparks.org", members: ["Marco Salinas", "Nicole Lawler", "Alli Siamis"] },
-          { id: "dept-ent", slug: "enterprise", name: "Enterprise Ops", head: "Alin Pop", headEmail: "enterprise@obparks.org", members: ["Alin Pop", "Michelle Terrazas"] }
+          { id: "dept-ent", slug: "enterprise", name: "Enterprise Operations", head: "Alin Pop", headEmail: "enterprise@obparks.org", members: ["Alin Pop", "Michelle Terrazas"] }
         ],
 
         projects: [
@@ -445,7 +441,7 @@
             targetDate: "2026-12-22",
             tasks: [
               { id: "t-1", deptId: "dept-it", title: "Set up registration Wi-Fi & QR check-in scanners", assignee: "Hlay Aliotte", requester: "Robert Pechous", due: "2026-12-12", status: "In Progress", pct: 65, priority: "High" },
-              { id: "t-2", deptId: "dept-it", title: "Configure sponsor check-in tablet & backup hotspot", assignee: "Mallory Price", requester: "Amanda Woods", due: "2026-12-18", status: "Done", pct: 100, priority: "Medium" },
+              { id: "t-2", deptId: "dept-it", title: "Set up sponsor check-in tablet & backup Wi-Fi", assignee: "Mallory Price", requester: "Amanda Woods", due: "2026-12-18", status: "Done", pct: 100, priority: "Medium" },
               { id: "t-3", deptId: "dept-fac", title: "Prepare Family Recreation Center packet pickup & lobby staging", assignee: "Valerie Louthan", requester: "Robert Pechous", due: "2026-12-18", status: "In Progress", pct: 70, priority: "High" },
               { id: "t-4", deptId: "dept-fac", title: "Coordinate locker room & indoor restroom signage", assignee: "Lily Ventura", requester: "Brian DeWolf", due: "2026-12-19", status: "Done", pct: 100, priority: "Medium" },
               { id: "t-5", deptId: "dept-parks", title: "Reserve Central Park course barricades & mile markers", assignee: "Jake Stachowiak", requester: "Robert Pechous", due: "2026-12-13", status: "Not Started", pct: 0, priority: "High" },
@@ -466,7 +462,7 @@
             lead: "Amanda Woods",
             targetDate: "2026-12-30",
             tasks: [
-              { id: "c-1", deptId: "dept-it", title: "Deploy outdoor PA audio & live-stream link", assignee: "Hlay Aliotte", requester: "Amanda Woods", due: "2026-12-26", status: "In Progress", pct: 45, priority: "High" },
+              { id: "c-1", deptId: "dept-it", title: "Set up outdoor sound system & live-stream link", assignee: "Hlay Aliotte", requester: "Amanda Woods", due: "2026-12-26", status: "In Progress", pct: 45, priority: "High" },
               { id: "c-2", deptId: "dept-fac", title: "Inspect pavilion electrical load & heaters", assignee: "Valerie Louthan", requester: "Amanda Woods", due: "2026-12-24", status: "Done", pct: 100, priority: "High" },
               { id: "c-3", deptId: "dept-parks", title: "Clear & salt Central Park main walkways", assignee: "Jake Stachowiak", requester: "Amanda Woods", due: "2026-12-28", status: "Not Started", pct: 0, priority: "High" },
               { id: "c-4", deptId: "dept-mkt", title: "Send resident newsletter & social countdown", assignee: "Holly O'Brien", requester: "Amanda Woods", due: "2026-12-20", status: "In Progress", pct: 60, priority: "Medium" },
@@ -476,7 +472,7 @@
           {
             id: "proj-halloween",
             name: "2026 Halloween Trick or Treat Trail",
-            subtitle: "Annual Family Trail & Sponsor Showcase (Unified from Separate Event Boards)",
+            subtitle: "Annual Family Trail & Community Event",
             lead: "Amanda Woods",
             targetDate: "2026-10-25",
             tasks: [
@@ -484,31 +480,31 @@
               { id: "h-2", deptId: "dept-mkt", title: "Publish trail map & sponsor spotlight in Monthly eNewsletter", assignee: "Rachel Jones", requester: "Amanda Woods", due: "2026-10-18", status: "In Progress", pct: 70, priority: "Medium" },
               { id: "h-3", deptId: "dept-rec", title: "Assign trick-or-treat station volunteers & candy inventory", assignee: "Brian DeWolf", requester: "Amanda Woods", due: "2026-10-20", status: "In Progress", pct: 55, priority: "High" },
               { id: "h-4", deptId: "dept-parks", title: "Set up Central Park trail lighting & directional stakes", assignee: "Jake Stachowiak", requester: "Amanda Woods", due: "2026-10-23", status: "Not Started", pct: 0, priority: "High" },
-              { id: "h-5", deptId: "dept-it", title: "Configure check-in QR scanners & mobile hotspot at trailhead", assignee: "Hlay Aliotte", requester: "Amanda Woods", due: "2026-10-24", status: "Not Started", pct: 0, priority: "Medium" }
+              { id: "h-5", deptId: "dept-it", title: "Set up check-in scanners & mobile Wi-Fi at trailhead", assignee: "Hlay Aliotte", requester: "Amanda Woods", due: "2026-10-24", status: "Not Started", pct: 0, priority: "Medium" }
             ]
           }
         ],
 
         tickets: [
           { id: "REQ-111", title: "Install replacement key fob reader at CPW office door", notes: "Staff key fobs intermittently fail on east entrance reader.", requestType: "Key Fob / Access", location: "Central Park West (CPW)", projectId: null, taskId: null, deptId: "dept-it", requester: "Brian DeWolf", assignee: "Hlay Aliotte", due: "2026-12-20", status: "Paused", pauseReason: "Waiting on vendor replacement reader", priority: "High", files: [{ name: "cpw-door-reader.jpg", size: "940 KB" }], createdAt: "Dec 13, 11:20 AM" },
-          { id: "REQ-104", title: "Set up registration Wi-Fi & QR check-in scanners", notes: "Need 2 mobile hotspots and 4 handheld scanners near Central Park Pavilion.", requestType: "PC / Hardware", location: "Central Park / Pavilion", projectId: "proj-pink5k", taskId: "t-1", deptId: "dept-it", requester: "Robert Pechous", assignee: "Hlay Aliotte", due: "2026-12-12", status: "In Progress", priority: "High", files: [{ name: "pavilion-wifi-map.pdf", size: "410 KB" }], createdAt: "Dec 10, 9:15 AM" },
-          { id: "REQ-105", title: "Replace lobby check-in iPad battery & MDM profile", notes: "Family Recreation Center front desk iPad shuts off below 40%.", requestType: "PC / Hardware", location: "Family Recreation Center (FRC)", projectId: null, taskId: null, deptId: "dept-it", requester: "Brian DeWolf", assignee: "Hlay Aliotte", due: "2026-12-16", status: "Not Started", priority: "Medium", files: [{ name: "lobby-ipad-photo.jpg", size: "1.2 MB" }], createdAt: "Dec 14, 2:30 PM" },
+          { id: "REQ-104", title: "Set up registration Wi-Fi & QR check-in scanners", notes: "Need 2 mobile hotspots and 4 handheld scanners near Central Park Pavilion.", requestType: "Computer / Equipment", location: "Central Park / Pavilion", projectId: "proj-pink5k", taskId: "t-1", deptId: "dept-it", requester: "Robert Pechous", assignee: "Hlay Aliotte", due: "2026-12-12", status: "In Progress", priority: "High", files: [{ name: "pavilion-wifi-map.pdf", size: "410 KB" }], createdAt: "Dec 10, 9:15 AM" },
+          { id: "REQ-105", title: "Replace lobby check-in iPad battery & setup", notes: "Family Recreation Center front desk iPad shuts off below 40%.", requestType: "Computer / Equipment", location: "Family Recreation Center (FRC)", projectId: null, taskId: null, deptId: "dept-it", requester: "Brian DeWolf", assignee: "Hlay Aliotte", due: "2026-12-16", status: "Not Started", priority: "Medium", files: [{ name: "lobby-ipad-photo.jpg", size: "1.2 MB" }], createdAt: "Dec 14, 2:30 PM" },
           { id: "REQ-109", title: "Design flyer for Youth Winter Basketball camp", notes: "PDF + Instagram square graphic for Recreation front desk.", requestType: "Flyer / Print", location: "Family Recreation Center (FRC)", projectId: null, taskId: null, deptId: "dept-mkt", requester: "Brian DeWolf", assignee: "Holly O'Brien", due: "2026-12-18", status: "In Progress", priority: "Low", files: [{ name: "basketball-camp-info.docx", size: "245 KB" }], createdAt: "Dec 14, 9:00 AM" },
           { id: "REQ-110", title: "Fix gym scoreboard power outlet", notes: "Outlet near south bleacher trips breaker when plugged in.", requestType: "Electrical / HVAC", location: "Family Recreation Center (FRC)", projectId: null, taskId: null, deptId: "dept-fac", requester: "Brian DeWolf", assignee: "Valerie Louthan", due: "2026-12-13", status: "Not Started", priority: "High", files: [{ name: "gym-outlet.png", size: "890 KB" }], createdAt: "Dec 11, 3:45 PM" },
-          { id: "REQ-103", title: "Set up staff Wi-Fi login for seasonal coaches", notes: "Need temporary guest credentials for 8 winter coaches.", requestType: "Email / Accounts", location: "Website / Intranet / Remote", projectId: null, taskId: null, deptId: "dept-it", requester: "Brian DeWolf", assignee: "Hlay Aliotte", due: "2026-12-10", status: "Done", priority: "Medium", files: [{ name: "coach-roster.xlsx", size: "64 KB" }], createdAt: "Dec 06, 1:15 PM" },
+          { id: "REQ-103", title: "Set up staff Wi-Fi login for seasonal coaches", notes: "Need temporary guest credentials for 8 winter coaches.", requestType: "Email / Accounts", location: "Website / Remote", projectId: null, taskId: null, deptId: "dept-it", requester: "Brian DeWolf", assignee: "Hlay Aliotte", due: "2026-12-10", status: "Done", priority: "Medium", files: [{ name: "coach-roster.xlsx", size: "64 KB" }], createdAt: "Dec 06, 1:15 PM" },
           { id: "REQ-106", title: "Reserve Central Park course barricades & mile markers", notes: "24 barricades along Central Park loop trail.", requestType: "Event Barricades", location: "Central Park / Pavilion", projectId: "proj-pink5k", taskId: "t-5", deptId: "dept-parks", requester: "Robert Pechous", assignee: "Jake Stachowiak", due: "2026-12-13", status: "Not Started", priority: "High", files: [], createdAt: "Dec 11, 11:00 AM" },
           { id: "REQ-107", title: "Prepare vendor payment & permit fee checks", notes: "Sound vendor + village permit checks needed before Friday.", requestType: "Vendor Payment", location: "Family Recreation Center (FRC)", projectId: "proj-pink5k", taskId: "t-11", deptId: "dept-fin", requester: "Jake Stachowiak", assignee: "Nicole Lawler", due: "2026-12-14", status: "In Progress", priority: "High", files: [{ name: "vendor-invoices.pdf", size: "620 KB" }], createdAt: "Dec 12, 4:10 PM" },
-          { id: "REQ-108", title: "Publish PINK 5K sponsor page on obparks.org", notes: "Include gold/silver sponsor logos and registration button.", requestType: "Website / Social", location: "Website / Intranet / Remote", projectId: "proj-pink5k", taskId: "t-6", deptId: "dept-mkt", requester: "Robert Pechous", assignee: "Amanda Woods", due: "2026-12-17", status: "Done", priority: "High", files: [], createdAt: "Dec 09, 10:05 AM" }
+          { id: "REQ-108", title: "Publish PINK 5K sponsor page on obparks.org", notes: "Include gold/silver sponsor logos and registration button.", requestType: "Website / Social", location: "Website / Remote", projectId: "proj-pink5k", taskId: "t-6", deptId: "dept-mkt", requester: "Robert Pechous", assignee: "Amanda Woods", due: "2026-12-17", status: "Done", priority: "High", files: [], createdAt: "Dec 09, 10:05 AM" }
         ],
 
         emailLog: [
           {
             id: "em-1",
             time: "Today, 8:00 AM",
-            trigger: "Daily Overdue Digest",
+            trigger: "Overdue Reminder",
             to: "Jake Stachowiak (Parks & Planning Head)",
             subject: "[Overdue] Reserve Central Park course barricades & mile markers — PINK 5K",
-            body: "Task is past its Dec 13 due date and currently at 0%. Please update status in projects.obparks.org/dept/parks."
+            body: "Task is past its Dec 13 due date and currently at 0%. Please update status in the Parks & Planning dashboard."
           },
           {
             id: "em-2",
@@ -522,9 +518,9 @@
             id: "em-3",
             time: "Dec 11, 10:20 AM",
             trigger: "Ticket Completed",
-            to: "Robert Pechous (Requester), Amanda Woods (Marketing & Comm. Head)",
+            to: "Robert Pechous (Requester), Amanda Woods (Marketing & Communications Head)",
             subject: "[Done] REQ-108: Publish PINK 5K sponsor page on obparks.org",
-            body: "Completed 100%. PINK 5K Marketing & Comm. progress updated automatically."
+            body: "Completed 100%. PINK 5K progress has been updated."
           }
         ]
       };
@@ -664,7 +660,7 @@
           subject,
           body
         });
-        showToast(toastTitle || trigger, "Outlook email sent to " + to);
+        showToast(toastTitle || trigger, "Email sent to " + to);
       }
 
       function showToast(title, subtitle, variant) {
@@ -760,8 +756,8 @@
 
       function renderHeaderControls() {
         const portals = [
-          { id: "team", label: "Team Portal" },
-          { id: "dept", label: "Dept Dashboard" },
+          { id: "team", label: "Staff Portal" },
+          { id: "dept", label: "Department Dashboard" },
           { id: "manager", label: "Manager View" }
         ];
         document.getElementById("portal-switcher").innerHTML = portals.map((p) => {
@@ -774,14 +770,6 @@
             '</button>'
           );
         }).join("");
-
-        const dept = getDept(state.selectedDeptId);
-        const routeText = state.portal === "team"
-          ? (state.teamTab === "new" ? "projects.obparks.org/portal/new" : "projects.obparks.org/portal/tickets")
-          : state.portal === "dept"
-            ? "projects.obparks.org/dept/" + (dept.slug || dept.name.toLowerCase()) + "/" + state.deptTab
-            : "projects.obparks.org/manager/" + state.managerTab;
-        document.getElementById("dynamic-route-pill").textContent = routeText;
       }
 
       function renderSidebar() {
@@ -811,9 +799,9 @@
             '<option value="' + escapeHtml(s.name) + '"' + (state.currentStaff === s.name ? " selected" : "") + '>' + escapeHtml(s.name + " · " + s.deptName) + '</option>'
           ).join("");
           contextHtml =
-            '<label for="staff-user-select" class="text-xs font-semibold block">Signed in as (Staff Demo)</label>' +
+            '<label for="staff-user-select" class="text-xs font-semibold block">Signed in as</label>' +
             '<select id="staff-user-select" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + profileOpts + '</select>' +
-            '<p class="text-xs text-[var(--ink-muted)] leading-snug">Separate pages keep ticket tracking and new requests clean and easy to scan.</p>';
+            '<p class="text-xs text-[var(--ink-muted)] leading-snug">Submit requests to any department and check status updates here.</p>';
         } else if (state.portal === "dept") {
           const dept = getDept(state.selectedDeptId);
           const dStats = calcSingleDeptOverall(dept.id);
@@ -846,11 +834,11 @@
           ).join("");
           contextHtml =
             '<div class="flex items-center justify-between gap-2">' +
-              '<label for="dept-workspace-select" class="text-xs font-semibold">Department Workspace</label>' +
-              '<span class="text-xs px-2 py-0.5 rounded-full brand-soft border font-medium">Private</span>' +
+              '<label for="dept-workspace-select" class="text-xs font-semibold">Department</label>' +
+              '<span class="text-xs px-2 py-0.5 rounded-full brand-soft border font-medium">Team View</span>' +
             '</div>' +
             '<select id="dept-workspace-select" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + deptOpts + '</select>' +
-            '<div class="text-xs text-[var(--ink-muted)]">Head: <strong class="text-[var(--ink)]">' + escapeHtml(dept.head) + '</strong></div>' +
+            '<div class="text-xs text-[var(--ink-muted)]">Department Head: <strong class="text-[var(--ink)]">' + escapeHtml(dept.head) + '</strong></div>' +
             '<div class="flex flex-wrap gap-1 pt-0.5">' +
               dept.members.map((m) => '<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--surface-card)] border border-[var(--surface-border)]">' + escapeHtml(m) + '</span>').join("") +
             '</div>';
@@ -885,15 +873,15 @@
             },
             {
               id: "emails",
-              label: "Email & Alerts Log",
+              label: "Notifications",
               badge: state.emailLog.length,
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>'
             }
           ];
 
           contextHtml =
-            '<div class="text-xs font-semibold">Manager / Project Lead</div>' +
-            '<p class="text-xs text-[var(--ink-muted)] leading-snug">Focused pages for ' + escapeHtml(activeProj.name) + ': overview KPIs, task hierarchy, escalations, and email logs.</p>';
+            '<div class="text-xs font-semibold">Project Summary</div>' +
+            '<p class="text-xs text-[var(--ink-muted)] leading-snug">Tracking ' + escapeHtml(activeProj.name) + ' progress across all participating departments.</p>';
         }
 
         document.getElementById("nav-tabs").innerHTML = navItems.map((item) => {
@@ -1011,14 +999,14 @@
               '<div class="flex flex-wrap items-center justify-between gap-3">' +
                 '<div>' +
                   '<h1 class="text-xl font-bold tracking-tight">Open a New Ticket</h1>' +
-                  '<p class="text-xs text-[var(--ink-muted)]">Fields marked <span class="text-rose-600 font-bold">*</span> are required. Submitting returns you to My Opened Tickets.</p>' +
+                  '<p class="text-xs text-[var(--ink-muted)]">Fields marked <span class="text-rose-600 font-bold">*</span> are required.</p>' +
                 '</div>' +
                 '<button type="button" data-go-team-tab="opened" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">← Back to My Tickets</button>' +
               '</div>' +
 
               '<form id="team-ticket-form" novalidate class="rounded-2xl border card-grad p-5 space-y-4 shadow-sm">' +
                 '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]/80 px-3 py-2 text-xs">' +
-                  'Requested by: <strong>' + escapeHtml(state.currentStaff) + '</strong> <span class="text-[var(--ink-muted)]">(Auto-filled via M365 — no manual name entry)</span>' +
+                  'Requested by: <strong>' + escapeHtml(state.currentStaff) + '</strong>' +
                 '</div>' +
 
                 errorBannerHtml +
@@ -1076,7 +1064,7 @@
                       '<option value="Low"' + (state.draftPriority === "Low" ? " selected" : "") + '>Low — Routine</option>' +
                       '<option value="Medium"' + (state.draftPriority === "Medium" ? " selected" : "") + '>Medium — Normal</option>' +
                       '<option value="High"' + (state.draftPriority === "High" ? " selected" : "") + '>High — Time-Sensitive</option>' +
-                      '<option value="Critical"' + (state.draftPriority === "Critical" ? " selected" : "") + '>Critical — Outage / Safety</option>' +
+                      '<option value="Critical"' + (state.draftPriority === "Critical" ? " selected" : "") + '>Critical — Urgent / Safety</option>' +
                     '</select>' +
                     (errs.priority ? '<div class="text-xs text-rose-600 mt-1 font-medium">Select a priority.</div>' : "") +
                   '</div>' +
@@ -1096,9 +1084,8 @@
                         '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>' +
                         'Choose Files' +
                       '</label>' +
-                      '<button type="button" id="add-sample-file-btn" class="px-3 py-1.5 rounded-lg brand-soft border text-xs font-medium cursor-pointer">+ Attach Sample PDF</button>' +
                     '</div>' +
-                    '<div class="text-xs text-[var(--ink-muted)]">Photos, PDFs, or spreadsheets (saved to SharePoint/Azure Blob in production).</div>' +
+                    '<div class="text-xs text-[var(--ink-muted)]">Attach photos, PDFs, or spreadsheets.</div>' +
                     draftFilesHtml +
                   '</div>' +
                 '</div>' +
@@ -1122,9 +1109,9 @@
         const heroHtml =
           '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
             '<div class="space-y-1">' +
-              '<div class="inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Staff Ticket Portal</div>' +
+              '<div class="inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Staff Portal</div>' +
               '<h1 class="text-xl font-bold tracking-tight">Hi ' + escapeHtml(state.currentStaff) + ', track your tickets</h1>' +
-              '<p class="text-xs opacity-90 hero-sub">Showing only the tickets you opened. Filter by department or sort below, or click Open New Ticket.</p>' +
+              '<p class="text-xs opacity-90 hero-sub">Track your open requests or submit a new ticket to any department.</p>' +
             '</div>' +
             '<button type="button" data-go-team-tab="new" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0">+ Open New Ticket</button>' +
           '</div>';
@@ -1155,7 +1142,7 @@
           ? '<div class="rounded-2xl border card-kpi-grad p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">' +
               '<div class="space-y-0.5">' +
                 '<div class="text-xs font-bold">' + escapeHtml(state.lastSubmittedBanner.reqId) + ' sent to ' + escapeHtml(state.lastSubmittedBanner.deptName) + '!</div>' +
-                '<div class="text-xs kpi-muted">Outlook notification sent to ' + escapeHtml(state.lastSubmittedBanner.assignee) + ' &amp; ' + escapeHtml(state.lastSubmittedBanner.head) + '.</div>' +
+                '<div class="text-xs kpi-muted">Email notification sent to ' + escapeHtml(state.lastSubmittedBanner.assignee) + ' &amp; ' + escapeHtml(state.lastSubmittedBanner.head) + '.</div>' +
               '</div>' +
               '<button type="button" data-jump-dept="' + state.lastSubmittedBanner.deptId + '" class="brand-grad-bg px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 cursor-pointer">Open ' + escapeHtml(state.lastSubmittedBanner.deptName) + ' Dashboard →</button>' +
             '</div>'
@@ -1179,9 +1166,9 @@
           );
         }).join("");
 
-        const teamDeptOptions = '<option value="all"' + (state.teamDeptFilter === "all" ? " selected" : "") + '>Category: All Departments</option>' +
+        const teamDeptOptions = '<option value="all"' + (state.teamDeptFilter === "all" ? " selected" : "") + '>All Departments</option>' +
           state.departments.map((d) =>
-            '<option value="' + escapeHtml(d.id) + '"' + (state.teamDeptFilter === d.id ? " selected" : "") + '>Dept: ' + escapeHtml(d.name) + '</option>'
+            '<option value="' + escapeHtml(d.id) + '"' + (state.teamDeptFilter === d.id ? " selected" : "") + '>' + escapeHtml(d.name) + '</option>'
           ).join("");
 
         const filteredTickets = myOpened.filter((t) => {
@@ -1194,7 +1181,7 @@
         const visibleTickets = sortByKey(filteredTickets, state.teamSort);
 
         const ticketsListHtml = visibleTickets.length === 0
-          ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No opened tickets match this status &amp; category filter.</div>'
+          ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No tickets match your selected filters.</div>'
           : visibleTickets.map((t) => {
               const dept = getDept(t.deptId);
               const proj = t.projectId ? getProject(t.projectId) : null;
@@ -1249,9 +1236,9 @@
                 '<select id="team-dept-filter" aria-label="Filter by department" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + teamDeptOptions + '</select>' +
                 '<select id="team-sort-select" aria-label="Sort tickets" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
                   '<option value="newest"' + (state.teamSort === "newest" ? " selected" : "") + '>Sort: Newest First</option>' +
-                  '<option value="due"' + (state.teamSort === "due" ? " selected" : "") + '>Sort: Due Date (Soonest)</option>' +
-                  '<option value="priority"' + (state.teamSort === "priority" ? " selected" : "") + '>Sort: Priority (Critical→Low)</option>' +
-                  '<option value="dept"' + (state.teamSort === "dept" ? " selected" : "") + '>Sort: Department (A–Z)</option>' +
+                  '<option value="due"' + (state.teamSort === "due" ? " selected" : "") + '>Sort: Due Date</option>' +
+                  '<option value="priority"' + (state.teamSort === "priority" ? " selected" : "") + '>Sort: Highest Priority</option>' +
+                  '<option value="dept"' + (state.teamSort === "dept" ? " selected" : "") + '>Sort: Department</option>' +
                 '</select>' +
               '</div>' +
             '</div>' +
@@ -1276,7 +1263,7 @@
                   '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(dept.name) + ' Ticket Queue</h1>' +
                   '<span class="text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Head: ' + escapeHtml(dept.head) + '</span>' +
                 '</div>' +
-                '<p class="text-xs opacity-90 hero-sub">Private queue for ' + escapeHtml(dept.name) + ' staff. Filter by category or sort below.</p>' +
+                '<p class="text-xs opacity-90 hero-sub">Incoming requests and active work for ' + escapeHtml(dept.name) + '.</p>' +
               '</div>' +
               '<button type="button" id="open-dept-task-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0">+ New ' + escapeHtml(dept.name) + ' Task</button>' +
             '</div>';
@@ -1311,7 +1298,7 @@
           const deptCategories = Array.from(new Set(
             getDeptRequestTypes(dept.id).concat(dStats.deptTickets.map((t) => t.requestType).filter(Boolean))
           ));
-          const catOptions = '<option value="all"' + (state.deptCategoryFilter === "all" ? " selected" : "") + '>Category: All Types</option>' +
+          const catOptions = '<option value="all"' + (state.deptCategoryFilter === "all" ? " selected" : "") + '>All Request Types</option>' +
             deptCategories.map((c) => '<option value="' + escapeHtml(c) + '"' + (state.deptCategoryFilter === c ? " selected" : "") + '>' + escapeHtml(c) + '</option>').join("");
 
           const filteredRaw = dStats.deptTickets.filter((t) => {
@@ -1381,14 +1368,14 @@
                         assigneeOptions +
                       '</select>' +
                       ((t.status === "Not Started" || t.status === "Paused")
-                        ? '<button type="button" data-ticket-action="start" data-ticket-id="' + t.id + '" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + (t.status === "Paused" ? "Resume (In Progress)" : "Start (In Progress)") + '</button>'
+                        ? '<button type="button" data-ticket-action="start" data-ticket-id="' + t.id + '" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + (t.status === "Paused" ? "Resume" : "Start Work") + '</button>'
                         : "") +
                       ((t.status === "Not Started" || t.status === "In Progress")
-                        ? '<button type="button" data-ticket-action="pause" data-ticket-id="' + t.id + '" class="px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 text-xs font-semibold cursor-pointer">Pause / Waiting</button>'
+                        ? '<button type="button" data-ticket-action="pause" data-ticket-id="' + t.id + '" class="px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 text-xs font-semibold cursor-pointer">Pause</button>'
                         : "") +
                       (t.status !== "Done"
-                        ? '<button type="button" data-ticket-action="done" data-ticket-id="' + t.id + '" class="brand-grad-bg px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Complete (Done)</button>'
-                        : '<span class="text-xs text-emerald-600 font-medium px-2">Requester &amp; Head notified</span>') +
+                        ? '<button type="button" data-ticket-action="done" data-ticket-id="' + t.id + '" class="brand-grad-bg px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Mark Complete</button>'
+                        : '<span class="text-xs text-emerald-600 font-medium px-2">Completed</span>') +
                     '</div>' +
                   '</div>'
                 );
@@ -1406,9 +1393,9 @@
                 '<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--surface-border)]">' +
                   '<select id="dept-cat-filter" aria-label="Filter by category" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + catOptions + '</select>' +
                   '<select id="dept-sort-select" aria-label="Sort queue" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
-                    '<option value="due"' + (state.deptSort === "due" ? " selected" : "") + '>Sort: Due Date (Soonest)</option>' +
-                    '<option value="priority"' + (state.deptSort === "priority" ? " selected" : "") + '>Sort: Priority (Critical→Low)</option>' +
-                    '<option value="newest"' + (state.deptSort === "newest" ? " selected" : "") + '>Sort: Newest First</option>' +
+                    '<option value="due"' + (state.deptSort === "due" ? " selected" : "") + '>Sort: Due Date</option>' +
+                    '<option value="priority"' + (state.deptSort === "priority" ? " selected" : "") + '>Sort: Highest Priority</option>' +
+                    '<option value="newest"' + (state.deptSort === "newest" ? " selected" : "") + '>Sort: Newest</option>' +
                     '<option value="status"' + (state.deptSort === "status" ? " selected" : "") + '>Sort: Status</option>' +
                   '</select>' +
                 '</div>' +
@@ -1419,7 +1406,7 @@
         }
 
         if (state.deptTab === "tasks") {
-          const projFilterOptions = '<option value="all"' + (state.deptTaskProjectFilter === "all" ? " selected" : "") + '>Project: All Projects</option>' +
+          const projFilterOptions = '<option value="all"' + (state.deptTaskProjectFilter === "all" ? " selected" : "") + '>All Projects</option>' +
             state.projects.map((p) => '<option value="' + escapeHtml(p.id) + '"' + (state.deptTaskProjectFilter === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + '</option>').join("");
 
           const visibleProjects = state.deptTaskProjectFilter === "all"
@@ -1462,8 +1449,8 @@
               '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
                 '<div class="p-4 flex flex-wrap items-center justify-between gap-3">' +
                   '<div>' +
-                    '<div class="font-bold text-base">' + escapeHtml(p.name) + ' — ' + escapeHtml(dept.name) + ' Share</div>' +
-                    '<div class="text-xs text-[var(--ink-muted)]">Updating sliders here feeds the Manager\'s ' + escapeHtml(p.name) + ' roll-up.</div>' +
+                    '<div class="font-bold text-base">' + escapeHtml(p.name) + '</div>' +
+                    '<div class="text-xs text-[var(--ink-muted)]">Update task progress below to keep overall project status current.</div>' +
                   '</div>' +
                   '<div class="flex items-center gap-3">' +
                     '<div class="w-28 h-2.5 rounded-full bg-[var(--surface-muted)] overflow-hidden"><div class="h-full rounded-full brand-grad-bar" style="width:' + pct + '%;"></div></div>' +
@@ -1480,16 +1467,16 @@
               '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
                 '<div>' +
                   '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(dept.name) + ' Project Tasks</h1>' +
-                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Filter by project and report completion percentages cleanly.</p>' +
+                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Track and update your department\'s tasks across active projects.</p>' +
                 '</div>' +
                 '<button type="button" id="open-dept-task-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer self-start">+ New ' + escapeHtml(dept.name) + ' Task</button>' +
               '</div>' +
               '<div class="rounded-2xl border card-grad p-3.5 flex flex-wrap items-center gap-2 shadow-sm">' +
                 '<select id="dept-task-proj-filter" aria-label="Filter by project" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + projFilterOptions + '</select>' +
                 '<select id="dept-task-sort" aria-label="Sort project tasks" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
-                  '<option value="due"' + (state.deptTaskSort === "due" ? " selected" : "") + '>Sort: Due Date (Soonest)</option>' +
-                  '<option value="pct_asc"' + (state.deptTaskSort === "pct_asc" ? " selected" : "") + '>Sort: Progress (Low→High)</option>' +
-                  '<option value="pct_desc"' + (state.deptTaskSort === "pct_desc" ? " selected" : "") + '>Sort: Progress (High→Low)</option>' +
+                  '<option value="due"' + (state.deptTaskSort === "due" ? " selected" : "") + '>Sort: Due Date</option>' +
+                  '<option value="pct_asc"' + (state.deptTaskSort === "pct_asc" ? " selected" : "") + '>Sort: Lowest Progress</option>' +
+                  '<option value="pct_desc"' + (state.deptTaskSort === "pct_desc" ? " selected" : "") + '>Sort: Highest Progress</option>' +
                 '</select>' +
               '</div>' +
               '<div class="space-y-4">' + projectGroups + '</div>' +
@@ -1522,7 +1509,7 @@
                   '<div class="font-semibold text-sm">' + escapeHtml(item.title) + '</div>' +
                   '<div class="text-xs text-[var(--ink-muted)]">Owner: <strong class="text-[var(--ink)]">' + escapeHtml(item.owner) + '</strong> · Due ' + escapeHtml(item.due) + ' · ' + item.pct + '%</div>' +
                 '</div>' +
-                '<button type="button" data-dept-remind="' + escapeHtml(item.title) + '" data-dept-owner="' + escapeHtml(item.owner) + '" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-semibold shrink-0 cursor-pointer">Send Dept Reminder</button>' +
+                '<button type="button" data-dept-remind="' + escapeHtml(item.title) + '" data-dept-owner="' + escapeHtml(item.owner) + '" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-semibold shrink-0 cursor-pointer">Send Reminder</button>' +
               '</div>'
             ).join("");
 
@@ -1531,11 +1518,11 @@
             '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
               '<div>' +
                 '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(dept.name) + ' Overdue &amp; Alerts</h1>' +
-                '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Department Head <strong>' + escapeHtml(dept.head) + '</strong> receives an automated Outlook alert at 8:00 AM for past-due items.</p>' +
+                '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Past-due items for ' + escapeHtml(dept.name) + '. Daily reminders are sent to <strong>' + escapeHtml(dept.head) + '</strong> at 8:00 AM.</p>' +
               '</div>' +
               '<select id="dept-overdue-sort" aria-label="Sort overdue items" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer self-start">' +
-                '<option value="due"' + (state.deptOverdueSort === "due" ? " selected" : "") + '>Sort: Due Date (Oldest)</option>' +
-                '<option value="owner"' + (state.deptOverdueSort === "owner" ? " selected" : "") + '>Sort: Owner (A–Z)</option>' +
+                '<option value="due"' + (state.deptOverdueSort === "due" ? " selected" : "") + '>Sort: Oldest Due Date</option>' +
+                '<option value="owner"' + (state.deptOverdueSort === "owner" ? " selected" : "") + '>Sort: Owner</option>' +
               '</select>' +
             '</div>' +
             '<div class="space-y-3">' + overdueHtml + '</div>' +
@@ -1629,14 +1616,14 @@
                         '<span class="text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Lead: ' + escapeHtml(project.lead) + '</span>' +
                       '</div>' +
                       '<p class="text-xs opacity-90 hero-sub">' + escapeHtml(project.subtitle) + ' · Target Date: <span class="tabular-nums font-semibold">' + escapeHtml(project.targetDate) + '</span></p>' +
-                      '<p class="text-xs opacity-85 hero-sub">Executive Overview: click any department card below to open its tasks.</p>' +
+                      '<p class="text-xs opacity-85 hero-sub">Select any department below to view or update its tasks.</p>' +
                     '</div>' +
                   '</div>' +
                 '</div>' +
 
                 '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
                   '<div class="rounded-2xl border card-kpi-grad p-3.5">' +
-                    '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Overall Roll-Up</div>' +
+                    '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Overall Progress</div>' +
                     '<div class="text-xl font-bold tabular-nums mt-0.5">' + stats.overallPct + '%</div>' +
                   '</div>' +
                   '<div class="rounded-2xl border card-kpi-grad p-3.5">' +
@@ -1655,12 +1642,12 @@
 
                 '<div>' +
                   '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
-                    '<div class="text-xs font-semibold text-[var(--ink-muted)] uppercase tracking-wider">Department Progress Strip</div>' +
+                    '<div class="text-xs font-semibold text-[var(--ink-muted)] uppercase tracking-wider">Progress by Department</div>' +
                     '<select id="mgr-overview-sort" aria-label="Sort department progress" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
-                      '<option value="pct_asc"' + (state.mgrOverviewSort === "pct_asc" ? " selected" : "") + '>Sort: Progress (Low→High)</option>' +
-                      '<option value="pct_desc"' + (state.mgrOverviewSort === "pct_desc" ? " selected" : "") + '>Sort: Progress (High→Low)</option>' +
-                      '<option value="overdue"' + (state.mgrOverviewSort === "overdue" ? " selected" : "") + '>Sort: Overdue First</option>' +
-                      '<option value="name"' + (state.mgrOverviewSort === "name" ? " selected" : "") + '>Sort: Department (A–Z)</option>' +
+                      '<option value="pct_asc"' + (state.mgrOverviewSort === "pct_asc" ? " selected" : "") + '>Sort: Lowest Progress</option>' +
+                      '<option value="pct_desc"' + (state.mgrOverviewSort === "pct_desc" ? " selected" : "") + '>Sort: Highest Progress</option>' +
+                      '<option value="overdue"' + (state.mgrOverviewSort === "overdue" ? " selected" : "") + '>Sort: Most Overdue</option>' +
+                      '<option value="name"' + (state.mgrOverviewSort === "name" ? " selected" : "") + '>Sort: Department</option>' +
                     '</select>' +
                   '</div>' +
                   '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">' + deptStripHtml + '</div>' +
@@ -1676,7 +1663,7 @@
         }
 
         if (state.managerTab === "tree") {
-          const deptFilterOptions = '<option value="all"' + (state.mgrDeptFilter === "all" ? " selected" : "") + '>Dept: All Departments</option>' +
+          const deptFilterOptions = '<option value="all"' + (state.mgrDeptFilter === "all" ? " selected" : "") + '>All Departments</option>' +
             stats.deptStats.map((d) => '<option value="' + escapeHtml(d.dept.id) + '"' + (state.mgrDeptFilter === d.dept.id ? " selected" : "") + '>' + escapeHtml(d.dept.name) + '</option>').join("");
 
           const visibleDeptStats = stats.deptStats.filter((d) => state.mgrDeptFilter === "all" || d.dept.id === state.mgrDeptFilter);
@@ -1693,7 +1680,7 @@
             const expanded = !!state.expandedDepts[d.dept.id] || state.mgrDeptFilter !== "all" || state.mgrStatusFilter !== "all";
 
             const rowsHtml = filteredTasks.length === 0
-              ? '<div class="p-4 text-xs text-[var(--ink-muted)] border-t border-[var(--surface-border)]">No tasks in this department branch.</div>'
+              ? '<div class="p-4 text-xs text-[var(--ink-muted)] border-t border-[var(--surface-border)]">No tasks assigned to this department.</div>'
               : filteredTasks.map((task) => {
                   const overdue = isOverdue(task.due, task.status);
                   return (
@@ -1759,22 +1746,22 @@
               '<div class="rounded-2xl border card-grad p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">' +
                 '<div>' +
                   '<h1 class="text-lg font-bold">' + escapeHtml(project.name) + ' — Project Tree &amp; Tasks</h1>' +
-                  '<p class="text-xs text-[var(--ink-muted)]">Filter by department or status and sort tasks below.</p>' +
+                  '<p class="text-xs text-[var(--ink-muted)]">View and update tasks across participating departments.</p>' +
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-2">' +
                   '<select id="mgr-dept-filter" aria-label="Filter by department" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + deptFilterOptions + '</select>' +
                   '<select id="mgr-status-filter" aria-label="Filter by status" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
-                    '<option value="all"' + (state.mgrStatusFilter === "all" ? " selected" : "") + '>Status: All</option>' +
+                    '<option value="all"' + (state.mgrStatusFilter === "all" ? " selected" : "") + '>All Statuses</option>' +
                     '<option value="Not Started"' + (state.mgrStatusFilter === "Not Started" ? " selected" : "") + '>Not Started</option>' +
                     '<option value="In Progress"' + (state.mgrStatusFilter === "In Progress" ? " selected" : "") + '>In Progress</option>' +
                     '<option value="Done"' + (state.mgrStatusFilter === "Done" ? " selected" : "") + '>Done</option>' +
                     '<option value="overdue"' + (state.mgrStatusFilter === "overdue" ? " selected" : "") + '>Overdue</option>' +
                   '</select>' +
                   '<select id="mgr-sort-select" aria-label="Sort tasks" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
-                    '<option value="due"' + (state.mgrSort === "due" ? " selected" : "") + '>Sort: Due Date (Soonest)</option>' +
-                    '<option value="priority"' + (state.mgrSort === "priority" ? " selected" : "") + '>Sort: Priority (Critical→Low)</option>' +
-                    '<option value="pct_asc"' + (state.mgrSort === "pct_asc" ? " selected" : "") + '>Sort: Progress (Low→High)</option>' +
-                    '<option value="pct_desc"' + (state.mgrSort === "pct_desc" ? " selected" : "") + '>Sort: Progress (High→Low)</option>' +
+                    '<option value="due"' + (state.mgrSort === "due" ? " selected" : "") + '>Sort: Due Date</option>' +
+                    '<option value="priority"' + (state.mgrSort === "priority" ? " selected" : "") + '>Sort: Highest Priority</option>' +
+                    '<option value="pct_asc"' + (state.mgrSort === "pct_asc" ? " selected" : "") + '>Sort: Lowest Progress</option>' +
+                    '<option value="pct_desc"' + (state.mgrSort === "pct_desc" ? " selected" : "") + '>Sort: Highest Progress</option>' +
                   '</select>' +
                 '</div>' +
               '</div>' +
@@ -1784,7 +1771,7 @@
         }
 
         if (state.managerTab === "missing") {
-          const deptFilterOptions = '<option value="all"' + (state.mgrDeptFilter === "all" ? " selected" : "") + '>Dept: All Departments</option>' +
+          const deptFilterOptions = '<option value="all"' + (state.mgrDeptFilter === "all" ? " selected" : "") + '>All Departments</option>' +
             stats.deptStats.map((d) => '<option value="' + escapeHtml(d.dept.id) + '"' + (state.mgrDeptFilter === d.dept.id ? " selected" : "") + '>' + escapeHtml(d.dept.name) + '</option>').join("");
 
           const missingRaw = stats.missingTasks.filter((t) => state.mgrDeptFilter === "all" || t.deptId === state.mgrDeptFilter);
@@ -1820,14 +1807,14 @@
               '<div class="rounded-2xl border card-grad p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">' +
                 '<div>' +
                   '<h1 class="text-lg font-bold">' + escapeHtml(project.name) + ' — Missing &amp; Overdue (' + missingList.length + ')</h1>' +
-                  '<p class="text-xs text-[var(--ink-muted)]">Tasks past due or still at 0% across departments.</p>' +
+                  '<p class="text-xs text-[var(--ink-muted)]">Tasks that are past due or haven\'t started yet.</p>' +
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-2">' +
                   '<select id="mgr-dept-filter" aria-label="Filter by department" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + deptFilterOptions + '</select>' +
                   '<select id="mgr-sort-select" aria-label="Sort missing tasks" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
-                    '<option value="due"' + (state.mgrSort === "due" ? " selected" : "") + '>Sort: Due Date (Oldest)</option>' +
-                    '<option value="priority"' + (state.mgrSort === "priority" ? " selected" : "") + '>Sort: Priority (Critical→Low)</option>' +
-                    '<option value="dept"' + (state.mgrSort === "dept" ? " selected" : "") + '>Sort: Department (A–Z)</option>' +
+                    '<option value="due"' + (state.mgrSort === "due" ? " selected" : "") + '>Sort: Oldest Due Date</option>' +
+                    '<option value="priority"' + (state.mgrSort === "priority" ? " selected" : "") + '>Sort: Highest Priority</option>' +
+                    '<option value="dept"' + (state.mgrSort === "dept" ? " selected" : "") + '>Sort: Department</option>' +
                   '</select>' +
                 '</div>' +
               '</div>' +
@@ -1880,13 +1867,13 @@
               '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
                 '<div>' +
                   '<h1 class="text-xl font-bold tracking-tight">Departments &amp; Heads</h1>' +
-                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Each department gets an isolated dashboard and a designated Head for email escalations.</p>' +
+                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Manage departments, leads, and team members across Oak Brook Park District.</p>' +
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-2 self-start">' +
                   '<select id="mgr-depts-sort" aria-label="Sort departments" class="px-2.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
-                    '<option value="name"' + (state.mgrDeptsSort === "name" ? " selected" : "") + '>Sort: Name (A–Z)</option>' +
-                    '<option value="pct_asc"' + (state.mgrDeptsSort === "pct_asc" ? " selected" : "") + '>Sort: Progress (Low→High)</option>' +
-                    '<option value="overdue"' + (state.mgrDeptsSort === "overdue" ? " selected" : "") + '>Sort: Overdue First</option>' +
+                    '<option value="name"' + (state.mgrDeptsSort === "name" ? " selected" : "") + '>Sort: Name</option>' +
+                    '<option value="pct_asc"' + (state.mgrDeptsSort === "pct_asc" ? " selected" : "") + '>Sort: Lowest Progress</option>' +
+                    '<option value="overdue"' + (state.mgrDeptsSort === "overdue" ? " selected" : "") + '>Sort: Most Overdue</option>' +
                   '</select>' +
                   '<button type="button" id="open-add-dept-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer inline-flex items-center gap-1.5">+ Add Department</button>' +
                 '</div>' +
@@ -1896,7 +1883,7 @@
           );
         }
 
-        // Email & Alerts Log
+        // Notifications
         const emailCatPills = [
           { id: "all", label: "All (" + state.emailLog.length + ")" },
           { id: "opened", label: "Ticket Opened" },
@@ -1925,7 +1912,7 @@
         });
 
         const itemsHtml = filteredEmails.length === 0
-          ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No Outlook alerts match this category.</div>'
+          ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No notifications in this category.</div>'
           : filteredEmails.map((em) =>
               '<div class="rounded-2xl border card-grad p-4 space-y-2 shadow-sm">' +
                 '<div class="flex flex-wrap items-center justify-between gap-2">' +
@@ -1945,17 +1932,17 @@
           '<div class="space-y-5">' +
             '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
               '<div>' +
-                '<h1 class="text-xl font-bold tracking-tight">Email &amp; Alerts Log</h1>' +
-                '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Filter automated Microsoft Graph / Outlook notifications by trigger category.</p>' +
+                '<h1 class="text-xl font-bold tracking-tight">Notifications</h1>' +
+                '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Recent email updates sent to staff and department heads.</p>' +
               '</div>' +
-              '<button type="button" id="simulate-overdue-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer self-start">Simulate Daily 8 AM Overdue Check</button>' +
+              '<button type="button" id="simulate-overdue-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer self-start">Send Overdue Reminders</button>' +
             '</div>' +
             '<div class="flex flex-wrap items-center gap-1.5">' + emailCatPills + '</div>' +
             '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">' +
-              '<div class="p-3 rounded-xl card-kpi-grad border"><div class="text-xs font-semibold">1. Ticket Opened</div><p class="text-xs text-[var(--ink-muted)] kpi-muted mt-1">Routes to Dept Queue &amp; emails Dept Head (never assigns requester as owner).</p></div>' +
-              '<div class="p-3 rounded-xl card-kpi-grad border"><div class="text-xs font-semibold">2. In Progress or Paused</div><p class="text-xs text-[var(--ink-muted)] kpi-muted mt-1">Emails requester automatically when work starts or waits on vendor/info.</p></div>' +
-              '<div class="p-3 rounded-xl card-kpi-grad border"><div class="text-xs font-semibold">3. 2-Day &amp; 8 AM Overdue</div><p class="text-xs text-[var(--ink-muted)] kpi-muted mt-1">Warns 2 days before deadline and escalates past-due items to owner + Head.</p></div>' +
-              '<div class="p-3 rounded-xl card-kpi-grad border"><div class="text-xs font-semibold">4. Marked Completed</div><p class="text-xs text-[var(--ink-muted)] kpi-muted mt-1">Emails requester + Dept Head and updates cross-department Project %.</p></div>' +
+              '<div class="p-3 rounded-xl card-kpi-grad border"><div class="text-xs font-semibold">1. New Request</div><p class="text-xs text-[var(--ink-muted)] kpi-muted mt-1">Notifies the department head when a new request is submitted.</p></div>' +
+              '<div class="p-3 rounded-xl card-kpi-grad border"><div class="text-xs font-semibold">2. Status Updates</div><p class="text-xs text-[var(--ink-muted)] kpi-muted mt-1">Notifies the requester when work starts or is paused.</p></div>' +
+              '<div class="p-3 rounded-xl card-kpi-grad border"><div class="text-xs font-semibold">3. Due Date Reminders</div><p class="text-xs text-[var(--ink-muted)] kpi-muted mt-1">Sends reminders 2 days before the due date and daily when overdue.</p></div>' +
+              '<div class="p-3 rounded-xl card-kpi-grad border"><div class="text-xs font-semibold">4. Completed</div><p class="text-xs text-[var(--ink-muted)] kpi-muted mt-1">Notifies the requester and updates overall project progress.</p></div>' +
             '</div>' +
             '<div class="space-y-3">' + itemsHtml + '</div>' +
           '</div>'
@@ -2002,7 +1989,7 @@
           '<form id="add-task-form" class="space-y-4">' +
             '<div>' +
               '<label class="block text-xs font-medium mb-1">Task Title</label>' +
-              '<input name="title" required placeholder="e.g., Configure backup scanner battery pack" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+              '<input name="title" required placeholder="e.g., Prepare backup check-in scanners" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
             '</div>' +
             '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
               '<div>' +
@@ -2113,7 +2100,7 @@
           }).join("");
 
           const treeBranchesHtml = selectedIds.length === 0
-            ? '<div class="rounded-xl border border-dashed border-[var(--surface-border)] p-4 text-center text-xs text-[var(--ink-muted)]">Select one or more departments above to build your Project → Departments → Tasks hierarchy.</div>'
+            ? '<div class="rounded-xl border border-dashed border-[var(--surface-border)] p-4 text-center text-xs text-[var(--ink-muted)]">Select one or more departments above to assign tasks.</div>'
             : selectedIds.map((deptId) => {
                 const dept = getDept(deptId);
                 const rows = draft.selectedDepts[deptId] || [];
@@ -2150,8 +2137,8 @@
           document.getElementById("modal-body").innerHTML =
             '<form id="new-project-form" novalidate class="space-y-4">' +
               '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border card-kpi-grad p-3">' +
-                '<div class="text-xs"><strong class="block">Build Project Tree &amp; Notify Heads</strong><span class="text-[var(--ink-muted)] kpi-muted">Creates the Project → Departments → Tasks hierarchy live.</span></div>' +
-                '<button type="button" id="np-load-template" class="px-3 py-1.5 rounded-lg bg-[var(--surface-card)] text-[var(--ink)] border border-[var(--surface-border)] text-xs font-semibold cursor-pointer shrink-0">Load Event Template</button>' +
+                '<div class="text-xs"><strong class="block">New Project Setup</strong><span class="text-[var(--ink-muted)] kpi-muted">Select departments and add initial tasks for this project.</span></div>' +
+                '<button type="button" id="np-load-template" class="px-3 py-1.5 rounded-lg bg-[var(--surface-card)] text-[var(--ink)] border border-[var(--surface-border)] text-xs font-semibold cursor-pointer shrink-0">Use Event Template</button>' +
               '</div>' +
               errHtml +
               '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
@@ -2175,11 +2162,11 @@
                 '</div>' +
               '</div>' +
               '<div>' +
-                '<div class="text-xs font-semibold mb-1.5">1. Select Departments in Hierarchy <span class="text-rose-600">*</span></div>' +
+                '<div class="text-xs font-semibold mb-1.5">1. Select Participating Departments <span class="text-rose-600">*</span></div>' +
                 '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">' + deptToggleHtml + '</div>' +
               '</div>' +
               '<div class="space-y-2">' +
-                '<div class="text-xs font-semibold">2. Hierarchy Tree Preview (' + escapeHtml(draft.name || "New Project") + ' → Departments → Tasks)</div>' +
+                '<div class="text-xs font-semibold">2. Department Tasks</div>' +
                 '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] p-3 space-y-2">' +
                   '<div class="text-xs font-bold flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full brand-grad-bg"></span><span>' + escapeHtml(draft.name || "New Project") + ' (Lead: ' + escapeHtml(draft.lead) + ')</span></div>' +
                   treeBranchesHtml +
@@ -2204,7 +2191,7 @@
             draft.targetDate = "2027-06-18";
             draft.errors = [];
             draft.selectedDepts = {
-              "dept-it": [{ title: "Deploy stage Wi-Fi & vendor POS hotspots", assignee: "Hlay Aliotte", due: "2027-06-15", priority: "High" }],
+              "dept-it": [{ title: "Set up stage Wi-Fi & vendor payment stations", assignee: "Hlay Aliotte", due: "2027-06-15", priority: "High" }],
               "dept-parks": [{ title: "Mark vendor booths & set up park fencing", assignee: "Jake Stachowiak", due: "2027-06-16", priority: "High" }],
               "dept-fac": [{ title: "Stage power distribution & generator check", assignee: "Valerie Louthan", due: "2027-06-16", priority: "Medium" }],
               "dept-mkt": [{ title: "Launch event promo page & sponsor banners", assignee: "Amanda Woods", due: "2027-06-10", priority: "Medium" }]
@@ -2315,10 +2302,10 @@
             state.mgrStatusFilter = "all";
 
             pushEmailNotification(
-              "Project Hierarchy Created",
+              "New Project Created",
               notifiedHeads.join(", "),
               "[New Project] " + draft.name.trim() + " — " + tasks.length + " tasks assigned",
-              "Project Lead " + draft.lead + " created the project tree across " + notifiedHeads.length + " department(s).",
+              "Project Lead " + draft.lead + " created the project across " + notifiedHeads.length + " department(s).",
               draft.name.trim() + " Created"
             );
             closeModal();
@@ -2326,7 +2313,7 @@
           });
         }
 
-        openModal("New Project & Hierarchy Builder", "", renderModalContent);
+        openModal("Create New Project", "", renderModalContent);
       }
 
       function openAddDeptModal() {
@@ -2367,7 +2354,7 @@
                 headEmail: name.toLowerCase().replace(/[^a-z0-9]/g, "") + "@obparks.org",
                 members
               });
-              showToast("Department Created", name + " added with isolated dashboard & " + head + " as Head.");
+              showToast("Department Created", name + " added with " + head + " as Department Head.");
               closeModal();
               render();
             });
@@ -2515,19 +2502,6 @@
             render();
           });
         }
-        const sampleFileBtn = document.getElementById("add-sample-file-btn");
-        if (sampleFileBtn) {
-          sampleFileBtn.addEventListener("click", () => {
-            const samples = [
-              { name: "event-setup-map.pdf", size: "420 KB" },
-              { name: "equipment-photo.jpg", size: "1.1 MB" },
-              { name: "vendor-quote.xlsx", size: "95 KB" }
-            ];
-            const pick = samples[state.draftFiles.length % samples.length];
-            state.draftFiles.push(pick);
-            render();
-          });
-        }
         document.querySelectorAll("[data-remove-file]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const idx = parseInt(btn.getAttribute("data-remove-file"), 10);
@@ -2632,9 +2606,9 @@
 
             pushEmailNotification(
               "Ticket Opened",
-              dept.head + " (" + dept.name + " Triage Queue)",
+              dept.head + " (" + dept.name + ")",
               "[New Ticket] " + reqNum + ": " + title,
-              "Submitted by " + state.currentStaff + " (" + requestType + " @ " + location + "). Sent to " + dept.name + " triage queue.",
+              "Submitted by " + state.currentStaff + " (" + requestType + " @ " + location + "). Assigned to " + dept.name + ".",
               reqNum + " Submitted"
             );
             render();
@@ -2769,7 +2743,7 @@
                 "Ticket Completed",
                 tk.requester + " (Requester), " + dept.head + " (" + dept.name + " Head)",
                 "[Done] " + tk.id + ": " + tk.title,
-                "Completed by " + tk.assignee + ". Linked project roll-up updated.",
+                "Completed by " + tk.assignee + ". Project progress updated.",
                 tk.id + " Completed"
               );
             }
@@ -2783,11 +2757,11 @@
             const owner = btn.getAttribute("data-dept-owner");
             const dept = getDept(state.selectedDeptId);
             pushEmailNotification(
-              "Dept Head Reminder",
+              "Overdue Reminder",
               owner + ", " + dept.head + " (" + dept.name + " Head)",
               "[Reminder] Overdue in " + dept.name + ": " + title,
-              "Please update this item in projects.obparks.org/dept/" + dept.slug + ".",
-              "Dept Reminder Sent"
+              "Please update this item in the " + dept.name + " dashboard.",
+              "Reminder Sent"
             );
             renderSidebar();
           });
@@ -2985,17 +2959,17 @@
                   const dept = getDept(t.deptId);
                   state.emailLog.unshift({
                     id: "em-" + Date.now() + "-" + count,
-                    time: "Simulated 8:00 AM",
-                    trigger: "Daily Overdue Escalation",
+                    time: "Just now",
+                    trigger: "Overdue Reminder",
                     to: t.assignee + ", " + dept.head + " (" + dept.name + " Head)",
                     subject: "[Overdue] " + t.title + " — " + proj.name,
-                    body: "Task was due " + t.due + " and is at " + t.pct + "%. Please update in projects.obparks.org/dept/" + dept.slug + "."
+                    body: "Task was due " + t.due + " and is at " + t.pct + "%. Please update in the " + dept.name + " dashboard."
                   });
                   count++;
                 }
               });
             });
-            showToast("8 AM Overdue Check Complete", count + " escalation email(s) generated.");
+            showToast("Reminders Sent", count + " overdue reminder(s) sent.");
             render();
           });
         }
