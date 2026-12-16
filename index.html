@@ -307,12 +307,21 @@
       const STORAGE_PREFS_KEY = "obparks_user_prefs_v1";
       const STORAGE_USER_KEY = "obparks_last_user_v1";
 
+      const ACCESS_LEVEL_RANK = { Admin: 4, Manager: 3, Supervisor: 2, Team: 1 };
+      const ACCESS_LEVEL_DEFS = [
+        { id: "Team", label: "Team Member", desc: "Opens tickets, tracks their own requests, and updates tasks assigned to them." },
+        { id: "Supervisor", label: "Supervisor", desc: "Helps oversee department tickets, assigns team tasks, and follows up on overdue items." },
+        { id: "Manager", label: "Manager", desc: "Manages department tickets, organizes & invites team members, assigns tasks, and leads cross-department projects." },
+        { id: "Admin", label: "Admin", desc: "Full organization access across all departments, team hierarchy, projects, and tickets." }
+      ];
+
       const state = {
         org: {
           name: "Oak Brook Park District",
           executiveName: "Laure Kosey",
           executiveTitle: "Executive Director",
-          executiveEmail: "lkosey@obparks.org"
+          executiveEmail: "lkosey@obparks.org",
+          allowedDomain: "obparks.org"
         },
 
         portal: "team", // "team" | "manager" | "admin"
@@ -325,16 +334,29 @@
         teamDeptFilter: "all",
         teamSort: "newest",
 
-        managerTab: "tickets", // "tickets" | "team" | "projects" | "overdue"
+        managerTab: "tickets", // "tickets" | "team" | "invite" | "projects" | "overdue"
         managerProjectView: "dept_tasks", // "dept_tasks" | "led_projects"
         managerLedProjectId: "",
+        inviteSubTab: "send", // "send" | "pending"
+        inviteEmailTouched: false,
+        inviteDraft: {
+          deptId: "",
+          name: "",
+          title: "",
+          email: "",
+          accessLevel: "Team",
+          reportsTo: "",
+          note: "",
+          errors: {},
+          lastSent: null
+        },
         deptCategoryFilter: "all",
         deptSort: "due",
         deptTaskProjectFilter: "all",
         deptTaskSort: "due",
         deptOverdueSort: "due",
 
-        adminTab: "hierarchy", // "hierarchy" | "rollup" | "tree" | "tickets" | "missing" | "emails"
+        adminTab: "hierarchy", // "hierarchy" | "invite" | "rollup" | "tree" | "tickets" | "missing" | "emails"
         adminHierarchySearch: "",
         adminExpandedOrg: {},
         adminTicketDeptFilter: "all",
@@ -394,8 +416,8 @@
             headEmail: "it@obparks.org",
             members: ["Hlay Aliotte", "Mallory Price"],
             roster: [
-              { id: "m-it-1", name: "Hlay Aliotte", title: "IT Administrator", email: "haliotte@obparks.org", status: "Active", isHead: true },
-              { id: "m-it-2", name: "Mallory Price", title: "Systems Specialist", email: "mprice@obparks.org", status: "Active", isHead: false }
+              { id: "m-it-1", name: "Hlay Aliotte", title: "IT Administrator", email: "haliotte@obparks.org", status: "Active", isHead: true, accessLevel: "Manager", reportsTo: "Laure Kosey" },
+              { id: "m-it-2", name: "Mallory Price", title: "Systems Specialist", email: "mprice@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Hlay Aliotte" }
             ]
           },
           {
@@ -407,8 +429,8 @@
             headEmail: "facilities@obparks.org",
             members: ["Valerie Louthan", "Lily Ventura"],
             roster: [
-              { id: "m-fac-1", name: "Valerie Louthan", title: "Facilities Manager", email: "vlouthan@obparks.org", status: "Active", isHead: true },
-              { id: "m-fac-2", name: "Lily Ventura", title: "Facility Coordinator", email: "lventura@obparks.org", status: "Active", isHead: false }
+              { id: "m-fac-1", name: "Valerie Louthan", title: "Facilities Manager", email: "vlouthan@obparks.org", status: "Active", isHead: true, accessLevel: "Manager", reportsTo: "Laure Kosey" },
+              { id: "m-fac-2", name: "Lily Ventura", title: "Facility Coordinator", email: "lventura@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Valerie Louthan" }
             ]
           },
           {
@@ -420,8 +442,8 @@
             headEmail: "parks@obparks.org",
             members: ["Jake Stachowiak", "Bob Johnson"],
             roster: [
-              { id: "m-parks-1", name: "Jake Stachowiak", title: "Parks Superintendent", email: "jstachowiak@obparks.org", status: "Active", isHead: true },
-              { id: "m-parks-2", name: "Bob Johnson", title: "Parks Specialist", email: "bjohnson@obparks.org", status: "Active", isHead: false }
+              { id: "m-parks-1", name: "Jake Stachowiak", title: "Parks Superintendent", email: "jstachowiak@obparks.org", status: "Active", isHead: true, accessLevel: "Manager", reportsTo: "Laure Kosey" },
+              { id: "m-parks-2", name: "Bob Johnson", title: "Parks Specialist", email: "bjohnson@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Jake Stachowiak" }
             ]
           },
           {
@@ -433,9 +455,9 @@
             headEmail: "marketing@obparks.org",
             members: ["Amanda Woods", "Holly O'Brien", "Rachel Jones"],
             roster: [
-              { id: "m-mkt-1", name: "Amanda Woods", title: "Marketing Director", email: "awoods@obparks.org", status: "Active", isHead: true },
-              { id: "m-mkt-2", name: "Holly O'Brien", title: "Graphic Designer", email: "hobrien@obparks.org", status: "Active", isHead: false },
-              { id: "m-mkt-3", name: "Rachel Jones", title: "Communications Specialist", email: "rjones@obparks.org", status: "Active", isHead: false }
+              { id: "m-mkt-1", name: "Amanda Woods", title: "Marketing Director", email: "awoods@obparks.org", status: "Active", isHead: true, accessLevel: "Manager", reportsTo: "Laure Kosey" },
+              { id: "m-mkt-2", name: "Holly O'Brien", title: "Graphic Designer", email: "hobrien@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Amanda Woods" },
+              { id: "m-mkt-3", name: "Rachel Jones", title: "Communications Specialist", email: "rjones@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Amanda Woods" }
             ]
           },
           {
@@ -447,9 +469,9 @@
             headEmail: "recreation@obparks.org",
             members: ["Robert Pechous", "Brian DeWolf", "Kathy Chartrand"],
             roster: [
-              { id: "m-rec-1", name: "Robert Pechous", title: "Director of Recreation", email: "rpechous@obparks.org", status: "Active", isHead: true },
-              { id: "m-rec-2", name: "Brian DeWolf", title: "Recreation Supervisor", email: "bdewolf@obparks.org", status: "Active", isHead: false },
-              { id: "m-rec-3", name: "Kathy Chartrand", title: "Program Coordinator", email: "kchartrand@obparks.org", status: "Active", isHead: false }
+              { id: "m-rec-1", name: "Robert Pechous", title: "Director of Recreation", email: "rpechous@obparks.org", status: "Active", isHead: true, accessLevel: "Manager", reportsTo: "Laure Kosey" },
+              { id: "m-rec-2", name: "Brian DeWolf", title: "Recreation Supervisor", email: "bdewolf@obparks.org", status: "Active", isHead: false, accessLevel: "Supervisor", reportsTo: "Robert Pechous" },
+              { id: "m-rec-3", name: "Kathy Chartrand", title: "Program Coordinator", email: "kchartrand@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Robert Pechous" }
             ]
           },
           {
@@ -461,9 +483,9 @@
             headEmail: "finance@obparks.org",
             members: ["Marco Salinas", "Nicole Lawler", "Alli Siamis"],
             roster: [
-              { id: "m-fin-1", name: "Marco Salinas", title: "Finance Director", email: "msalinas@obparks.org", status: "Active", isHead: true },
-              { id: "m-fin-2", name: "Nicole Lawler", title: "Accounting Specialist", email: "nlawler@obparks.org", status: "Active", isHead: false },
-              { id: "m-fin-3", name: "Alli Siamis", title: "HR Coordinator", email: "asiamis@obparks.org", status: "Active", isHead: false }
+              { id: "m-fin-1", name: "Marco Salinas", title: "Finance Director", email: "msalinas@obparks.org", status: "Active", isHead: true, accessLevel: "Manager", reportsTo: "Laure Kosey" },
+              { id: "m-fin-2", name: "Nicole Lawler", title: "Accounting Specialist", email: "nlawler@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Marco Salinas" },
+              { id: "m-fin-3", name: "Alli Siamis", title: "HR Coordinator", email: "asiamis@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Marco Salinas" }
             ]
           },
           {
@@ -475,8 +497,8 @@
             headEmail: "enterprise@obparks.org",
             members: ["Alin Pop", "Michelle Terrazas"],
             roster: [
-              { id: "m-ent-1", name: "Alin Pop", title: "Enterprise Manager", email: "apop@obparks.org", status: "Active", isHead: true },
-              { id: "m-ent-2", name: "Michelle Terrazas", title: "Operations Coordinator", email: "mterrazas@obparks.org", status: "Active", isHead: false }
+              { id: "m-ent-1", name: "Alin Pop", title: "Enterprise Manager", email: "apop@obparks.org", status: "Active", isHead: true, accessLevel: "Manager", reportsTo: "Laure Kosey" },
+              { id: "m-ent-2", name: "Michelle Terrazas", title: "Operations Coordinator", email: "mterrazas@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Alin Pop" }
             ]
           }
         ],
@@ -599,11 +621,18 @@
         if (dept.roster.length > 0) {
           let headIdx = dept.roster.findIndex((m) => m.isHead);
           if (headIdx === -1) headIdx = 0;
-          dept.roster.forEach((m, idx) => {
-            m.isHead = idx === headIdx;
-          });
           dept.head = dept.roster[headIdx].name;
           dept.headTitle = dept.roster[headIdx].title || "Department Manager";
+          dept.roster.forEach((m, idx) => {
+            m.isHead = idx === headIdx;
+            if (m.isHead) {
+              m.accessLevel = "Manager";
+              m.reportsTo = state.org.executiveName;
+            } else {
+              if (!ACCESS_LEVEL_RANK[m.accessLevel]) m.accessLevel = "Team";
+              if (!m.reportsTo) m.reportsTo = dept.head;
+            }
+          });
         }
         dept.members = dept.roster.map((m) => m.name);
       }
@@ -631,13 +660,78 @@
               name: m.name,
               deptName: d.name,
               deptId: d.id,
-              role: m.isHead ? "Manager" : "Staff",
+              role: m.accessLevel || (m.isHead ? "Manager" : "Team"),
               title: m.title || (m.isHead ? "Department Manager" : "Team Member"),
-              managerName: m.isHead ? state.org.executiveName : d.head
+              managerName: m.isHead ? state.org.executiveName : (m.reportsTo || d.head)
             });
           });
         });
         return list;
+      }
+
+      function validateOrgMicrosoftEmail(email, excludeMemberId) {
+        const clean = String(email || "").trim().toLowerCase();
+        const domain = (state.org.allowedDomain || "obparks.org").toLowerCase();
+        if (!clean) {
+          return { ok: false, error: "Enter a Microsoft work email address." };
+        }
+        if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(clean)) {
+          return { ok: false, error: "Enter a valid email address (for example, jtaylor@" + domain + ")." };
+        }
+        const parts = clean.split("@");
+        if (parts[1] !== domain) {
+          return { ok: false, error: "Only Oak Brook Park District Microsoft accounts (@" + domain + ") can be invited. External or personal emails are not allowed." };
+        }
+        if ((state.org.executiveEmail || "").trim().toLowerCase() === clean && excludeMemberId !== "org-exec") {
+          return { ok: false, error: "This @" + domain + " Microsoft account is already in the organization." };
+        }
+        const duplicate = state.departments.some((d) =>
+          (d.roster || []).some((m) => m.id !== excludeMemberId && (m.email || "").trim().toLowerCase() === clean)
+        );
+        if (duplicate) {
+          return { ok: false, error: "This @" + domain + " Microsoft account is already in the organization." };
+        }
+        return { ok: true, normalized: clean };
+      }
+
+      function renderAccessBadge(accessLevel, isHead) {
+        const level = isHead ? "Manager" : (accessLevel || "Team");
+        if (level === "Admin") {
+          return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border border-[var(--brand-border)] bg-[var(--ink)] text-[var(--surface-card)]">Admin</span>';
+        }
+        if (level === "Manager") {
+          return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold brand-grad-bg">Manager</span>';
+        }
+        if (level === "Supervisor") {
+          return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold brand-soft border">Supervisor</span>';
+        }
+        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">Team</span>';
+      }
+
+      function getDeptReportingOptions(dept, excludeMemberId) {
+        if (!dept) return [];
+        syncDeptMembers(dept);
+        const leaders = dept.roster
+          .filter((m) => m.id !== excludeMemberId && (m.isHead || m.accessLevel === "Manager" || m.accessLevel === "Supervisor" || m.accessLevel === "Admin"))
+          .sort((a, b) => {
+            if (a.isHead !== b.isHead) return a.isHead ? -1 : 1;
+            return (ACCESS_LEVEL_RANK[b.accessLevel] || 0) - (ACCESS_LEVEL_RANK[a.accessLevel] || 0);
+          });
+        const seen = new Set();
+        const opts = [];
+        leaders.forEach((m) => {
+          if (!seen.has(m.name)) {
+            seen.add(m.name);
+            opts.push({
+              name: m.name,
+              label: m.name + " (" + (m.isHead ? "Manager" : m.accessLevel) + ")"
+            });
+          }
+        });
+        if (!opts.length && dept.head) {
+          opts.push({ name: dept.head, label: dept.head + " (Manager)" });
+        }
+        return opts;
       }
 
       function getStaffProfile(name) {
@@ -646,6 +740,11 @@
 
       function renamePersonReferences(oldName, newName) {
         if (!oldName || !newName || oldName === newName) return;
+        state.departments.forEach((d) => {
+          (d.roster || []).forEach((m) => {
+            if (m.reportsTo === oldName) m.reportsTo = newName;
+          });
+        });
         state.tickets.forEach((tk) => {
           if (tk.assignee === oldName) tk.assignee = newName;
           if (tk.requester === oldName) tk.requester = newName;
@@ -1000,13 +1099,14 @@
             '<label for="staff-user-select" class="text-xs font-semibold block">Signed in as</label>' +
             '<select id="staff-user-select" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + profileOpts + '</select>' +
             (activeProfile
-              ? '<div class="text-xs text-[var(--ink-muted)] leading-snug">Department: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.deptName) + '</strong> · Manager: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.managerName) + '</strong></div>'
+              ? '<div class="text-xs text-[var(--ink-muted)] leading-snug">Department: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.deptName) + '</strong> · Access: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.role) + '</strong> · Manager: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.managerName) + '</strong></div>'
               : '<p class="text-xs text-[var(--ink-muted)] leading-snug">Submit requests to any department and check status updates here.</p>');
         } else if (state.portal === "manager") {
           const dept = getDept(state.selectedDeptId);
           syncDeptMembers(dept);
           const dStats = calcSingleDeptOverall(dept.id);
           const openCount = dStats.openTickets.length + dStats.inProgTickets.length + dStats.pausedTickets.length;
+          const pendingDeptInvites = dept.roster.filter((m) => m.status === "Invited").length;
           const overdueCount = dStats.overdueTickets.length + dStats.overdueTasks.filter((t) => !state.tickets.some((tk) => tk.taskId === t.id)).length;
           activeKey = state.managerTab;
           navItems = [
@@ -1021,6 +1121,12 @@
               label: "My Team",
               badge: dept.roster.length,
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+            },
+            {
+              id: "invite",
+              label: "Invite Team Member",
+              badge: pendingDeptInvites > 0 ? pendingDeptInvites : "+",
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="17" y1="11" x2="23" y2="11"/></svg>'
             },
             {
               id: "projects",
@@ -1053,6 +1159,7 @@
         } else {
           const activeProj = getProject(state.activeProjectId);
           const activeStats = calcProjectStats(activeProj);
+          const pendingAllInvites = state.departments.reduce((sum, d) => sum + (d.roster || []).filter((m) => m.status === "Invited").length, 0);
           activeKey = state.adminTab;
           navItems = [
             {
@@ -1060,6 +1167,12 @@
               label: "Team Hierarchy",
               badge: state.departments.length,
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+            },
+            {
+              id: "invite",
+              label: "Invite & Access",
+              badge: pendingAllInvites > 0 ? pendingAllInvites : "+",
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="17" y1="11" x2="23" y2="11"/></svg>'
             },
             {
               id: "rollup",
@@ -1472,10 +1585,250 @@
         );
       }
 
+      function renderInvitePage(isAdmin) {
+        const draft = state.inviteDraft;
+        const allowedDomain = state.org.allowedDomain || "obparks.org";
+        const scopedDept = isAdmin
+          ? getDept(draft.deptId || state.selectedDeptId)
+          : getDept(state.selectedDeptId);
+        draft.deptId = scopedDept.id;
+        syncDeptMembers(scopedDept);
+
+        const reportingOpts = getDeptReportingOptions(scopedDept);
+        if (!draft.reportsTo || !reportingOpts.some((o) => o.name === draft.reportsTo)) {
+          draft.reportsTo = reportingOpts[0] ? reportingOpts[0].name : scopedDept.head;
+        }
+
+        const allowedAccessIds = isAdmin ? ["Team", "Supervisor", "Manager", "Admin"] : ["Team", "Supervisor", "Manager"];
+        if (!allowedAccessIds.includes(draft.accessLevel)) {
+          draft.accessLevel = "Team";
+        }
+
+        const pendingList = [];
+        const deptsToCheck = isAdmin ? state.departments : [scopedDept];
+        deptsToCheck.forEach((d) => {
+          syncDeptMembers(d);
+          (d.roster || []).forEach((m) => {
+            if (m.status === "Invited") pendingList.push({ dept: d, member: m });
+          });
+        });
+
+        const headerHtml =
+          '<div class="flex flex-wrap items-center justify-between gap-3">' +
+            '<div>' +
+              '<h1 class="text-xl font-bold tracking-tight">' + (isAdmin ? "Invite Members &amp; Assign Access" : "Invite Team Member — " + escapeHtml(scopedDept.name)) + '</h1>' +
+              '<p class="text-xs text-[var(--ink-muted)] mt-0.5">' +
+                (isAdmin
+                  ? "Invite Oak Brook Park District staff by Microsoft work account and assign their department, supervisor, and access level."
+                  : "Invite new members under " + escapeHtml(scopedDept.name) + " using their @" + escapeHtml(allowedDomain) + " Microsoft work account.") +
+              '</p>' +
+            '</div>' +
+            '<button type="button" data-go-back-from-invite="' + (isAdmin ? "hierarchy" : "team") + '" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' +
+              (isAdmin ? "← Back to Team Hierarchy" : "← Back to My Team") +
+            '</button>' +
+          '</div>';
+
+        const subTabsHtml =
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<button type="button" data-invite-subtab="send" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border transition ' +
+              (state.inviteSubTab === "send" ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
+              'Send Invitation' +
+            '</button>' +
+            '<button type="button" data-invite-subtab="pending" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border transition ' +
+              (state.inviteSubTab === "pending" ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
+              'Pending Invites (' + pendingList.length + ')' +
+            '</button>' +
+          '</div>';
+
+        if (state.inviteSubTab === "pending") {
+          const cardsHtml = pendingList.length === 0
+            ? '<div class="rounded-2xl border card-grad p-8 text-center space-y-3">' +
+                '<div class="text-sm font-semibold">No pending invitations right now</div>' +
+                '<p class="text-xs text-[var(--ink-muted)]">Send an invitation using an @' + escapeHtml(allowedDomain) + ' Microsoft work account to get started.</p>' +
+                '<button type="button" data-invite-subtab="send" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">+ Send Invitation</button>' +
+              '</div>'
+            : pendingList.map(({ dept, member }) =>
+                '<div class="rounded-2xl border card-grad p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">' +
+                  '<div class="flex items-start gap-3 min-w-0">' +
+                    '<div class="w-10 h-10 rounded-xl brand-soft border flex items-center justify-center font-bold text-xs shrink-0">' + escapeHtml(getInitials(member.name)) + '</div>' +
+                    '<div class="min-w-0 space-y-1">' +
+                      '<div class="flex items-center gap-2 flex-wrap">' +
+                        '<span class="font-bold text-sm">' + escapeHtml(member.name) + '</span>' +
+                        renderAccessBadge(member.accessLevel, member.isHead) +
+                        '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-600">Pending Microsoft Sign-In</span>' +
+                      '</div>' +
+                      '<div class="text-xs text-[var(--ink-muted)]">' + escapeHtml(member.title || "Team Member") + ' · <strong class="text-[var(--ink)]">' + escapeHtml(member.email) + '</strong></div>' +
+                      '<div class="text-xs text-[var(--ink-muted)]">Department: <strong class="text-[var(--ink)]">' + escapeHtml(dept.name) + '</strong> · Reports to: <strong class="text-[var(--ink)]">' + escapeHtml(member.reportsTo || dept.head) + '</strong> · Invited by ' + escapeHtml(member.invitedBy || dept.head) + (member.invitedAt ? " (" + escapeHtml(member.invitedAt) + ")" : "") + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                    '<button type="button" data-resend-invite-dept="' + dept.id + '" data-resend-invite-id="' + escapeHtml(member.id) + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Resend Invite</button>' +
+                    '<button type="button" data-activate-invite-dept="' + dept.id + '" data-activate-invite-id="' + escapeHtml(member.id) + '" class="px-3 py-1.5 rounded-xl brand-soft border text-xs font-semibold cursor-pointer">Mark Active</button>' +
+                    '<button type="button" data-cancel-invite-dept="' + dept.id + '" data-cancel-invite-id="' + escapeHtml(member.id) + '" class="px-3 py-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer">Cancel Invite</button>' +
+                  '</div>' +
+                '</div>'
+              ).join("");
+
+          return (
+            '<div class="max-w-4xl mx-auto space-y-5">' +
+              headerHtml +
+              subTabsHtml +
+              '<div class="space-y-3">' + cardsHtml + '</div>' +
+            '</div>'
+          );
+        }
+
+        const msPolicyBannerHtml =
+          '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+            '<div class="flex items-start gap-3.5 min-w-0">' +
+              '<div class="w-10 h-10 rounded-xl bg-white/20 border border-white/25 flex items-center justify-center shrink-0">' +
+                '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+                  '<rect x="2" y="2" width="9" height="9" rx="1"/>' +
+                  '<rect x="13" y="2" width="9" height="9" rx="1"/>' +
+                  '<rect x="2" y="13" width="9" height="9" rx="1"/>' +
+                  '<rect x="13" y="13" width="9" height="9" rx="1"/>' +
+                '</svg>' +
+              '</div>' +
+              '<div class="space-y-1 min-w-0">' +
+                '<div class="text-sm font-bold">Organization Microsoft Accounts Only (@' + escapeHtml(allowedDomain) + ')</div>' +
+                '<p class="text-xs opacity-90 hero-sub leading-relaxed">Only verified Oak Brook Park District Microsoft work accounts (@' + escapeHtml(allowedDomain) + ') can be invited. External or personal email addresses are automatically blocked.</p>' +
+              '</div>' +
+            '</div>' +
+            '<span class="px-3 py-1.5 rounded-xl bg-white/20 border border-white/25 hero-pill text-xs font-semibold shrink-0 self-start sm:self-center">Domain: @' + escapeHtml(allowedDomain) + '</span>' +
+          '</div>';
+
+        const lastSentHtml = draft.lastSent
+          ? '<div class="rounded-2xl border card-kpi-grad p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+              '<div class="space-y-1">' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<span class="text-xs font-bold">Microsoft Account Invitation Sent to ' + escapeHtml(draft.lastSent.name) + '</span>' +
+                  renderAccessBadge(draft.lastSent.accessLevel, false) +
+                '</div>' +
+                '<div class="text-xs kpi-muted">' + escapeHtml(draft.lastSent.email) + ' · ' + escapeHtml(draft.lastSent.deptName) + ' · Reports to ' + escapeHtml(draft.lastSent.reportsTo) + '</div>' +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                '<button type="button" data-invite-subtab="pending" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-semibold cursor-pointer">View Pending (' + pendingList.length + ')</button>' +
+                '<button type="button" data-go-back-from-invite="' + (isAdmin ? "hierarchy" : "team") + '" class="brand-grad-bg px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">' + (isAdmin ? "Open Team Hierarchy" : "Open My Team") + '</button>' +
+              '</div>' +
+            '</div>'
+          : "";
+
+        const errs = draft.errors || {};
+        const errList = Object.values(errs).filter(Boolean);
+        const errBannerHtml = errList.length > 0
+          ? '<div class="rounded-xl border border-rose-500/50 bg-rose-500/10 p-3 text-xs text-rose-600 space-y-1">' +
+              '<div class="font-bold">Please fix the following before sending the invitation:</div>' +
+              '<div>' + errList.map((msg) => '• ' + escapeHtml(msg)).join('<br/>') + '</div>' +
+            '</div>'
+          : "";
+
+        const rawEmail = String(draft.email || "").trim();
+        let liveEmailStatusHtml = '<div id="inv-email-status" class="text-xs text-[var(--ink-muted)] mt-1">Must be an @' + escapeHtml(allowedDomain) + ' Microsoft account.</div>';
+        if (rawEmail) {
+          const check = validateOrgMicrosoftEmail(rawEmail);
+          liveEmailStatusHtml = check.ok
+            ? '<div id="inv-email-status" class="text-xs text-emerald-600 font-semibold mt-1">Verified @' + escapeHtml(allowedDomain) + ' organization account</div>'
+            : '<div id="inv-email-status" class="text-xs text-rose-600 font-semibold mt-1">' + escapeHtml(check.error) + '</div>';
+        }
+
+        const deptControlHtml = isAdmin
+          ? '<div>' +
+              '<label for="inv-page-dept" class="block text-xs font-semibold mb-1">Department / Team <span class="text-rose-600">*</span></label>' +
+              '<select id="inv-page-dept" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+                state.departments.map((d) => '<option value="' + d.id + '"' + (d.id === scopedDept.id ? " selected" : "") + '>' + escapeHtml(d.name + " (Manager: " + d.head + ")") + '</option>').join("") +
+              '</select>' +
+            '</div>'
+          : '<div>' +
+              '<div class="text-xs font-semibold mb-1">Department / Team</div>' +
+              '<div class="px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]/80 text-xs font-semibold">' + escapeHtml(scopedDept.name) + '</div>' +
+            '</div>';
+
+        const reportsToHtml =
+          '<div>' +
+            '<label for="inv-page-reports-to" class="block text-xs font-semibold mb-1">Reports To (Manager / Supervisor)</label>' +
+            '<select id="inv-page-reports-to" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+              reportingOpts.map((o) => '<option value="' + escapeHtml(o.name) + '"' + (draft.reportsTo === o.name ? " selected" : "") + '>' + escapeHtml(o.label) + '</option>').join("") +
+            '</select>' +
+          '</div>';
+
+        const accessCardsHtml = ACCESS_LEVEL_DEFS.filter((def) => allowedAccessIds.includes(def.id)).map((def) => {
+          const active = draft.accessLevel === def.id;
+          return (
+            '<button type="button" data-inv-access="' + def.id + '" class="text-left rounded-2xl border p-3.5 transition cursor-pointer space-y-2 ' +
+              (active ? "ring-2 ring-[var(--brand)] border-transparent card-kpi-grad shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)]/80 hover:bg-[var(--surface-card)]") + '">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="text-xs font-bold">' + escapeHtml(def.label) + '</span>' +
+                renderAccessBadge(def.id, false) +
+              '</div>' +
+              '<p class="text-xs text-[var(--ink-muted)] kpi-muted leading-snug">' + escapeHtml(def.desc) + '</p>' +
+            '</button>'
+          );
+        }).join("");
+
+        return (
+          '<div class="max-w-4xl mx-auto space-y-5">' +
+            headerHtml +
+            subTabsHtml +
+            msPolicyBannerHtml +
+            lastSentHtml +
+            '<form id="invite-page-form" novalidate class="rounded-2xl border card-grad p-5 space-y-5 shadow-sm">' +
+              errBannerHtml +
+              '<div class="space-y-3">' +
+                '<div class="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">1. Microsoft Work Account</div>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                  '<div>' +
+                    '<label for="inv-page-name" class="block text-xs font-semibold mb-1">Full Name <span class="text-rose-600">*</span></label>' +
+                    '<input id="inv-page-name" type="text" value="' + escapeHtml(draft.name) + '" placeholder="e.g., Alex Reed" class="w-full px-3 py-2 rounded-xl border bg-[var(--surface-card)] text-sm ' + (errs.name ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '" />' +
+                  '</div>' +
+                  '<div>' +
+                    '<label for="inv-page-title" class="block text-xs font-semibold mb-1">Job Title <span class="text-rose-600">*</span></label>' +
+                    '<input id="inv-page-title" type="text" value="' + escapeHtml(draft.title) + '" placeholder="e.g., Recreation Supervisor" class="w-full px-3 py-2 rounded-xl border bg-[var(--surface-card)] text-sm ' + (errs.title ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '" />' +
+                  '</div>' +
+                '</div>' +
+                '<div>' +
+                  '<label for="inv-page-email" class="block text-xs font-semibold mb-1">Organization Microsoft Email (@' + escapeHtml(allowedDomain) + ') <span class="text-rose-600">*</span></label>' +
+                  '<input id="inv-page-email" type="email" value="' + escapeHtml(draft.email) + '" placeholder="areed@' + escapeHtml(allowedDomain) + '" class="w-full px-3 py-2 rounded-xl border bg-[var(--surface-card)] text-sm ' + (errs.email ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '" />' +
+                  liveEmailStatusHtml +
+                '</div>' +
+              '</div>' +
+
+              '<div class="pt-4 border-t border-[var(--surface-border)] space-y-3">' +
+                '<div class="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">2. Department &amp; Reporting Structure</div>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                  deptControlHtml +
+                  reportsToHtml +
+                '</div>' +
+              '</div>' +
+
+              '<div class="pt-4 border-t border-[var(--surface-border)] space-y-3">' +
+                '<div>' +
+                  '<div class="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">3. Assign Team Access Level <span class="text-rose-600">*</span></div>' +
+                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Choose what this person can view and manage once they sign in with their Microsoft account.</p>' +
+                '</div>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' + accessCardsHtml + '</div>' +
+              '</div>' +
+
+              '<div class="pt-4 border-t border-[var(--surface-border)] space-y-2">' +
+                '<label for="inv-page-note" class="block text-xs font-semibold">4. Welcome Note (Optional)</label>' +
+                '<textarea id="inv-page-note" rows="2" placeholder="Optional welcome message included in their Microsoft account invitation email..." class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' + escapeHtml(draft.note) + '</textarea>' +
+              '</div>' +
+
+              '<div class="pt-3 border-t border-[var(--surface-border)] flex flex-wrap items-center justify-end gap-2">' +
+                '<button type="button" id="inv-page-reset" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Clear Form</button>' +
+                '<button type="submit" class="brand-grad-bg px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Send Microsoft Account Invite</button>' +
+              '</div>' +
+            '</form>' +
+          '</div>'
+        );
+      }
+
       // ====================================
       // PORTAL 2: MANAGER VIEW (DEPARTMENT HEAD DASHBOARD)
       // ====================================
       function renderManagerPortal() {
+        if (state.managerTab === "invite") {
+          return renderInvitePage(false);
+        }
         const dept = getDept(state.selectedDeptId);
         syncDeptMembers(dept);
         const dStats = calcSingleDeptOverall(dept.id);
@@ -1635,7 +1988,10 @@
 
         if (state.managerTab === "team") {
           const headMember = dept.roster.find((m) => m.isHead) || dept.roster[0];
-          const teamMembers = dept.roster.filter((m) => !m.isHead);
+          const teamMembers = dept.roster
+            .filter((m) => !m.isHead)
+            .slice()
+            .sort((a, b) => ((ACCESS_LEVEL_RANK[b.accessLevel] || 0) - (ACCESS_LEVEL_RANK[a.accessLevel] || 0)) || a.name.localeCompare(b.name));
           const allDeptTasks = state.projects.flatMap((p) => p.tasks.filter((t) => t.deptId === dept.id));
 
           const managerNodeHtml = headMember
@@ -1666,6 +2022,9 @@
                 const statusBadge = m.status === "Invited"
                   ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600">Invited</span>'
                   : '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600">Active</span>';
+                const reportsLine = m.reportsTo && m.reportsTo !== dept.head
+                  ? ' · Reports to: ' + escapeHtml(m.reportsTo)
+                  : "";
                 return (
                   '<div class="rounded-2xl border card-grad p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
                     '<div class="flex items-center gap-3 min-w-0">' +
@@ -1673,9 +2032,10 @@
                       '<div class="min-w-0">' +
                         '<div class="flex items-center gap-2 flex-wrap">' +
                           '<span class="font-semibold text-sm">' + escapeHtml(m.name) + '</span>' +
+                          renderAccessBadge(m.accessLevel, m.isHead) +
                           statusBadge +
                         '</div>' +
-                        '<div class="text-xs text-[var(--ink-muted)] truncate">' + escapeHtml(m.title || "Team Member") + ' · ' + escapeHtml(m.email || "") + '</div>' +
+                        '<div class="text-xs text-[var(--ink-muted)] truncate">' + escapeHtml(m.title || "Team Member") + ' · ' + escapeHtml(m.email || "") + reportsLine + '</div>' +
                       '</div>' +
                     '</div>' +
                     '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
@@ -1967,6 +2327,9 @@
       // PORTAL 3: ADMIN VIEW (FULL ORGANIZATION CONTROL)
       // ====================================
       function renderAdminPortal() {
+        if (state.adminTab === "invite") {
+          return renderInvitePage(true);
+        }
         const project = getProject(state.activeProjectId);
         const stats = calcProjectStats(project);
 
@@ -2021,7 +2384,8 @@
             return dept.roster.some((m) =>
               m.name.toLowerCase().includes(q) ||
               (m.title || "").toLowerCase().includes(q) ||
-              (m.email || "").toLowerCase().includes(q)
+              (m.email || "").toLowerCase().includes(q) ||
+              (m.accessLevel || "").toLowerCase().includes(q)
             );
           });
 
@@ -2031,14 +2395,19 @@
                 const deptTasks = allTasks.filter((t) => t.deptId === dept.id);
                 const pct = deptTasks.length ? Math.round(deptTasks.reduce((a, t) => a + t.pct, 0) / deptTasks.length) : 0;
                 const expanded = q ? true : state.adminExpandedOrg[dept.id] !== false;
-                const sortedRoster = dept.roster.slice().sort((a, b) => (a.isHead === b.isHead ? 0 : a.isHead ? -1 : 1));
+                const sortedRoster = dept.roster.slice().sort((a, b) => {
+                  if (a.isHead !== b.isHead) return a.isHead ? -1 : 1;
+                  const rankDiff = (ACCESS_LEVEL_RANK[b.accessLevel] || 0) - (ACCESS_LEVEL_RANK[a.accessLevel] || 0);
+                  return rankDiff || a.name.localeCompare(b.name);
+                });
                 const matchingRoster = !q
                   ? sortedRoster
                   : sortedRoster.filter((m) =>
                       dept.name.toLowerCase().includes(q) ||
                       m.name.toLowerCase().includes(q) ||
                       (m.title || "").toLowerCase().includes(q) ||
-                      (m.email || "").toLowerCase().includes(q)
+                      (m.email || "").toLowerCase().includes(q) ||
+                      (m.accessLevel || "").toLowerCase().includes(q)
                     );
 
                 const rosterHtml = matchingRoster.length === 0
@@ -2049,9 +2418,10 @@
                       const statusPill = m.status === "Invited"
                         ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-600">Invited</span>'
                         : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600">Active</span>';
-                      const roleBadge = m.isHead
-                        ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold brand-grad-bg">Manager</span>'
-                        : '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">Staff</span>';
+                      const roleBadge = renderAccessBadge(m.accessLevel, m.isHead);
+                      const reportsNote = !m.isHead && m.reportsTo && m.reportsTo !== dept.head
+                        ? ' · Reports to: ' + escapeHtml(m.reportsTo)
+                        : "";
 
                       return (
                         '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]/90 p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
@@ -2063,7 +2433,7 @@
                                 roleBadge +
                                 statusPill +
                               '</div>' +
-                              '<div class="text-xs text-[var(--ink-muted)] truncate">' + escapeHtml(m.title || "") + ' · ' + escapeHtml(m.email || "") + '</div>' +
+                              '<div class="text-xs text-[var(--ink-muted)] truncate">' + escapeHtml(m.title || "") + ' · ' + escapeHtml(m.email || "") + reportsNote + '</div>' +
                             '</div>' +
                           '</div>' +
                           '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
@@ -2273,6 +2643,7 @@
             '</div>'
           );
         }
+
 
         if (state.adminTab === "tree") {
           const deptFilterOptions = '<option value="all"' + (state.mgrDeptFilter === "all" ? " selected" : "") + '>All Departments</option>' +
@@ -3222,7 +3593,9 @@
                   title: headTitle,
                   email: suggestObparksEmail(head) || headEmail,
                   status: "Active",
-                  isHead: true
+                  isHead: true,
+                  accessLevel: "Manager",
+                  reportsTo: state.org.executiveName
                 }
               ].concat(rawMembers.map((mName, idx) => ({
                 id: "m-" + nowId + "-" + (idx + 1),
@@ -3230,7 +3603,9 @@
                 title: "Team Member",
                 email: suggestObparksEmail(mName),
                 status: "Invited",
-                isHead: false
+                isHead: false,
+                accessLevel: "Team",
+                reportsTo: head
               })));
 
               const newDept = {
@@ -3254,105 +3629,34 @@
         );
       }
 
-      function openInviteMemberModal(fixedDeptId) {
-        const defaultDept = getDept(fixedDeptId || state.selectedDeptId);
-        const deptFieldHtml = fixedDeptId
-          ? '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 px-3 py-2 text-xs">' +
-              'Department: <strong>' + escapeHtml(defaultDept.name) + '</strong> · Reporting to Manager <strong>' + escapeHtml(defaultDept.head) + '</strong>' +
-            '</div><input type="hidden" name="deptId" value="' + escapeHtml(defaultDept.id) + '" />'
-          : '<div>' +
-              '<label class="block text-xs font-medium mb-1">Department *</label>' +
-              '<select name="deptId" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
-                state.departments.map((d) => '<option value="' + d.id + '"' + (d.id === defaultDept.id ? " selected" : "") + '>' + escapeHtml(d.name + " (Manager: " + d.head + ")") + '</option>').join("") +
-              '</select>' +
-            '</div>';
-
-        openModal(
-          fixedDeptId ? "Invite Member to " + defaultDept.name : "Invite Team Member",
-          '<form id="invite-member-form" class="space-y-4">' +
-            deptFieldHtml +
-            '<div id="invite-err" class="hidden rounded-xl border border-rose-500/50 bg-rose-500/10 p-2.5 text-xs text-rose-600 font-medium"></div>' +
-            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
-              '<div>' +
-                '<label class="block text-xs font-medium mb-1">Full Name *</label>' +
-                '<input id="inv-name" name="name" required placeholder="e.g., Jordan Taylor" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
-              '</div>' +
-              '<div>' +
-                '<label class="block text-xs font-medium mb-1">Job Title *</label>' +
-                '<input name="title" required placeholder="e.g., Recreation Coordinator" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
-              '</div>' +
-            '</div>' +
-            '<div>' +
-              '<label class="block text-xs font-medium mb-1">Work Email *</label>' +
-              '<input id="inv-email" name="email" type="email" required placeholder="jtaylor@obparks.org" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
-            '</div>' +
-            '<div>' +
-              '<label class="block text-xs font-medium mb-1">Welcome Note (Optional)</label>' +
-              '<textarea name="note" rows="2" placeholder="Optional welcome message included in the invite..." class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs"></textarea>' +
-            '</div>' +
-            '<div class="flex justify-end gap-2 pt-2">' +
-              '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
-              '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Send Invite</button>' +
-            '</div>' +
-          '</form>',
-          () => {
-            document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
-            const nameInput = document.getElementById("inv-name");
-            const emailInput = document.getElementById("inv-email");
-            let emailTouched = false;
-            emailInput.addEventListener("input", () => { emailTouched = true; });
-            nameInput.addEventListener("input", () => {
-              if (!emailTouched) emailInput.value = suggestObparksEmail(nameInput.value);
-            });
-
-            document.getElementById("invite-member-form").addEventListener("submit", (e) => {
-              e.preventDefault();
-              const fd = new FormData(e.target);
-              const deptId = String(fd.get("deptId") || "");
-              const name = String(fd.get("name") || "").trim();
-              const title = String(fd.get("title") || "").trim();
-              const email = String(fd.get("email") || "").trim();
-              const note = String(fd.get("note") || "").trim();
-              const dept = getDept(deptId);
-              syncDeptMembers(dept);
-
-              if (dept.roster.some((m) => m.name.toLowerCase() === name.toLowerCase())) {
-                const errEl = document.getElementById("invite-err");
-                errEl.textContent = name + " is already in " + dept.name + ".";
-                errEl.classList.remove("hidden");
-                return;
-              }
-
-              dept.roster.push({
-                id: "m-" + Date.now(),
-                name,
-                title,
-                email,
-                status: "Invited",
-                isHead: false
-              });
-              syncDeptMembers(dept);
-              state.adminExpandedOrg[dept.id] = true;
-
-              pushEmailNotification(
-                "Team Invitation Sent",
-                email + " (" + name + "), " + dept.head + " (" + dept.name + " Manager)",
-                "[" + dept.name + "] Invitation to Oak Brook Park District Hub",
-                note || ("You have been invited to join the " + dept.name + " team under Manager " + dept.head + "."),
-                name + " Invited"
-              );
-              closeModal();
-              render();
-            });
-          }
-        );
-      }
-
       function openEditMemberModal(deptId, memberId, isAdmin) {
         const dept = getDept(deptId);
         syncDeptMembers(dept);
         const member = dept.roster.find((m) => m.id === memberId);
         if (!member) return;
+
+        const accessOptions = isAdmin ? ["Team", "Supervisor", "Manager", "Admin"] : ["Team", "Supervisor", "Manager"];
+        const accessSelectHtml = member.isHead
+          ? '<div>' +
+              '<label class="block text-xs font-medium mb-1">Access Level</label>' +
+              '<div class="px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 text-xs font-semibold">Manager (Primary department manager)</div>' +
+            '</div>'
+          : '<div>' +
+              '<label class="block text-xs font-medium mb-1">Access Level *</label>' +
+              '<select name="accessLevel" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                accessOptions.map((lvl) => '<option value="' + lvl + '"' + ((member.accessLevel || "Team") === lvl ? " selected" : "") + '>' + lvl + '</option>').join("") +
+              '</select>' +
+            '</div>';
+
+        const reportingOpts = getDeptReportingOptions(dept, member.id);
+        const reportsToHtml = member.isHead
+          ? ""
+          : '<div>' +
+              '<label class="block text-xs font-medium mb-1">Reports To</label>' +
+              '<select name="reportsTo" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                reportingOpts.map((o) => '<option value="' + escapeHtml(o.name) + '"' + ((member.reportsTo || dept.head) === o.name ? " selected" : "") + '>' + escapeHtml(o.label) + '</option>').join("") +
+              '</select>' +
+            '</div>';
 
         const deptSelectHtml = isAdmin && !member.isHead
           ? '<div>' +
@@ -3365,7 +3669,8 @@
 
         openModal(
           "Edit " + member.name,
-          '<form id="edit-member-form" class="space-y-4">' +
+          '<form id="edit-member-form" novalidate class="space-y-4">' +
+            '<div id="edit-member-err" class="hidden rounded-xl border border-rose-500/50 bg-rose-500/10 p-2.5 text-xs text-rose-600 font-medium"></div>' +
             '<div>' +
               '<label class="block text-xs font-medium mb-1">Full Name *</label>' +
               '<input name="name" required value="' + escapeHtml(member.name) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
@@ -3383,8 +3688,12 @@
                 '</select>' +
               '</div>' +
             '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              accessSelectHtml +
+              reportsToHtml +
+            '</div>' +
             '<div>' +
-              '<label class="block text-xs font-medium mb-1">Work Email *</label>' +
+              '<label class="block text-xs font-medium mb-1">Organization Microsoft Email (@' + escapeHtml(state.org.allowedDomain || "obparks.org") + ') *</label>' +
               '<input name="email" type="email" required value="' + escapeHtml(member.email || "") + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
             '</div>' +
             deptSelectHtml +
@@ -3398,12 +3707,34 @@
             document.getElementById("edit-member-form").addEventListener("submit", (e) => {
               e.preventDefault();
               const fd = new FormData(e.target);
+              const errEl = document.getElementById("edit-member-err");
               const oldName = member.name;
               const newName = String(fd.get("name") || "").trim();
+              const newTitle = String(fd.get("title") || "").trim();
+              const rawEmail = String(fd.get("email") || "").trim();
+              const emailCheck = validateOrgMicrosoftEmail(rawEmail, member.id);
+
+              if (!newName || !newTitle || !emailCheck.ok) {
+                errEl.textContent = !newName
+                  ? "Enter the member's full name."
+                  : !newTitle
+                    ? "Enter the member's job title."
+                    : emailCheck.error;
+                errEl.classList.remove("hidden");
+                return;
+              }
+
               member.name = newName;
-              member.title = String(fd.get("title") || "").trim();
-              member.email = String(fd.get("email") || "").trim();
+              member.title = newTitle;
+              member.email = emailCheck.normalized;
               member.status = String(fd.get("status") || "Active");
+              if (!member.isHead) {
+                const chosenAccess = String(fd.get("accessLevel") || member.accessLevel || "Team");
+                member.accessLevel = chosenAccess;
+                member.reportsTo = String(fd.get("reportsTo") || dept.head);
+              } else {
+                member.accessLevel = "Manager";
+              }
 
               if (oldName !== newName) {
                 renamePersonReferences(oldName, newName);
@@ -3416,6 +3747,7 @@
                 reassignOpenWorkForRemovedMember(dept.id, newName, dept.head);
                 const destDept = getDept(newDeptId);
                 destDept.roster.push(member);
+                member.reportsTo = destDept.head;
                 syncDeptMembers(destDept);
                 state.adminExpandedOrg[destDept.id] = true;
                 showToast("Team Member Updated", newName + " moved to " + destDept.name + ".");
@@ -3601,6 +3933,7 @@
           }
         );
       }
+
 
       function openEditProjectModal(projectId) {
         const project = getProject(projectId);
@@ -4230,20 +4563,270 @@
             state.selectedDeptId = e.target.value;
             state.deptCategoryFilter = "all";
             state.managerLedProjectId = "";
+            state.inviteDraft.deptId = e.target.value;
+            state.inviteDraft.reportsTo = "";
+            state.inviteDraft.errors = {};
+            state.inviteDraft.lastSent = null;
             render();
           });
         }
 
+        const openInvitePageFor = (portalName, deptId) => {
+          state.portal = portalName;
+          if (portalName === "manager") state.managerTab = "invite";
+          else state.adminTab = "invite";
+          state.inviteSubTab = "send";
+          state.inviteEmailTouched = false;
+          state.inviteDraft = {
+            deptId: deptId || state.selectedDeptId,
+            name: "",
+            title: "",
+            email: "",
+            accessLevel: "Team",
+            reportsTo: "",
+            note: "",
+            errors: {},
+            lastSent: null
+          };
+          render();
+        };
+
         const mgrInviteBtn = document.getElementById("manager-invite-member-btn");
-        if (mgrInviteBtn) mgrInviteBtn.addEventListener("click", () => openInviteMemberModal(state.selectedDeptId));
+        if (mgrInviteBtn) mgrInviteBtn.addEventListener("click", () => openInvitePageFor("manager", state.selectedDeptId));
         const mgrEmptyInviteBtn = document.getElementById("manager-empty-invite-btn");
-        if (mgrEmptyInviteBtn) mgrEmptyInviteBtn.addEventListener("click", () => openInviteMemberModal(state.selectedDeptId));
+        if (mgrEmptyInviteBtn) mgrEmptyInviteBtn.addEventListener("click", () => openInvitePageFor("manager", state.selectedDeptId));
 
         const adminInviteBtn = document.getElementById("admin-invite-member-btn");
-        if (adminInviteBtn) adminInviteBtn.addEventListener("click", () => openInviteMemberModal(null));
+        if (adminInviteBtn) adminInviteBtn.addEventListener("click", () => openInvitePageFor("admin", state.selectedDeptId));
 
         document.querySelectorAll("[data-invite-to-dept]").forEach((btn) => {
-          btn.addEventListener("click", () => openInviteMemberModal(btn.getAttribute("data-invite-to-dept")));
+          btn.addEventListener("click", () => openInvitePageFor("admin", btn.getAttribute("data-invite-to-dept")));
+        });
+
+        document.querySelectorAll("[data-invite-subtab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.inviteSubTab = btn.getAttribute("data-invite-subtab");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-go-back-from-invite]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetTab = btn.getAttribute("data-go-back-from-invite");
+            if (state.portal === "manager") state.managerTab = targetTab;
+            else state.adminTab = targetTab;
+            render();
+          });
+        });
+
+        const updateLiveEmailStatus = (emailValue) => {
+          const statusEl = document.getElementById("inv-email-status");
+          if (!statusEl) return;
+          const domain = state.org.allowedDomain || "obparks.org";
+          const trimmed = String(emailValue || "").trim();
+          if (!trimmed) {
+            statusEl.className = "text-xs text-[var(--ink-muted)] mt-1";
+            statusEl.textContent = "Must be an @" + domain + " Microsoft account.";
+            return;
+          }
+          const check = validateOrgMicrosoftEmail(trimmed);
+          if (check.ok) {
+            statusEl.className = "text-xs text-emerald-600 font-semibold mt-1";
+            statusEl.textContent = "Verified @" + domain + " organization account";
+          } else {
+            statusEl.className = "text-xs text-rose-600 font-semibold mt-1";
+            statusEl.textContent = check.error;
+          }
+        };
+
+        const invNameEl = document.getElementById("inv-page-name");
+        const invEmailEl = document.getElementById("inv-page-email");
+        if (invNameEl) {
+          invNameEl.addEventListener("input", (e) => {
+            state.inviteDraft.name = e.target.value;
+            if (!state.inviteEmailTouched && invEmailEl) {
+              const suggested = suggestObparksEmail(e.target.value);
+              state.inviteDraft.email = suggested;
+              invEmailEl.value = suggested;
+              updateLiveEmailStatus(suggested);
+            }
+          });
+        }
+        if (invEmailEl) {
+          invEmailEl.addEventListener("input", (e) => {
+            state.inviteEmailTouched = true;
+            state.inviteDraft.email = e.target.value;
+            updateLiveEmailStatus(e.target.value);
+          });
+        }
+
+        const invTitleEl = document.getElementById("inv-page-title");
+        if (invTitleEl) {
+          invTitleEl.addEventListener("input", (e) => { state.inviteDraft.title = e.target.value; });
+        }
+        const invNoteEl = document.getElementById("inv-page-note");
+        if (invNoteEl) {
+          invNoteEl.addEventListener("input", (e) => { state.inviteDraft.note = e.target.value; });
+        }
+        const invDeptEl = document.getElementById("inv-page-dept");
+        if (invDeptEl) {
+          invDeptEl.addEventListener("change", (e) => {
+            const newDept = getDept(e.target.value);
+            syncDeptMembers(newDept);
+            state.inviteDraft.deptId = newDept.id;
+            state.inviteDraft.reportsTo = newDept.head;
+            render();
+          });
+        }
+        const invReportsToEl = document.getElementById("inv-page-reports-to");
+        if (invReportsToEl) {
+          invReportsToEl.addEventListener("change", (e) => { state.inviteDraft.reportsTo = e.target.value; });
+        }
+
+        document.querySelectorAll("[data-inv-access]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.inviteDraft.accessLevel = btn.getAttribute("data-inv-access");
+            render();
+          });
+        });
+
+        const invResetBtn = document.getElementById("inv-page-reset");
+        if (invResetBtn) {
+          invResetBtn.addEventListener("click", () => {
+            const keepDeptId = state.inviteDraft.deptId || state.selectedDeptId;
+            state.inviteEmailTouched = false;
+            state.inviteDraft = {
+              deptId: keepDeptId,
+              name: "",
+              title: "",
+              email: "",
+              accessLevel: "Team",
+              reportsTo: "",
+              note: "",
+              errors: {},
+              lastSent: null
+            };
+            render();
+          });
+        }
+
+        const invitePageForm = document.getElementById("invite-page-form");
+        if (invitePageForm) {
+          invitePageForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const d = state.inviteDraft;
+            const dept = getDept(state.portal === "manager" ? state.selectedDeptId : (d.deptId || state.selectedDeptId));
+            syncDeptMembers(dept);
+
+            const errs = {};
+            const name = String(d.name || "").trim();
+            const title = String(d.title || "").trim();
+            const emailCheck = validateOrgMicrosoftEmail(d.email);
+            if (!name) errs.name = "Full Name is required.";
+            if (!title) errs.title = "Job Title is required.";
+            if (!emailCheck.ok) errs.email = emailCheck.error;
+            if (!errs.name && dept.roster.some((m) => m.name.toLowerCase() === name.toLowerCase())) {
+              errs.name = name + " is already listed in " + dept.name + ".";
+            }
+
+            if (Object.keys(errs).length > 0) {
+              d.errors = errs;
+              showToast("Invitation Blocked", errs.email || errs.name || errs.title, "error");
+              render();
+              return;
+            }
+
+            const accessLevel = d.accessLevel || "Team";
+            const reportsTo = d.reportsTo || dept.head;
+            const inviter = state.portal === "admin" ? state.org.executiveName : dept.head;
+            const note = String(d.note || "").trim();
+
+            dept.roster.push({
+              id: "m-" + Date.now(),
+              name,
+              title,
+              email: emailCheck.normalized,
+              status: "Invited",
+              isHead: false,
+              accessLevel,
+              reportsTo,
+              invitedBy: inviter,
+              invitedAt: "Just now"
+            });
+            syncDeptMembers(dept);
+            state.adminExpandedOrg[dept.id] = true;
+
+            pushEmailNotification(
+              "Microsoft Account Invite Sent",
+              emailCheck.normalized + " (" + name + "), " + dept.head + " (" + dept.name + " Manager)",
+              "[" + dept.name + "] Microsoft Work Account Invitation (" + accessLevel + " Access)",
+              note || ("You have been invited to join Oak Brook Park District Hub (" + dept.name + " · " + accessLevel + " access · Reports to " + reportsTo + "). Sign in with your @" + (state.org.allowedDomain || "obparks.org") + " Microsoft account."),
+              name + " Invited"
+            );
+
+            state.inviteEmailTouched = false;
+            state.inviteDraft = {
+              deptId: dept.id,
+              name: "",
+              title: "",
+              email: "",
+              accessLevel: "Team",
+              reportsTo: dept.head,
+              note: "",
+              errors: {},
+              lastSent: {
+                name,
+                email: emailCheck.normalized,
+                deptName: dept.name,
+                accessLevel,
+                reportsTo
+              }
+            };
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-resend-invite-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const dept = getDept(btn.getAttribute("data-resend-invite-dept"));
+            const member = dept.roster.find((m) => m.id === btn.getAttribute("data-resend-invite-id"));
+            if (!member) return;
+            member.invitedAt = "Resent just now";
+            pushEmailNotification(
+              "Microsoft Account Invite Resent",
+              member.email + " (" + member.name + ")",
+              "[Reminder] Invitation to Oak Brook Park District Hub (" + dept.name + ")",
+              "Reminder sent to sign in with your @" + (state.org.allowedDomain || "obparks.org") + " Microsoft account (" + (member.accessLevel || "Team") + " access).",
+              "Invite Resent to " + member.name
+            );
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-activate-invite-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const dept = getDept(btn.getAttribute("data-activate-invite-dept"));
+            const member = dept.roster.find((m) => m.id === btn.getAttribute("data-activate-invite-id"));
+            if (!member) return;
+            member.status = "Active";
+            syncDeptMembers(dept);
+            showToast("Account Activated", member.name + " is now Active in " + dept.name + ".");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-cancel-invite-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const dept = getDept(btn.getAttribute("data-cancel-invite-dept"));
+            const memberId = btn.getAttribute("data-cancel-invite-id");
+            const member = dept.roster.find((m) => m.id === memberId);
+            if (!member || member.isHead) return;
+            dept.roster = dept.roster.filter((m) => m.id !== memberId);
+            syncDeptMembers(dept);
+            reassignOpenWorkForRemovedMember(dept.id, member.name, dept.head);
+            showToast("Invitation Cancelled", "Removed pending invite for " + member.name + ".");
+            render();
+          });
         });
 
         document.querySelectorAll("[data-edit-member-id]").forEach((btn) => {
@@ -4276,7 +4859,15 @@
             const memberId = btn.getAttribute("data-promote-member-id");
             const target = dept.roster.find((m) => m.id === memberId);
             if (!target) return;
-            dept.roster.forEach((m) => { m.isHead = m.id === memberId; });
+            dept.roster.forEach((m) => {
+              m.isHead = m.id === memberId;
+              if (m.isHead) {
+                m.accessLevel = "Manager";
+                m.reportsTo = state.org.executiveName;
+              } else if (m.accessLevel === "Manager" && !m.reportsTo) {
+                m.reportsTo = target.name;
+              }
+            });
             syncDeptMembers(dept);
             showToast("Department Manager Updated", target.name + " is now Manager of " + dept.name + ".");
             render();
