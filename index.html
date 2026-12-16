@@ -97,7 +97,7 @@
     /* Standard surface gradient cards */
     .card-grad {
       background: linear-gradient(
-        100deg,
+        145deg,
         var(--surface-card) 0%,
         color-mix(in srgb, var(--brand) 6%, var(--surface-card)) 55%,
         color-mix(in srgb, var(--brand-2) 12%, var(--surface-card)) 100%
@@ -279,16 +279,6 @@
 
       const TODAY = "2026-12-15";
 
-      const STAFF_PROFILES = [
-        { name: "Brian DeWolf", deptName: "Recreation" },
-        { name: "Robert Pechous", deptName: "Recreation & Communications" },
-        { name: "Amanda Woods", deptName: "Marketing & Communications" },
-        { name: "Valerie Louthan", deptName: "Facilities" },
-        { name: "Jake Stachowiak", deptName: "Parks & Planning" },
-        { name: "Hlay Aliotte", deptName: "IT Administrator" },
-        { name: "Laure Kosey", deptName: "Executive Director" }
-      ];
-
       const OBP_LOCATIONS = [
         "Family Recreation Center (FRC)",
         "Central Park West (CPW)",
@@ -318,7 +308,14 @@
       const STORAGE_USER_KEY = "obparks_last_user_v1";
 
       const state = {
-        portal: "team", // "team" | "dept" | "manager"
+        org: {
+          name: "Oak Brook Park District",
+          executiveName: "Laure Kosey",
+          executiveTitle: "Executive Director",
+          executiveEmail: "lkosey@obparks.org"
+        },
+
+        portal: "team", // "team" | "manager" | "admin"
         showSettings: false,
         hasUnsavedSettings: false,
         userPrefsMap: {},
@@ -328,14 +325,22 @@
         teamDeptFilter: "all",
         teamSort: "newest",
 
-        deptTab: "queue", // "queue" | "tasks" | "overdue"
+        managerTab: "tickets", // "tickets" | "team" | "projects" | "overdue"
+        managerProjectView: "dept_tasks", // "dept_tasks" | "led_projects"
+        managerLedProjectId: "",
         deptCategoryFilter: "all",
         deptSort: "due",
         deptTaskProjectFilter: "all",
         deptTaskSort: "due",
         deptOverdueSort: "due",
 
-        managerTab: "rollup", // "rollup" | "tree" | "missing" | "departments" | "emails"
+        adminTab: "hierarchy", // "hierarchy" | "rollup" | "tree" | "tickets" | "missing" | "emails"
+        adminHierarchySearch: "",
+        adminExpandedOrg: {},
+        adminTicketDeptFilter: "all",
+        adminTicketStatusFilter: "all",
+        adminTicketSearch: "",
+        adminTicketSort: "due",
         mgrOverviewSort: "pct_asc",
         mgrDeptFilter: "all",
         mgrStatusFilter: "all",
@@ -380,13 +385,100 @@
         },
 
         departments: [
-          { id: "dept-it", slug: "it", name: "IT", head: "Hlay Aliotte", headEmail: "it@obparks.org", members: ["Hlay Aliotte", "Bob Johnson", "Mallory Price"] },
-          { id: "dept-fac", slug: "facilities", name: "Facilities", head: "Valerie Louthan", headEmail: "facilities@obparks.org", members: ["Valerie Louthan", "Lily Ventura"] },
-          { id: "dept-parks", slug: "parks", name: "Parks & Planning", head: "Jake Stachowiak", headEmail: "parks@obparks.org", members: ["Jake Stachowiak", "Bob Johnson"] },
-          { id: "dept-mkt", slug: "marketing", name: "Marketing & Communications", head: "Amanda Woods", headEmail: "marketing@obparks.org", members: ["Amanda Woods", "Holly O'Brien", "Rachel Jones"] },
-          { id: "dept-rec", slug: "recreation", name: "Recreation", head: "Robert Pechous", headEmail: "recreation@obparks.org", members: ["Robert Pechous", "Brian DeWolf", "Kathy Chartrand"] },
-          { id: "dept-fin", slug: "finance", name: "Finance & HR", head: "Marco Salinas", headEmail: "finance@obparks.org", members: ["Marco Salinas", "Nicole Lawler", "Alli Siamis"] },
-          { id: "dept-ent", slug: "enterprise", name: "Enterprise Operations", head: "Alin Pop", headEmail: "enterprise@obparks.org", members: ["Alin Pop", "Michelle Terrazas"] }
+          {
+            id: "dept-it",
+            slug: "it",
+            name: "IT",
+            head: "Hlay Aliotte",
+            headTitle: "IT Administrator",
+            headEmail: "it@obparks.org",
+            members: ["Hlay Aliotte", "Mallory Price"],
+            roster: [
+              { id: "m-it-1", name: "Hlay Aliotte", title: "IT Administrator", email: "haliotte@obparks.org", status: "Active", isHead: true },
+              { id: "m-it-2", name: "Mallory Price", title: "Systems Specialist", email: "mprice@obparks.org", status: "Active", isHead: false }
+            ]
+          },
+          {
+            id: "dept-fac",
+            slug: "facilities",
+            name: "Facilities",
+            head: "Valerie Louthan",
+            headTitle: "Facilities Manager",
+            headEmail: "facilities@obparks.org",
+            members: ["Valerie Louthan", "Lily Ventura"],
+            roster: [
+              { id: "m-fac-1", name: "Valerie Louthan", title: "Facilities Manager", email: "vlouthan@obparks.org", status: "Active", isHead: true },
+              { id: "m-fac-2", name: "Lily Ventura", title: "Facility Coordinator", email: "lventura@obparks.org", status: "Active", isHead: false }
+            ]
+          },
+          {
+            id: "dept-parks",
+            slug: "parks",
+            name: "Parks & Planning",
+            head: "Jake Stachowiak",
+            headTitle: "Parks Superintendent",
+            headEmail: "parks@obparks.org",
+            members: ["Jake Stachowiak", "Bob Johnson"],
+            roster: [
+              { id: "m-parks-1", name: "Jake Stachowiak", title: "Parks Superintendent", email: "jstachowiak@obparks.org", status: "Active", isHead: true },
+              { id: "m-parks-2", name: "Bob Johnson", title: "Parks Specialist", email: "bjohnson@obparks.org", status: "Active", isHead: false }
+            ]
+          },
+          {
+            id: "dept-mkt",
+            slug: "marketing",
+            name: "Marketing & Communications",
+            head: "Amanda Woods",
+            headTitle: "Marketing Director",
+            headEmail: "marketing@obparks.org",
+            members: ["Amanda Woods", "Holly O'Brien", "Rachel Jones"],
+            roster: [
+              { id: "m-mkt-1", name: "Amanda Woods", title: "Marketing Director", email: "awoods@obparks.org", status: "Active", isHead: true },
+              { id: "m-mkt-2", name: "Holly O'Brien", title: "Graphic Designer", email: "hobrien@obparks.org", status: "Active", isHead: false },
+              { id: "m-mkt-3", name: "Rachel Jones", title: "Communications Specialist", email: "rjones@obparks.org", status: "Active", isHead: false }
+            ]
+          },
+          {
+            id: "dept-rec",
+            slug: "recreation",
+            name: "Recreation",
+            head: "Robert Pechous",
+            headTitle: "Director of Recreation",
+            headEmail: "recreation@obparks.org",
+            members: ["Robert Pechous", "Brian DeWolf", "Kathy Chartrand"],
+            roster: [
+              { id: "m-rec-1", name: "Robert Pechous", title: "Director of Recreation", email: "rpechous@obparks.org", status: "Active", isHead: true },
+              { id: "m-rec-2", name: "Brian DeWolf", title: "Recreation Supervisor", email: "bdewolf@obparks.org", status: "Active", isHead: false },
+              { id: "m-rec-3", name: "Kathy Chartrand", title: "Program Coordinator", email: "kchartrand@obparks.org", status: "Active", isHead: false }
+            ]
+          },
+          {
+            id: "dept-fin",
+            slug: "finance",
+            name: "Finance & HR",
+            head: "Marco Salinas",
+            headTitle: "Finance Director",
+            headEmail: "finance@obparks.org",
+            members: ["Marco Salinas", "Nicole Lawler", "Alli Siamis"],
+            roster: [
+              { id: "m-fin-1", name: "Marco Salinas", title: "Finance Director", email: "msalinas@obparks.org", status: "Active", isHead: true },
+              { id: "m-fin-2", name: "Nicole Lawler", title: "Accounting Specialist", email: "nlawler@obparks.org", status: "Active", isHead: false },
+              { id: "m-fin-3", name: "Alli Siamis", title: "HR Coordinator", email: "asiamis@obparks.org", status: "Active", isHead: false }
+            ]
+          },
+          {
+            id: "dept-ent",
+            slug: "enterprise",
+            name: "Enterprise Operations",
+            head: "Alin Pop",
+            headTitle: "Enterprise Manager",
+            headEmail: "enterprise@obparks.org",
+            members: ["Alin Pop", "Michelle Terrazas"],
+            roster: [
+              { id: "m-ent-1", name: "Alin Pop", title: "Enterprise Manager", email: "apop@obparks.org", status: "Active", isHead: true },
+              { id: "m-ent-2", name: "Michelle Terrazas", title: "Operations Coordinator", email: "mterrazas@obparks.org", status: "Active", isHead: false }
+            ]
+          }
         ],
 
         projects: [
@@ -499,6 +591,92 @@
         const g = Math.max(0, Math.min(255, ((num >> 8) & 255) - amount));
         const b = Math.max(0, Math.min(255, (num & 255) - amount));
         return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+      }
+
+      function syncDeptMembers(dept) {
+        if (!dept) return;
+        if (!Array.isArray(dept.roster)) dept.roster = [];
+        if (dept.roster.length > 0) {
+          let headIdx = dept.roster.findIndex((m) => m.isHead);
+          if (headIdx === -1) headIdx = 0;
+          dept.roster.forEach((m, idx) => {
+            m.isHead = idx === headIdx;
+          });
+          dept.head = dept.roster[headIdx].name;
+          dept.headTitle = dept.roster[headIdx].title || "Department Manager";
+        }
+        dept.members = dept.roster.map((m) => m.name);
+      }
+
+      function getAllStaffProfiles() {
+        const list = [];
+        const seen = new Set();
+        const addProfile = (p) => {
+          if (!p.name || seen.has(p.name)) return;
+          seen.add(p.name);
+          list.push(p);
+        };
+        addProfile({
+          name: state.org.executiveName,
+          deptName: state.org.executiveTitle,
+          deptId: "",
+          role: "Admin",
+          title: state.org.executiveTitle,
+          managerName: state.org.name
+        });
+        state.departments.forEach((d) => {
+          syncDeptMembers(d);
+          d.roster.forEach((m) => {
+            addProfile({
+              name: m.name,
+              deptName: d.name,
+              deptId: d.id,
+              role: m.isHead ? "Manager" : "Staff",
+              title: m.title || (m.isHead ? "Department Manager" : "Team Member"),
+              managerName: m.isHead ? state.org.executiveName : d.head
+            });
+          });
+        });
+        return list;
+      }
+
+      function getStaffProfile(name) {
+        return getAllStaffProfiles().find((p) => p.name === name) || null;
+      }
+
+      function renamePersonReferences(oldName, newName) {
+        if (!oldName || !newName || oldName === newName) return;
+        state.tickets.forEach((tk) => {
+          if (tk.assignee === oldName) tk.assignee = newName;
+          if (tk.requester === oldName) tk.requester = newName;
+        });
+        state.projects.forEach((proj) => {
+          if (proj.lead === oldName) proj.lead = newName;
+          proj.tasks.forEach((task) => {
+            if (task.assignee === oldName) task.assignee = newName;
+            if (task.requester === oldName) task.requester = newName;
+          });
+        });
+        if (state.currentStaff === oldName) {
+          state.currentStaff = newName;
+          persistLastUser(newName);
+        }
+      }
+
+      function reassignOpenWorkForRemovedMember(deptId, oldName, fallbackName) {
+        if (!oldName || !fallbackName || oldName === fallbackName) return;
+        state.tickets.forEach((tk) => {
+          if (tk.deptId === deptId && tk.assignee === oldName && tk.status !== "Done") {
+            tk.assignee = fallbackName;
+          }
+        });
+        state.projects.forEach((proj) => {
+          proj.tasks.forEach((task) => {
+            if (task.deptId === deptId && task.assignee === oldName && task.status !== "Done") {
+              task.assignee = fallbackName;
+            }
+          });
+        });
       }
 
       function isOverdue(dueDate, status) {
@@ -758,8 +936,8 @@
       function renderHeaderControls() {
         const portals = [
           { id: "team", label: "Staff Portal" },
-          { id: "dept", label: "Department Dashboard" },
-          { id: "manager", label: "Manager View" }
+          { id: "manager", label: "Manager View" },
+          { id: "admin", label: "Admin View" }
         ];
         document.getElementById("portal-switcher").innerHTML = portals.map((p) => {
           const active = !state.showSettings && state.portal === p.id;
@@ -780,13 +958,25 @@
         }
       }
 
+      function getInitials(name) {
+        return String(name || "")
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((part) => part[0].toUpperCase())
+          .join("") || "?";
+      }
+
       function renderSidebar() {
         let navItems = [];
         let activeKey = "";
         let contextHtml = "";
+        const allProfiles = getAllStaffProfiles();
 
         if (state.portal === "team") {
           const myCount = state.tickets.filter((t) => t.requester === state.currentStaff).length;
+          const activeProfile = getStaffProfile(state.currentStaff);
           activeKey = state.teamTab;
           navItems = [
             {
@@ -803,29 +993,38 @@
             }
           ];
 
-          const profileOpts = STAFF_PROFILES.map((s) =>
+          const profileOpts = allProfiles.map((s) =>
             '<option value="' + escapeHtml(s.name) + '"' + (state.currentStaff === s.name ? " selected" : "") + '>' + escapeHtml(s.name + " · " + s.deptName) + '</option>'
           ).join("");
           contextHtml =
             '<label for="staff-user-select" class="text-xs font-semibold block">Signed in as</label>' +
             '<select id="staff-user-select" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + profileOpts + '</select>' +
-            '<p class="text-xs text-[var(--ink-muted)] leading-snug">Submit requests to any department and check status updates here.</p>';
-        } else if (state.portal === "dept") {
+            (activeProfile
+              ? '<div class="text-xs text-[var(--ink-muted)] leading-snug">Department: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.deptName) + '</strong> · Manager: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.managerName) + '</strong></div>'
+              : '<p class="text-xs text-[var(--ink-muted)] leading-snug">Submit requests to any department and check status updates here.</p>');
+        } else if (state.portal === "manager") {
           const dept = getDept(state.selectedDeptId);
+          syncDeptMembers(dept);
           const dStats = calcSingleDeptOverall(dept.id);
           const openCount = dStats.openTickets.length + dStats.inProgTickets.length + dStats.pausedTickets.length;
           const overdueCount = dStats.overdueTickets.length + dStats.overdueTasks.filter((t) => !state.tickets.some((tk) => tk.taskId === t.id)).length;
-          activeKey = state.deptTab;
+          activeKey = state.managerTab;
           navItems = [
             {
-              id: "queue",
-              label: "Ticket Queue",
+              id: "tickets",
+              label: "Department Tickets",
               badge: openCount,
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2"/><path d="M15 11v2"/><path d="M15 17v2"/><path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>'
             },
             {
-              id: "tasks",
-              label: "Project Tasks",
+              id: "team",
+              label: "My Team",
+              badge: dept.roster.length,
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+            },
+            {
+              id: "projects",
+              label: "Projects & Tasks",
               badge: dStats.allDeptTasks.length,
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
             },
@@ -837,24 +1036,31 @@
             }
           ];
 
-          const deptOpts = state.departments.map((d) =>
-            '<option value="' + escapeHtml(d.id) + '"' + (d.id === dept.id ? " selected" : "") + '>' + escapeHtml(d.name) + '</option>'
-          ).join("");
+          const mgrOpts = state.departments.map((d) => {
+            syncDeptMembers(d);
+            return '<option value="' + escapeHtml(d.id) + '"' + (d.id === dept.id ? " selected" : "") + '>' + escapeHtml(d.head + " · " + d.name) + '</option>';
+          }).join("");
           contextHtml =
             '<div class="flex items-center justify-between gap-2">' +
-              '<label for="dept-workspace-select" class="text-xs font-semibold">Department</label>' +
-              '<span class="text-xs px-2 py-0.5 rounded-full brand-soft border font-medium">Team View</span>' +
+              '<label for="manager-dept-select" class="text-xs font-semibold">Signed in Manager</label>' +
+              '<span class="text-xs px-2 py-0.5 rounded-full brand-soft border font-medium">Dept Head</span>' +
             '</div>' +
-            '<select id="dept-workspace-select" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + deptOpts + '</select>' +
-            '<div class="text-xs text-[var(--ink-muted)]">Department Head: <strong class="text-[var(--ink)]">' + escapeHtml(dept.head) + '</strong></div>' +
-            '<div class="flex flex-wrap gap-1 pt-0.5">' +
-              dept.members.map((m) => '<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--surface-card)] border border-[var(--surface-border)]">' + escapeHtml(m) + '</span>').join("") +
+            '<select id="manager-dept-select" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + mgrOpts + '</select>' +
+            '<div class="text-xs text-[var(--ink-muted)] leading-snug">' +
+              'Manager: <strong class="text-[var(--ink)]">' + escapeHtml(dept.head) + '</strong><br/>' +
+              'Department: <strong class="text-[var(--ink)]">' + escapeHtml(dept.name) + '</strong> · ' + dept.roster.length + ' team member' + (dept.roster.length === 1 ? "" : "s") +
             '</div>';
         } else {
           const activeProj = getProject(state.activeProjectId);
           const activeStats = calcProjectStats(activeProj);
-          activeKey = state.managerTab;
+          activeKey = state.adminTab;
           navItems = [
+            {
+              id: "hierarchy",
+              label: "Team Hierarchy",
+              badge: state.departments.length,
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+            },
             {
               id: "rollup",
               label: "Project Overview",
@@ -868,16 +1074,16 @@
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>'
             },
             {
+              id: "tickets",
+              label: "All Tickets",
+              badge: state.tickets.length,
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2"/><path d="M15 11v2"/><path d="M15 17v2"/><path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>'
+            },
+            {
               id: "missing",
               label: "Missing & Overdue",
               badge: activeStats.missingTasks.length,
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
-            },
-            {
-              id: "departments",
-              label: "Departments & Heads",
-              badge: state.departments.length,
-              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
             },
             {
               id: "emails",
@@ -888,8 +1094,12 @@
           ];
 
           contextHtml =
-            '<div class="text-xs font-semibold">Project Summary</div>' +
-            '<p class="text-xs text-[var(--ink-muted)] leading-snug">Tracking ' + escapeHtml(activeProj.name) + ' progress across all participating departments.</p>';
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="text-xs font-semibold">Organization Admin</div>' +
+              '<span class="text-xs px-2 py-0.5 rounded-full brand-soft border font-medium">Full Access</span>' +
+            '</div>' +
+            '<div class="text-xs font-medium text-[var(--ink)]">' + escapeHtml(state.org.executiveName) + ' · ' + escapeHtml(state.org.executiveTitle) + '</div>' +
+            '<p class="text-xs text-[var(--ink-muted)] leading-snug">Full access to manage teams, projects, and tickets.</p>';
         }
 
         document.getElementById("nav-tabs").innerHTML = navItems.map((item) => {
@@ -1098,7 +1308,6 @@
                       '<label for="ticket-file-input" class="px-3 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">' +
                         '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>' +
                         'Choose Files' +
-
                       '</label>' +
                     '</div>' +
                     '<div class="text-xs text-[var(--ink-muted)]">Attach photos, PDFs, or spreadsheets.</div>' +
@@ -1264,22 +1473,23 @@
       }
 
       // ====================================
-      // PORTAL 2: ISOLATED DEPT DASHBOARD (3 FOCUSED PAGES)
+      // PORTAL 2: MANAGER VIEW (DEPARTMENT HEAD DASHBOARD)
       // ====================================
-      function renderDeptPortal() {
+      function renderManagerPortal() {
         const dept = getDept(state.selectedDeptId);
+        syncDeptMembers(dept);
         const dStats = calcSingleDeptOverall(dept.id);
         const totalOverdueCount = dStats.overdueTickets.length + dStats.overdueTasks.filter((t) => !dStats.overdueTickets.some((tk) => tk.taskId === t.id)).length;
 
-        if (state.deptTab === "queue") {
+        if (state.managerTab === "tickets") {
           const deptHero =
             '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
               '<div class="space-y-1">' +
                 '<div class="flex items-center gap-2 flex-wrap">' +
-                  '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(dept.name) + ' Ticket Queue</h1>' +
-                  '<span class="text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Head: ' + escapeHtml(dept.head) + '</span>' +
+                  '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(dept.name) + ' — Manager Dashboard</h1>' +
+                  '<span class="text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Manager: ' + escapeHtml(dept.head) + '</span>' +
                 '</div>' +
-                '<p class="text-xs opacity-90 hero-sub">Incoming requests and active work for ' + escapeHtml(dept.name) + '.</p>' +
+                '<p class="text-xs opacity-90 hero-sub">Manage incoming requests and assign work to your ' + escapeHtml(dept.name) + ' team.</p>' +
               '</div>' +
               '<button type="button" id="open-dept-task-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0">+ New ' + escapeHtml(dept.name) + ' Task</button>' +
             '</div>';
@@ -1353,7 +1563,9 @@
             : filtered.map((t) => {
                 const proj = t.projectId ? getProject(t.projectId) : null;
                 const overdue = isOverdue(t.due, t.status);
-                const assigneeOptions = dept.members.map((m) =>
+                const rosterNames = dept.roster.map((m) => m.name);
+                if (t.assignee && !rosterNames.includes(t.assignee)) rosterNames.push(t.assignee);
+                const assigneeOptions = rosterNames.map((m) =>
                   '<option value="' + escapeHtml(m) + '"' + (t.assignee === m ? " selected" : "") + '>' + escapeHtml(m) + '</option>'
                 ).join("");
 
@@ -1421,86 +1633,291 @@
           );
         }
 
-        if (state.deptTab === "tasks") {
-          const projFilterOptions = '<option value="all"' + (state.deptTaskProjectFilter === "all" ? " selected" : "") + '>All Projects</option>' +
-            state.projects.map((p) => '<option value="' + escapeHtml(p.id) + '"' + (state.deptTaskProjectFilter === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + '</option>').join("");
+        if (state.managerTab === "team") {
+          const headMember = dept.roster.find((m) => m.isHead) || dept.roster[0];
+          const teamMembers = dept.roster.filter((m) => !m.isHead);
+          const allDeptTasks = state.projects.flatMap((p) => p.tasks.filter((t) => t.deptId === dept.id));
 
-          const visibleProjects = state.deptTaskProjectFilter === "all"
-            ? state.projects
-            : state.projects.filter((p) => p.id === state.deptTaskProjectFilter);
-
-          const projectGroups = visibleProjects.map((p) => {
-            const pTasksRaw = p.tasks.filter((t) => t.deptId === dept.id);
-            const pct = pTasksRaw.length ? Math.round(pTasksRaw.reduce((a, t) => a + t.pct, 0) / pTasksRaw.length) : 0;
-            const pTasks = sortByKey(pTasksRaw, state.deptTaskSort);
-            const rows = pTasks.length === 0
-              ? '<div class="p-4 text-xs text-[var(--ink-muted)]">No tasks for ' + escapeHtml(dept.name) + ' in this project.</div>'
-              : pTasks.map((task) => {
-                  const overdue = isOverdue(task.due, task.status);
-                  return (
-                    '<div class="p-4 border-t border-[var(--surface-border)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
-                      '<div class="space-y-1 min-w-0">' +
-                        '<div class="flex flex-wrap items-center gap-2">' +
-                          '<span class="font-medium text-sm">' + escapeHtml(task.title) + '</span>' +
-                          (overdue ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
-                        '</div>' +
-                        '<div class="text-xs text-[var(--ink-muted)]">Owner: <strong class="text-[var(--ink)]">' + escapeHtml(task.assignee) + '</strong> · Due ' + escapeHtml(task.due) + '</div>' +
-                      '</div>' +
-                      '<div class="flex flex-wrap items-center gap-3 shrink-0">' +
-                        '<select data-any-task-status="' + task.id + '" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
-                          '<option value="Not Started"' + (task.status === "Not Started" ? " selected" : "") + '>Not Started</option>' +
-                          '<option value="In Progress"' + (task.status === "In Progress" ? " selected" : "") + '>In Progress</option>' +
-                          '<option value="Done"' + (task.status === "Done" ? " selected" : "") + '>Done</option>' +
-                        '</select>' +
-                        '<div class="flex items-center gap-2 w-40">' +
-                          '<input type="range" min="0" max="100" step="5" value="' + task.pct + '" data-any-task-slider="' + task.id + '" class="brand-slider flex-1 cursor-pointer" />' +
-                          '<span class="text-xs font-bold tabular-nums w-9 text-right">' + task.pct + '%</span>' +
-                        '</div>' +
-                      '</div>' +
-                    '</div>'
-                  );
-                }).join("");
-
-            return (
-              '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
-                '<div class="p-4 flex flex-wrap items-center justify-between gap-3">' +
-                  '<div>' +
-                    '<div class="font-bold text-base">' + escapeHtml(p.name) + '</div>' +
-                    '<div class="text-xs text-[var(--ink-muted)]">Update task progress below to keep overall project status current.</div>' +
-                  '</div>' +
-                  '<div class="flex items-center gap-3">' +
-                    '<div class="w-28 h-2.5 rounded-full bg-[var(--surface-muted)] overflow-hidden"><div class="h-full rounded-full brand-grad-bar" style="width:' + pct + '%;"></div></div>' +
-                    '<span class="text-xs font-bold px-2.5 py-1 rounded-lg brand-soft border tabular-nums">' + pct + '%</span>' +
+          const managerNodeHtml = headMember
+            ? '<div class="rounded-2xl border card-hero-grad p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">' +
+                '<div class="flex items-center gap-3 min-w-0">' +
+                  '<div class="w-10 h-10 rounded-xl bg-white/20 border border-white/25 flex items-center justify-center font-bold text-sm shrink-0">' + escapeHtml(getInitials(headMember.name)) + '</div>' +
+                  '<div class="min-w-0">' +
+                    '<div class="flex items-center gap-2 flex-wrap">' +
+                      '<span class="font-bold text-sm">' + escapeHtml(headMember.name) + '</span>' +
+                      '<span class="text-xs px-2 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-semibold">Manager</span>' +
+                    '</div>' +
+                    '<div class="text-xs opacity-90 hero-sub truncate">' + escapeHtml(headMember.title || "Department Manager") + ' · ' + escapeHtml(headMember.email || dept.headEmail) + '</div>' +
                   '</div>' +
                 '</div>' +
-                rows +
+                '<button type="button" data-edit-member-dept="' + dept.id + '" data-edit-member-id="' + escapeHtml(headMember.id) + '" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 text-xs font-semibold shadow-sm cursor-pointer">Edit Profile</button>' +
               '</div>'
-            );
-          }).join("");
+            : "";
+
+          const memberBranchHtml = teamMembers.length === 0
+            ? '<div class="rounded-2xl border border-dashed border-[var(--surface-border)] bg-[var(--surface-card)]/60 p-6 text-center space-y-2">' +
+                '<div class="text-sm font-semibold">No team members added under ' + escapeHtml(dept.head) + ' yet</div>' +
+                '<p class="text-xs text-[var(--ink-muted)]">Invite staff members so you can assign department tickets and project tasks to them.</p>' +
+                '<button type="button" id="manager-empty-invite-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">+ Invite Team Member</button>' +
+              '</div>'
+            : teamMembers.map((m) => {
+                const openTicketsCount = dStats.deptTickets.filter((tk) => tk.assignee === m.name && tk.status !== "Done").length;
+                const openTasksCount = allDeptTasks.filter((t) => t.assignee === m.name && t.status !== "Done").length;
+                const statusBadge = m.status === "Invited"
+                  ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600">Invited</span>'
+                  : '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600">Active</span>';
+                return (
+                  '<div class="rounded-2xl border card-grad p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+                    '<div class="flex items-center gap-3 min-w-0">' +
+                      '<div class="w-9 h-9 rounded-xl brand-soft border flex items-center justify-center font-bold text-xs shrink-0">' + escapeHtml(getInitials(m.name)) + '</div>' +
+                      '<div class="min-w-0">' +
+                        '<div class="flex items-center gap-2 flex-wrap">' +
+                          '<span class="font-semibold text-sm">' + escapeHtml(m.name) + '</span>' +
+                          statusBadge +
+                        '</div>' +
+                        '<div class="text-xs text-[var(--ink-muted)] truncate">' + escapeHtml(m.title || "Team Member") + ' · ' + escapeHtml(m.email || "") + '</div>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                      '<span class="text-xs px-2.5 py-1 rounded-lg bg-[var(--surface-card)] border border-[var(--surface-border)] text-[var(--ink-muted)] tabular-nums">' + openTicketsCount + ' tickets · ' + openTasksCount + ' tasks</span>' +
+                      '<button type="button" data-edit-member-dept="' + dept.id + '" data-edit-member-id="' + escapeHtml(m.id) + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Edit</button>' +
+                      '<button type="button" data-remove-member-dept="' + dept.id + '" data-remove-member-id="' + escapeHtml(m.id) + '" class="px-3 py-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer">Remove</button>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join("");
 
           return (
             '<div class="space-y-5">' +
               '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
                 '<div>' +
-                  '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(dept.name) + ' Project Tasks</h1>' +
-                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Track and update your department\'s tasks across active projects.</p>' +
+                  '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(dept.name) + ' Team</h1>' +
+                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Manage and organize everyone reporting under <strong>' + escapeHtml(dept.head) + '</strong>.</p>' +
                 '</div>' +
-                '<button type="button" id="open-dept-task-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer self-start">+ New ' + escapeHtml(dept.name) + ' Task</button>' +
+                '<button type="button" id="manager-invite-member-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer self-start">+ Invite Team Member</button>' +
               '</div>' +
-              '<div class="rounded-2xl border card-grad p-3.5 flex flex-wrap items-center gap-2 shadow-sm">' +
-                '<select id="dept-task-proj-filter" aria-label="Filter by project" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + projFilterOptions + '</select>' +
-                '<select id="dept-task-sort" aria-label="Sort project tasks" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
-                  '<option value="due"' + (state.deptTaskSort === "due" ? " selected" : "") + '>Sort: Due Date</option>' +
-                  '<option value="pct_asc"' + (state.deptTaskSort === "pct_asc" ? " selected" : "") + '>Sort: Lowest Progress</option>' +
-                  '<option value="pct_desc"' + (state.deptTaskSort === "pct_desc" ? " selected" : "") + '>Sort: Highest Progress</option>' +
-                '</select>' +
+
+              '<div class="space-y-3">' +
+                managerNodeHtml +
+                '<div class="ml-4 sm:ml-6 pl-4 sm:pl-6 border-l-2 border-[var(--brand-border)] space-y-3">' +
+                  memberBranchHtml +
+                '</div>' +
               '</div>' +
-              '<div class="space-y-4">' + projectGroups + '</div>' +
             '</div>'
           );
         }
 
-        // Dept Tab: Overdue & Alerts
+        if (state.managerTab === "projects") {
+          const ledProjects = state.projects.filter((p) => p.lead === dept.head);
+          const subViewToggleHtml =
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<button type="button" data-mgr-proj-view="dept_tasks" ' +
+              'class="px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border transition ' +
+              (state.managerProjectView === "dept_tasks" ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">My Department Tasks</button>' +
+              '<button type="button" data-mgr-proj-view="led_projects" ' +
+              'class="px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border transition ' +
+              (state.managerProjectView === "led_projects" ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">Projects I Lead (' + ledProjects.length + ')</button>' +
+            '</div>';
+
+          let bodyHtml = "";
+          if (state.managerProjectView === "led_projects") {
+            if (ledProjects.length === 0) {
+              bodyHtml =
+                '<div class="rounded-2xl border card-grad p-8 text-center space-y-3">' +
+                  '<div class="text-base font-bold">No Cross-Department Projects Led by ' + escapeHtml(dept.head) + ' Yet</div>' +
+                  '<p class="text-xs text-[var(--ink-muted)] max-w-md mx-auto">Create a big project to bring in other departments, assign tasks across teams, and monitor overall progress.</p>' +
+                  '<button type="button" id="manager-empty-new-proj-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">+ Create Cross-Department Project</button>' +
+                '</div>';
+            } else {
+              const activeLedProj = ledProjects.find((p) => p.id === state.managerLedProjectId) || ledProjects[0];
+              state.managerLedProjectId = activeLedProj.id;
+              const stats = calcProjectStats(activeLedProj);
+              const radius = 36;
+              const circumference = 2 * Math.PI * radius;
+              const offset = circumference - (stats.overallPct / 100) * circumference;
+
+              const ledTabsHtml = ledProjects.map((p) => {
+                const active = p.id === activeLedProj.id;
+                return (
+                  '<button type="button" data-mgr-led-proj="' + p.id + '" ' +
+                  'class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border transition ' +
+                  (active ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
+                    escapeHtml(p.name) +
+                  '</button>'
+                );
+              }).join("");
+
+              const deptCardsHtml = stats.deptStats.map((d) =>
+                '<div class="rounded-xl border card-grad p-3 space-y-1.5">' +
+                  '<div class="flex items-center justify-between text-xs gap-2">' +
+                    '<span class="font-semibold truncate">' + escapeHtml(d.dept.name) + '</span>' +
+                    '<span class="tabular-nums font-bold">' + d.pct + '%</span>' +
+                  '</div>' +
+                  '<div class="h-2 rounded-full bg-[var(--surface-muted)] overflow-hidden">' +
+                    '<div class="h-full rounded-full brand-grad-bar" style="width:' + d.pct + '%;"></div>' +
+                  '</div>' +
+                  '<div class="text-xs text-[var(--ink-muted)] flex items-center justify-between">' +
+                    '<span>' + d.doneCount + '/' + d.tasks.length + ' done</span>' +
+                    (d.overdueCount > 0 ? '<span class="text-rose-600 font-semibold">' + d.overdueCount + ' overdue</span>' : '<span>On track</span>') +
+                  '</div>' +
+                '</div>'
+              ).join("");
+
+              const deptTaskSectionsHtml = stats.deptStats.map((d) => {
+                const rowsHtml = d.tasks.map((task) => {
+                  const overdue = isOverdue(task.due, task.status);
+                  return (
+                    '<div class="p-3.5 border-t border-[var(--surface-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+                      '<div class="min-w-0 space-y-1">' +
+                        '<div class="flex flex-wrap items-center gap-2">' +
+                          '<span class="font-medium text-sm">' + escapeHtml(task.title) + '</span>' +
+                          renderStatusPill(task.status) +
+                          (overdue ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
+                        '</div>' +
+                        '<div class="text-xs text-[var(--ink-muted)]">Owner: <strong class="text-[var(--ink)]">' + escapeHtml(task.assignee) + '</strong> · Due ' + escapeHtml(task.due) + ' · ' + task.pct + '%</div>' +
+                      '</div>' +
+                      '<button type="button" data-nudge-task="' + task.id + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold shrink-0 cursor-pointer">Send Reminder</button>' +
+                    '</div>'
+                  );
+                }).join("");
+
+                return (
+                  '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
+                    '<div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2">' +
+                      '<div class="flex items-center gap-2 flex-wrap">' +
+                        '<span class="font-bold text-sm">' + escapeHtml(d.dept.name) + '</span>' +
+                        '<span class="text-xs text-[var(--ink-muted)]">Manager: ' + escapeHtml(d.dept.head) + '</span>' +
+                      '</div>' +
+                      '<div class="flex items-center gap-2">' +
+                        '<span class="text-xs font-bold px-2.5 py-0.5 rounded-lg brand-soft border tabular-nums">' + d.pct + '%</span>' +
+                        '<button type="button" data-add-dept-task="' + d.dept.id + '" data-task-proj-id="' + activeLedProj.id + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">+ Task</button>' +
+                      '</div>' +
+                    '</div>' +
+                    rowsHtml +
+                  '</div>'
+                );
+              }).join("");
+
+              bodyHtml =
+                '<div class="space-y-4">' +
+                  '<div class="flex flex-wrap items-center gap-2">' + ledTabsHtml + '</div>' +
+                  '<div class="rounded-2xl border card-hero-grad p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">' +
+                    '<div class="flex items-center gap-4">' +
+                      '<div class="relative w-20 h-20 shrink-0 rounded-full bg-white/15 p-1">' +
+                        '<svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">' +
+                          '<circle cx="50" cy="50" r="' + radius + '" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="10" />' +
+                          '<circle cx="50" cy="50" r="' + radius + '" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + circumference.toFixed(2) + '" stroke-dashoffset="' + offset.toFixed(2) + '" />' +
+                        '</svg>' +
+                        '<div class="absolute inset-0 flex items-center justify-center"><span class="text-base font-bold tabular-nums">' + stats.overallPct + '%</span></div>' +
+                      '</div>' +
+                      '<div class="space-y-1">' +
+                        '<h2 class="text-lg font-bold">' + escapeHtml(activeLedProj.name) + '</h2>' +
+                        '<p class="text-xs opacity-90 hero-sub">' + escapeHtml(activeLedProj.subtitle) + ' · Target: ' + escapeHtml(activeLedProj.targetDate) + '</p>' +
+                        '<div class="text-xs opacity-90 hero-sub">Lead: <strong>' + escapeHtml(activeLedProj.lead) + '</strong> · ' + stats.deptStats.length + ' Participating Departments</div>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">' + deptCardsHtml + '</div>' +
+                  '<div class="space-y-3">' + deptTaskSectionsHtml + '</div>' +
+                '</div>';
+            }
+          } else {
+            const projFilterOptions = '<option value="all"' + (state.deptTaskProjectFilter === "all" ? " selected" : "") + '>All Projects</option>' +
+              state.projects.map((p) => '<option value="' + escapeHtml(p.id) + '"' + (state.deptTaskProjectFilter === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + '</option>').join("");
+
+            const visibleProjects = state.deptTaskProjectFilter === "all"
+              ? state.projects
+              : state.projects.filter((p) => p.id === state.deptTaskProjectFilter);
+
+            const projectGroups = visibleProjects.map((p) => {
+              const pTasksRaw = p.tasks.filter((t) => t.deptId === dept.id);
+              const pct = pTasksRaw.length ? Math.round(pTasksRaw.reduce((a, t) => a + t.pct, 0) / pTasksRaw.length) : 0;
+              const pTasks = sortByKey(pTasksRaw, state.deptTaskSort);
+              const rows = pTasks.length === 0
+                ? '<div class="p-4 text-xs text-[var(--ink-muted)]">No tasks for ' + escapeHtml(dept.name) + ' in this project.</div>'
+                : pTasks.map((task) => {
+                    const overdue = isOverdue(task.due, task.status);
+                    const rosterNames = dept.roster.map((m) => m.name);
+                    if (task.assignee && !rosterNames.includes(task.assignee)) rosterNames.push(task.assignee);
+                    const assigneeOpts = rosterNames.map((m) =>
+                      '<option value="' + escapeHtml(m) + '"' + (task.assignee === m ? " selected" : "") + '>' + escapeHtml(m) + '</option>'
+                    ).join("");
+
+                    return (
+                      '<div class="p-4 border-t border-[var(--surface-border)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
+                        '<div class="space-y-1 min-w-0">' +
+                          '<div class="flex flex-wrap items-center gap-2">' +
+                            '<span class="font-medium text-sm">' + escapeHtml(task.title) + '</span>' +
+                            (overdue ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
+                          '</div>' +
+                          '<div class="text-xs text-[var(--ink-muted)]">Due ' + escapeHtml(task.due) + '</div>' +
+                        '</div>' +
+                        '<div class="flex flex-wrap items-center gap-2.5 shrink-0">' +
+                          '<select data-any-task-assignee="' + task.id + '" aria-label="Assign task owner" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + assigneeOpts + '</select>' +
+                          '<select data-any-task-status="' + task.id + '" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+                            '<option value="Not Started"' + (task.status === "Not Started" ? " selected" : "") + '>Not Started</option>' +
+                            '<option value="In Progress"' + (task.status === "In Progress" ? " selected" : "") + '>In Progress</option>' +
+                            '<option value="Done"' + (task.status === "Done" ? " selected" : "") + '>Done</option>' +
+                          '</select>' +
+                          '<div class="flex items-center gap-2 w-36">' +
+                            '<input type="range" min="0" max="100" step="5" value="' + task.pct + '" data-any-task-slider="' + task.id + '" class="brand-slider flex-1 cursor-pointer" />' +
+                            '<span class="text-xs font-bold tabular-nums w-9 text-right">' + task.pct + '%</span>' +
+                          '</div>' +
+                        '</div>' +
+                      '</div>'
+                    );
+                  }).join("");
+
+              return (
+                '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
+                  '<div class="p-4 flex flex-wrap items-center justify-between gap-3">' +
+                    '<div>' +
+                      '<div class="font-bold text-base">' + escapeHtml(p.name) + '</div>' +
+                      '<div class="text-xs text-[var(--ink-muted)]">Project Lead: ' + escapeHtml(p.lead) + ' · Update assignees and progress below.</div>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-3">' +
+                      '<div class="w-28 h-2.5 rounded-full bg-[var(--surface-muted)] overflow-hidden"><div class="h-full rounded-full brand-grad-bar" style="width:' + pct + '%;"></div></div>' +
+                      '<span class="text-xs font-bold px-2.5 py-1 rounded-lg brand-soft border tabular-nums">' + pct + '%</span>' +
+                    '</div>' +
+                  '</div>' +
+                  rows +
+                '</div>'
+              );
+            }).join("");
+
+            bodyHtml =
+              '<div class="space-y-4">' +
+                '<div class="rounded-2xl border card-grad p-3.5 flex flex-wrap items-center gap-2 shadow-sm">' +
+                  '<select id="dept-task-proj-filter" aria-label="Filter by project" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + projFilterOptions + '</select>' +
+                  '<select id="dept-task-sort" aria-label="Sort project tasks" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+                    '<option value="due"' + (state.deptTaskSort === "due" ? " selected" : "") + '>Sort: Due Date</option>' +
+                    '<option value="pct_asc"' + (state.deptTaskSort === "pct_asc" ? " selected" : "") + '>Sort: Lowest Progress</option>' +
+                    '<option value="pct_desc"' + (state.deptTaskSort === "pct_desc" ? " selected" : "") + '>Sort: Highest Progress</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div class="space-y-4">' + projectGroups + '</div>' +
+              '</div>';
+          }
+
+          return (
+            '<div class="space-y-5">' +
+              '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+                '<div>' +
+                  '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(dept.name) + ' Projects &amp; Tasks</h1>' +
+                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Assign tasks to your team or launch a cross-department project.</p>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-2 self-start">' +
+                  '<button type="button" id="open-manager-new-project-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">+ New Project</button>' +
+                  '<button type="button" id="open-dept-task-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold shadow-sm cursor-pointer">+ New ' + escapeHtml(dept.name) + ' Task</button>' +
+                '</div>' +
+              '</div>' +
+              subViewToggleHtml +
+              bodyHtml +
+            '</div>'
+          );
+        }
+
+        // Manager Tab: Overdue & Alerts
         const overdueItemsRaw = dStats.overdueTasks.map((t) => {
           const p = state.projects.find((pr) => pr.tasks.some((x) => x.id === t.id));
           return { id: t.id, title: t.title, owner: t.assignee, due: t.due, pct: t.pct, source: p ? p.name : "Project" };
@@ -1547,11 +1964,184 @@
       }
 
       // ====================================
-      // PORTAL 3: MANAGER VIEW (5 FOCUSED PAGES)
+      // PORTAL 3: ADMIN VIEW (FULL ORGANIZATION CONTROL)
       // ====================================
-      function renderManagerPortal() {
+      function renderAdminPortal() {
         const project = getProject(state.activeProjectId);
         const stats = calcProjectStats(project);
+
+        if (state.adminTab === "hierarchy") {
+          state.departments.forEach(syncDeptMembers);
+          const allTasks = state.projects.flatMap((p) => p.tasks);
+          const totalDepts = state.departments.length;
+          const totalManagers = state.departments.filter((d) => d.roster.some((m) => m.isHead)).length;
+          const totalMembers = state.departments.reduce((acc, d) => acc + d.roster.length, 0);
+          const pendingInvites = state.departments.reduce((acc, d) => acc + d.roster.filter((m) => m.status === "Invited").length, 0);
+
+          const kpiHtml =
+            '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
+              '<div class="rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
+                '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Departments</div>' +
+                '<div class="text-2xl font-bold tabular-nums mt-1">' + totalDepts + '</div>' +
+              '</div>' +
+              '<div class="rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
+                '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Department Managers</div>' +
+                '<div class="text-2xl font-bold tabular-nums mt-1">' + totalManagers + '</div>' +
+              '</div>' +
+              '<div class="rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
+                '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Total Team Members</div>' +
+                '<div class="text-2xl font-bold tabular-nums mt-1">' + totalMembers + '</div>' +
+              '</div>' +
+              '<div class="rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
+                '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Pending Invites</div>' +
+                '<div class="text-2xl font-bold tabular-nums mt-1">' + pendingInvites + '</div>' +
+              '</div>' +
+            '</div>';
+
+          const rootCardHtml =
+            '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+              '<div class="flex items-center gap-3.5 min-w-0">' +
+                '<div class="w-12 h-12 rounded-2xl bg-white/20 border border-white/25 flex items-center justify-center font-bold text-base shrink-0">' + escapeHtml(getInitials(state.org.executiveName)) + '</div>' +
+                '<div class="min-w-0 space-y-0.5">' +
+                  '<div class="flex items-center gap-2 flex-wrap">' +
+                    '<span class="font-bold text-base">' + escapeHtml(state.org.name) + '</span>' +
+                    '<span class="text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Top Leadership</span>' +
+                  '</div>' +
+                  '<div class="text-sm font-semibold">' + escapeHtml(state.org.executiveName) + ' · ' + escapeHtml(state.org.executiveTitle) + '</div>' +
+                  '<div class="text-xs opacity-85 hero-sub">' + escapeHtml(state.org.executiveEmail) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" id="edit-org-leadership-btn" class="px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-semibold shadow-sm cursor-pointer shrink-0">Edit Leadership</button>' +
+            '</div>';
+
+          const q = (state.adminHierarchySearch || "").trim().toLowerCase();
+          const filteredDepts = state.departments.filter((dept) => {
+            if (!q) return true;
+            if (dept.name.toLowerCase().includes(q) || (dept.headEmail || "").toLowerCase().includes(q)) return true;
+            return dept.roster.some((m) =>
+              m.name.toLowerCase().includes(q) ||
+              (m.title || "").toLowerCase().includes(q) ||
+              (m.email || "").toLowerCase().includes(q)
+            );
+          });
+
+          const deptBranchesHtml = filteredDepts.length === 0
+            ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No departments or team members match "' + escapeHtml(state.adminHierarchySearch) + '".</div>'
+            : filteredDepts.map((dept) => {
+                const deptTasks = allTasks.filter((t) => t.deptId === dept.id);
+                const pct = deptTasks.length ? Math.round(deptTasks.reduce((a, t) => a + t.pct, 0) / deptTasks.length) : 0;
+                const expanded = q ? true : state.adminExpandedOrg[dept.id] !== false;
+                const sortedRoster = dept.roster.slice().sort((a, b) => (a.isHead === b.isHead ? 0 : a.isHead ? -1 : 1));
+                const matchingRoster = !q
+                  ? sortedRoster
+                  : sortedRoster.filter((m) =>
+                      dept.name.toLowerCase().includes(q) ||
+                      m.name.toLowerCase().includes(q) ||
+                      (m.title || "").toLowerCase().includes(q) ||
+                      (m.email || "").toLowerCase().includes(q)
+                    );
+
+                const rosterHtml = matchingRoster.length === 0
+                  ? '<div class="p-3 text-xs text-[var(--ink-muted)]">No team members in this department yet.</div>'
+                  : matchingRoster.map((m) => {
+                      const openTicketsCount = state.tickets.filter((tk) => tk.deptId === dept.id && tk.assignee === m.name && tk.status !== "Done").length;
+                      const openTasksCount = deptTasks.filter((t) => t.assignee === m.name && t.status !== "Done").length;
+                      const statusPill = m.status === "Invited"
+                        ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-600">Invited</span>'
+                        : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600">Active</span>';
+                      const roleBadge = m.isHead
+                        ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold brand-grad-bg">Manager</span>'
+                        : '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">Staff</span>';
+
+                      return (
+                        '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]/90 p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
+                          '<div class="flex items-center gap-3 min-w-0">' +
+                            '<div class="w-8 h-8 rounded-lg brand-soft border flex items-center justify-center font-bold text-xs shrink-0">' + escapeHtml(getInitials(m.name)) + '</div>' +
+                            '<div class="min-w-0">' +
+                              '<div class="flex items-center gap-2 flex-wrap">' +
+                                '<span class="font-semibold text-xs sm:text-sm">' + escapeHtml(m.name) + '</span>' +
+                                roleBadge +
+                                statusPill +
+                              '</div>' +
+                              '<div class="text-xs text-[var(--ink-muted)] truncate">' + escapeHtml(m.title || "") + ' · ' + escapeHtml(m.email || "") + '</div>' +
+                            '</div>' +
+                          '</div>' +
+                          '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
+                            '<span class="text-xs px-2 py-1 rounded-lg bg-[var(--surface-muted)] border border-[var(--surface-border)] text-[var(--ink-muted)] tabular-nums mr-1">' + openTicketsCount + ' tickets · ' + openTasksCount + ' tasks</span>' +
+                            (!m.isHead
+                              ? '<button type="button" data-promote-member-dept="' + dept.id + '" data-promote-member-id="' + escapeHtml(m.id) + '" class="px-2.5 py-1 rounded-lg brand-soft border text-xs font-semibold cursor-pointer">Make Manager</button>' +
+                                '<button type="button" data-move-member-dept="' + dept.id + '" data-move-member-id="' + escapeHtml(m.id) + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium cursor-pointer">Move Dept</button>'
+                              : "") +
+                            '<button type="button" data-edit-member-dept="' + dept.id + '" data-edit-member-id="' + escapeHtml(m.id) + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium cursor-pointer">Edit</button>' +
+                            (!m.isHead
+                              ? '<button type="button" data-remove-member-dept="' + dept.id + '" data-remove-member-id="' + escapeHtml(m.id) + '" class="px-2.5 py-1 rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-medium cursor-pointer">Remove</button>'
+                              : "") +
+                          '</div>' +
+                        '</div>'
+                      );
+                    }).join("");
+
+                return (
+                  '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
+                    '<div class="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
+                      '<button type="button" data-toggle-org-dept="' + dept.id + '" class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer">' +
+                        '<svg class="w-4 h-4 text-[var(--ink-muted)] shrink-0 transition-transform ' + (expanded ? "rotate-90" : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>' +
+                        '<div class="min-w-0">' +
+                          '<div class="flex items-center gap-2 flex-wrap">' +
+                            '<span class="font-bold text-sm sm:text-base">' + escapeHtml(dept.name) + '</span>' +
+                            '<span class="text-xs px-2.5 py-0.5 rounded-full brand-soft border font-semibold">Manager: ' + escapeHtml(dept.head) + '</span>' +
+                            '<span class="text-xs px-2 py-0.5 rounded-full bg-[var(--surface-card)] border border-[var(--surface-border)] text-[var(--ink-muted)] tabular-nums">' + dept.roster.length + ' member' + (dept.roster.length === 1 ? "" : "s") + '</span>' +
+                            '<span class="text-xs text-[var(--ink-muted)] tabular-nums">' + pct + '% tasks avg</span>' +
+                          '</div>' +
+                          '<div class="text-xs text-[var(--ink-muted)] mt-0.5">' + escapeHtml(dept.headEmail) + '</div>' +
+                        '</div>' +
+                      '</button>' +
+                      '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                        '<button type="button" data-invite-to-dept="' + dept.id + '" class="px-3 py-1.5 rounded-xl brand-soft border text-xs font-semibold cursor-pointer">+ Invite</button>' +
+                        '<button type="button" data-edit-dept="' + dept.id + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Edit Dept</button>' +
+                        '<button type="button" data-jump-dept="' + dept.id + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Manager View →</button>' +
+                      '</div>' +
+                    '</div>' +
+                    (expanded
+                      ? '<div class="px-4 pb-4 pt-1 border-t border-[var(--surface-border)]">' +
+                          '<div class="ml-3 pl-4 border-l-2 border-[var(--brand-border)] space-y-2 pt-3">' +
+                            rosterHtml +
+                          '</div>' +
+                        '</div>'
+                      : "") +
+                  '</div>'
+                );
+              }).join("");
+
+          return (
+            '<div class="space-y-5">' +
+              '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+                '<div>' +
+                  '<h1 class="text-xl font-bold tracking-tight">Organization &amp; Team Hierarchy</h1>' +
+                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Edit leadership, departments, managers, and team members across Oak Brook Park District.</p>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-2 self-start">' +
+                  '<button type="button" id="admin-invite-member-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold shadow-sm cursor-pointer">+ Invite Member</button>' +
+                  '<button type="button" id="open-add-dept-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">+ Add Department</button>' +
+                '</div>' +
+              '</div>' +
+              kpiHtml +
+              '<div class="rounded-2xl border card-grad p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+                '<input id="admin-hierarchy-search" type="search" value="' + escapeHtml(state.adminHierarchySearch) + '" placeholder="Search departments, managers, titles, or emails..." class="w-full sm:w-80 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                '<div class="flex items-center gap-2 shrink-0">' +
+                  '<button type="button" id="org-expand-all-btn" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Expand All</button>' +
+                  '<button type="button" id="org-collapse-all-btn" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Collapse All</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="space-y-4">' +
+                rootCardHtml +
+                '<div class="ml-3 sm:ml-6 pl-3 sm:pl-6 border-l-2 border-[var(--brand-border)] space-y-4">' +
+                  deptBranchesHtml +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }
 
         const projectTabsHtml = state.projects.map((p) => {
           const active = p.id === project.id;
@@ -1564,7 +2154,7 @@
           );
         }).join("");
 
-        const projectTopBar = (showAddTask) =>
+        const projectTopBar = (showAddTask, showEditProject) =>
           '<div class="flex flex-wrap items-center justify-between gap-3">' +
             '<div class="flex flex-wrap items-center gap-2">' + projectTabsHtml + '</div>' +
             '<div class="flex flex-wrap items-center gap-2">' +
@@ -1572,6 +2162,12 @@
                 '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
                 'New Project' +
               '</button>' +
+              (showEditProject
+                ? '<button type="button" id="open-edit-project-btn" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Edit Project</button>' +
+                  (state.projects.length > 1
+                    ? '<button type="button" id="delete-project-btn" class="px-3.5 py-2 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer">Delete Project</button>'
+                    : "")
+                : "") +
               (showAddTask
                 ? '<button type="button" id="open-add-task-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold shadow-sm cursor-pointer inline-flex items-center gap-1.5">' +
                     '+ Add Task to ' + escapeHtml(project.name) +
@@ -1580,7 +2176,7 @@
             '</div>' +
           '</div>';
 
-        if (state.managerTab === "rollup") {
+        if (state.adminTab === "rollup") {
           const openLinkedTickets = state.tickets.filter((t) => t.projectId === project.id && t.status !== "Done").length;
           const radius = 40;
           const circumference = 2 * Math.PI * radius;
@@ -1611,7 +2207,7 @@
 
           return (
             '<div class="space-y-6">' +
-              projectTopBar(false) +
+              projectTopBar(false, true) +
               '<div class="rounded-2xl border card-grad p-5 shadow-sm space-y-5">' +
                 '<div class="rounded-2xl border card-hero-grad p-5 flex flex-col md:flex-row md:items-center justify-between gap-5">' +
                   '<div class="flex items-center gap-4">' +
@@ -1650,7 +2246,7 @@
                     '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Open Requests</div>' +
                     '<div class="text-xl font-bold tabular-nums mt-0.5">' + openLinkedTickets + '</div>' +
                   '</div>' +
-                  '<button type="button" data-go-mgr-tab="missing" class="text-left rounded-2xl border p-3.5 cursor-pointer transition hover:opacity-95 ' + (stats.overdueTasks.length > 0 ? "card-overdue-grad" : "card-kpi-grad") + '">' +
+                  '<button type="button" data-go-admin-tab="missing" class="text-left rounded-2xl border p-3.5 cursor-pointer transition hover:opacity-95 ' + (stats.overdueTasks.length > 0 ? "card-overdue-grad" : "card-kpi-grad") + '">' +
                     '<div class="text-xs ' + (stats.overdueTasks.length > 0 ? "text-rose-600 font-semibold" : "text-[var(--ink-muted)] kpi-muted") + '">Overdue Tasks</div>' +
                     '<div class="text-xl font-bold tabular-nums mt-0.5 ' + (stats.overdueTasks.length > 0 ? "text-rose-600" : "") + '">' + stats.overdueTasks.length + '</div>' +
                   '</button>' +
@@ -1670,15 +2266,15 @@
                 '</div>' +
 
                 '<div class="pt-3 border-t border-[var(--surface-border)] flex flex-wrap items-center justify-end gap-2">' +
-                  '<button type="button" data-go-mgr-tab="missing" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Review Missing &amp; Overdue (' + stats.missingTasks.length + ') →</button>' +
-                  '<button type="button" data-go-mgr-tab="tree" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Open Project Tree &amp; Tasks →</button>' +
+                  '<button type="button" data-go-admin-tab="missing" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Review Missing &amp; Overdue (' + stats.missingTasks.length + ') →</button>' +
+                  '<button type="button" data-go-admin-tab="tree" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Open Project Tree &amp; Tasks →</button>' +
                 '</div>' +
               '</div>' +
             '</div>'
           );
         }
 
-        if (state.managerTab === "tree") {
+        if (state.adminTab === "tree") {
           const deptFilterOptions = '<option value="all"' + (state.mgrDeptFilter === "all" ? " selected" : "") + '>All Departments</option>' +
             stats.deptStats.map((d) => '<option value="' + escapeHtml(d.dept.id) + '"' + (state.mgrDeptFilter === d.dept.id ? " selected" : "") + '>' + escapeHtml(d.dept.name) + '</option>').join("");
 
@@ -1686,6 +2282,7 @@
 
           const treeCards = [];
           visibleDeptStats.forEach((d) => {
+            syncDeptMembers(d.dept);
             const filteredTasksRaw = d.tasks.filter((t) => {
               if (state.mgrStatusFilter === "all") return true;
               if (state.mgrStatusFilter === "overdue") return isOverdue(t.due, t.status);
@@ -1699,6 +2296,12 @@
               ? '<div class="p-4 text-xs text-[var(--ink-muted)] border-t border-[var(--surface-border)]">No tasks assigned to this department.</div>'
               : filteredTasks.map((task) => {
                   const overdue = isOverdue(task.due, task.status);
+                  const rosterNames = d.dept.roster.map((m) => m.name);
+                  if (task.assignee && !rosterNames.includes(task.assignee)) rosterNames.push(task.assignee);
+                  const assigneeOpts = rosterNames.map((m) =>
+                    '<option value="' + escapeHtml(m) + '"' + (task.assignee === m ? " selected" : "") + '>' + escapeHtml(m) + '</option>'
+                  ).join("");
+
                   return (
                     '<div class="p-3.5 border-t border-[var(--surface-border)] bg-[var(--surface-card)]/80 hover:bg-[var(--surface-muted)]/50 transition flex flex-col lg:flex-row lg:items-center gap-3">' +
                       '<div class="flex-1 min-w-0 space-y-1">' +
@@ -1707,21 +2310,23 @@
                           (overdue ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
                         '</div>' +
                         '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-muted)]">' +
-                          '<span>Owner: <strong class="font-medium text-[var(--ink)]">' + escapeHtml(task.assignee) + '</strong></span>' +
                           '<span class="tabular-nums ' + (overdue ? "text-rose-600 font-medium" : "") + '">Due ' + escapeHtml(task.due) + '</span>' +
                           renderPriorityDot(task.priority) +
                         '</div>' +
                       '</div>' +
-                      '<div class="flex flex-wrap items-center gap-3 shrink-0">' +
+                      '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                        '<select data-any-task-assignee="' + task.id + '" aria-label="Task owner" class="px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs font-medium cursor-pointer">' + assigneeOpts + '</select>' +
                         '<select data-any-task-status="' + task.id + '" class="px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs font-medium cursor-pointer">' +
                           '<option value="Not Started"' + (task.status === "Not Started" ? " selected" : "") + '>Not Started</option>' +
                           '<option value="In Progress"' + (task.status === "In Progress" ? " selected" : "") + '>In Progress</option>' +
                           '<option value="Done"' + (task.status === "Done" ? " selected" : "") + '>Done</option>' +
                         '</select>' +
-                        '<div class="flex items-center gap-2 w-40">' +
+                        '<div class="flex items-center gap-2 w-32">' +
                           '<input type="range" min="0" max="100" step="5" value="' + task.pct + '" data-any-task-slider="' + task.id + '" class="brand-slider flex-1 cursor-pointer" />' +
-                          '<span class="text-xs font-semibold tabular-nums w-9 text-right">' + task.pct + '%</span>' +
+                          '<span class="text-xs font-semibold tabular-nums w-8 text-right">' + task.pct + '%</span>' +
                         '</div>' +
+                        '<button type="button" data-edit-task="' + task.id + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium cursor-pointer">Edit</button>' +
+                        '<button type="button" data-delete-task="' + task.id + '" class="px-2.5 py-1 rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-medium cursor-pointer">Delete</button>' +
                       '</div>' +
                     '</div>'
                   );
@@ -1734,7 +2339,7 @@
                     '<svg class="w-4 h-4 text-[var(--ink-muted)] shrink-0 transition-transform ' + (expanded ? "rotate-90" : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>' +
                     '<div class="min-w-0 flex items-center gap-2 flex-wrap">' +
                       '<span class="font-semibold text-sm">' + escapeHtml(d.dept.name) + '</span>' +
-                      '<span class="text-xs text-[var(--ink-muted)]">Head: ' + escapeHtml(d.dept.head) + '</span>' +
+                      '<span class="text-xs text-[var(--ink-muted)]">Manager: ' + escapeHtml(d.dept.head) + '</span>' +
                       (d.overdueCount > 0 ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">' + d.overdueCount + ' overdue</span>' : "") +
                     '</div>' +
                   '</button>' +
@@ -1744,7 +2349,7 @@
                       '<div class="h-full rounded-full brand-grad-bar transition-all duration-300" style="width:' + d.pct + '%;"></div>' +
                     '</div>' +
                     '<span class="text-xs font-bold tabular-nums px-2.5 py-1 rounded-lg brand-soft border">' + d.pct + '%</span>' +
-                    '<button type="button" data-add-dept-task="' + d.dept.id + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">+ Task</button>' +
+                    '<button type="button" data-add-dept-task="' + d.dept.id + '" data-task-proj-id="' + project.id + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">+ Task</button>' +
                   '</div>' +
                 '</div>' +
                 (expanded ? '<div>' + rowsHtml + '</div>' : "") +
@@ -1758,11 +2363,11 @@
 
           return (
             '<div class="space-y-5">' +
-              projectTopBar(true) +
+              projectTopBar(true, false) +
               '<div class="rounded-2xl border card-grad p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">' +
                 '<div>' +
                   '<h1 class="text-lg font-bold">' + escapeHtml(project.name) + ' — Project Tree &amp; Tasks</h1>' +
-                  '<p class="text-xs text-[var(--ink-muted)]">View and update tasks across participating departments.</p>' +
+                  '<p class="text-xs text-[var(--ink-muted)]">View, reassign, edit, or delete tasks across all participating departments.</p>' +
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-2">' +
                   '<select id="mgr-dept-filter" aria-label="Filter by department" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + deptFilterOptions + '</select>' +
@@ -1786,7 +2391,136 @@
           );
         }
 
-        if (state.managerTab === "missing") {
+        if (state.adminTab === "tickets") {
+          const openCount = state.tickets.filter((t) => t.status !== "Done").length;
+          const deptFilterOpts = '<option value="all"' + (state.adminTicketDeptFilter === "all" ? " selected" : "") + '>All Departments</option>' +
+            state.departments.map((d) => '<option value="' + escapeHtml(d.id) + '"' + (state.adminTicketDeptFilter === d.id ? " selected" : "") + '>' + escapeHtml(d.name) + '</option>').join("");
+
+          const statusPills = [
+            { id: "all", label: "All (" + state.tickets.length + ")" },
+            { id: "Not Started", label: "Not Started" },
+            { id: "In Progress", label: "In Progress" },
+            { id: "Paused", label: "Paused" },
+            { id: "Done", label: "Completed" },
+            { id: "overdue", label: "Overdue" }
+          ].map((f) => {
+            const active = state.adminTicketStatusFilter === f.id;
+            return (
+              '<button type="button" data-admin-ticket-status="' + f.id + '" ' +
+              'class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border transition ' +
+              (active ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
+                escapeHtml(f.label) +
+              '</button>'
+            );
+          }).join("");
+
+          const q = (state.adminTicketSearch || "").trim().toLowerCase();
+          const filteredRaw = state.tickets.filter((t) => {
+            const overdue = isOverdue(t.due, t.status);
+            if (state.adminTicketDeptFilter !== "all" && t.deptId !== state.adminTicketDeptFilter) return false;
+            if (state.adminTicketStatusFilter === "overdue" && !overdue) return false;
+            else if (state.adminTicketStatusFilter !== "all" && state.adminTicketStatusFilter !== "overdue" && t.status !== state.adminTicketStatusFilter) return false;
+            if (q) {
+              return t.title.toLowerCase().includes(q) ||
+                t.id.toLowerCase().includes(q) ||
+                t.requester.toLowerCase().includes(q) ||
+                t.assignee.toLowerCase().includes(q) ||
+                (t.location || "").toLowerCase().includes(q) ||
+                (t.requestType || "").toLowerCase().includes(q);
+            }
+            return true;
+          });
+
+          const filtered = sortByKey(filteredRaw, state.adminTicketSort);
+
+          const cardsHtml = filtered.length === 0
+            ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No tickets match these filters.</div>'
+            : filtered.map((t) => {
+                const dept = getDept(t.deptId);
+                syncDeptMembers(dept);
+                const proj = t.projectId ? getProject(t.projectId) : null;
+                const overdue = isOverdue(t.due, t.status);
+                const rosterNames = dept.roster.map((m) => m.name);
+                if (t.assignee && !rosterNames.includes(t.assignee)) rosterNames.push(t.assignee);
+
+                const deptOpts = state.departments.map((d) =>
+                  '<option value="' + escapeHtml(d.id) + '"' + (d.id === t.deptId ? " selected" : "") + '>' + escapeHtml(d.name) + '</option>'
+                ).join("");
+                const assigneeOpts = rosterNames.map((m) =>
+                  '<option value="' + escapeHtml(m) + '"' + (t.assignee === m ? " selected" : "") + '>' + escapeHtml(m) + '</option>'
+                ).join("");
+
+                return (
+                  '<div class="rounded-2xl border card-grad p-4 shadow-sm space-y-3">' +
+                    '<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">' +
+                      '<div class="min-w-0 space-y-1.5">' +
+                        '<div class="flex flex-wrap items-center gap-2">' +
+                          '<span class="font-mono text-xs px-2 py-0.5 rounded-md bg-[var(--surface-muted)] border border-[var(--surface-border)] text-[var(--ink-muted)]">' + escapeHtml(t.id) + '</span>' +
+                          renderStatusPill(t.status) +
+                          (overdue ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
+                          (t.requestType ? '<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--surface-card)] border border-[var(--surface-border)] text-[var(--ink-muted)]">' + escapeHtml(t.requestType) + '</span>' : "") +
+                          (t.location ? '<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--surface-card)] border border-[var(--surface-border)] text-[var(--ink-muted)]">' + escapeHtml(t.location) + '</span>' : "") +
+                          (proj ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold brand-soft border">' + escapeHtml(proj.name) + '</span>' : "") +
+                          renderPriorityDot(t.priority) +
+                        '</div>' +
+                        '<div class="font-semibold text-sm">' + escapeHtml(t.title) + '</div>' +
+                        (t.notes ? '<p class="text-xs text-[var(--ink-muted)]">' + escapeHtml(t.notes) + '</p>' : "") +
+                        renderFileChips(t.files) +
+                        '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-muted)]">' +
+                          '<span>Requested by: <strong class="text-[var(--ink)]">' + escapeHtml(t.requester) + '</strong></span>' +
+                          '<span class="tabular-nums ' + (overdue ? "text-rose-600 font-semibold" : "") + '">Due ' + escapeHtml(t.due) + '</span>' +
+                        '</div>' +
+                      '</div>' +
+
+                      '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                        '<select data-admin-ticket-dept="' + t.id + '" aria-label="Route department" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + deptOpts + '</select>' +
+                        '<select data-ticket-assignee="' + t.id + '" aria-label="Assign member" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + assigneeOpts + '</select>' +
+                        ((t.status === "Not Started" || t.status === "Paused")
+                          ? '<button type="button" data-ticket-action="start" data-ticket-id="' + t.id + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + (t.status === "Paused" ? "Resume" : "Start") + '</button>'
+                          : "") +
+                        ((t.status === "Not Started" || t.status === "In Progress")
+                          ? '<button type="button" data-ticket-action="pause" data-ticket-id="' + t.id + '" class="px-3 py-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 text-xs font-semibold cursor-pointer">Pause</button>'
+                          : "") +
+                        (t.status !== "Done"
+                          ? '<button type="button" data-ticket-action="done" data-ticket-id="' + t.id + '" class="brand-grad-bg px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Complete</button>'
+                          : "") +
+                        '<button type="button" data-edit-ticket="' + t.id + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Edit</button>' +
+                        '<button type="button" data-delete-ticket="' + t.id + '" class="px-3 py-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer">Delete</button>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join("");
+
+          return (
+            '<div class="space-y-5">' +
+              '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+                '<div>' +
+                  '<h1 class="text-xl font-bold tracking-tight">All Organization Tickets</h1>' +
+                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">' + state.tickets.length + ' total · ' + openCount + ' open across all departments. Reassign departments, update owners, or edit any ticket.</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="rounded-2xl border card-grad p-3.5 shadow-sm space-y-3">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                  '<div class="flex flex-wrap items-center gap-1.5">' + statusPills + '</div>' +
+                  '<input id="admin-ticket-search" type="search" value="' + escapeHtml(state.adminTicketSearch) + '" placeholder="Search all tickets..." class="w-full sm:w-60 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--surface-border)]">' +
+                  '<select id="admin-ticket-dept-filter" aria-label="Filter by department" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + deptFilterOpts + '</select>' +
+                  '<select id="admin-ticket-sort" aria-label="Sort all tickets" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+                    '<option value="due"' + (state.adminTicketSort === "due" ? " selected" : "") + '>Sort: Due Date</option>' +
+                    '<option value="priority"' + (state.adminTicketSort === "priority" ? " selected" : "") + '>Sort: Highest Priority</option>' +
+                    '<option value="dept"' + (state.adminTicketSort === "dept" ? " selected" : "") + '>Sort: Department</option>' +
+                    '<option value="newest"' + (state.adminTicketSort === "newest" ? " selected" : "") + '>Sort: Newest</option>' +
+                  '</select>' +
+                '</div>' +
+              '</div>' +
+              '<div class="space-y-3">' + cardsHtml + '</div>' +
+            '</div>'
+          );
+        }
+
+        if (state.adminTab === "missing") {
           const deptFilterOptions = '<option value="all"' + (state.mgrDeptFilter === "all" ? " selected" : "") + '>All Departments</option>' +
             stats.deptStats.map((d) => '<option value="' + escapeHtml(d.dept.id) + '"' + (state.mgrDeptFilter === d.dept.id ? " selected" : "") + '>' + escapeHtml(d.dept.name) + '</option>').join("");
 
@@ -1809,7 +2543,7 @@
                         renderPriorityDot(t.priority) +
                       '</div>' +
                       '<div class="text-xs text-[var(--ink-muted)]">' +
-                        escapeHtml(dept.name) + ' · Owner: <strong class="text-[var(--ink)]">' + escapeHtml(t.assignee) + '</strong> · Head: ' + escapeHtml(dept.head) + ' · Due ' + escapeHtml(t.due) +
+                        escapeHtml(dept.name) + ' · Owner: <strong class="text-[var(--ink)]">' + escapeHtml(t.assignee) + '</strong> · Manager: ' + escapeHtml(dept.head) + ' · Due ' + escapeHtml(t.due) +
                       '</div>' +
                     '</div>' +
                     '<button type="button" data-nudge-task="' + t.id + '" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold shrink-0 cursor-pointer">Send Reminder</button>' +
@@ -1819,7 +2553,7 @@
 
           return (
             '<div class="space-y-5">' +
-              projectTopBar(false) +
+              projectTopBar(false, false) +
               '<div class="rounded-2xl border card-grad p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">' +
                 '<div>' +
                   '<h1 class="text-lg font-bold">' + escapeHtml(project.name) + ' — Missing &amp; Overdue (' + missingList.length + ')</h1>' +
@@ -1839,70 +2573,10 @@
           );
         }
 
-        if (state.managerTab === "departments") {
-          const allTasks = state.projects.flatMap((p) => p.tasks);
-          const deptItems = state.departments.map((dept) => {
-            const deptTasks = allTasks.filter((t) => t.deptId === dept.id);
-            const openCount = deptTasks.filter((t) => t.status !== "Done").length;
-            const overdueCount = deptTasks.filter((t) => isOverdue(t.due, t.status)).length;
-            const pct = deptTasks.length ? Math.round(deptTasks.reduce((a, t) => a + t.pct, 0) / deptTasks.length) : 0;
-            return { dept, openCount, overdueCount, pct };
-          }).sort((a, b) => {
-            if (state.mgrDeptsSort === "pct_asc") return a.pct - b.pct;
-            if (state.mgrDeptsSort === "overdue") return (b.overdueCount - a.overdueCount) || (a.pct - b.pct);
-            return a.dept.name.localeCompare(b.dept.name);
-          });
-
-          const cardsHtml = deptItems.map(({ dept, openCount, overdueCount, pct }) =>
-            '<div class="rounded-2xl border card-grad card-dept-bold p-5 shadow-sm space-y-4">' +
-              '<div class="flex items-start justify-between gap-3">' +
-                '<div>' +
-                  '<h3 class="text-base font-bold">' + escapeHtml(dept.name) + '</h3>' +
-                  '<div class="text-xs text-[var(--ink-muted)] kpi-muted mt-0.5">Head: <strong class="font-semibold">' + escapeHtml(dept.head) + '</strong></div>' +
-                '</div>' +
-                '<span class="text-xs font-bold px-2.5 py-1 rounded-lg brand-soft kpi-badge border tabular-nums">' + pct + '% avg</span>' +
-              '</div>' +
-              '<div class="h-2 rounded-full bg-[var(--surface-muted)] dept-track overflow-hidden">' +
-                '<div class="h-full rounded-full brand-grad-bar dept-fill" style="width:' + pct + '%;"></div>' +
-              '</div>' +
-              '<div class="flex items-center justify-between text-xs text-[var(--ink-muted)] kpi-muted">' +
-                '<span>' + openCount + ' active tasks</span>' +
-                (overdueCount > 0 ? '<span class="font-semibold text-rose-500">' + overdueCount + ' overdue</span>' : '<span>0 overdue</span>') +
-              '</div>' +
-              '<div class="pt-3 border-t border-[var(--surface-border)] flex items-center justify-between gap-2">' +
-                '<div class="flex flex-wrap gap-1">' +
-                  dept.members.map((m) => '<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--surface-card)] text-[var(--ink)] border border-[var(--surface-border)]">' + escapeHtml(m) + '</span>').join("") +
-                '</div>' +
-                '<button type="button" data-jump-dept="' + dept.id + '" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[var(--surface-card)] text-[var(--ink)] border border-[var(--surface-border)] shrink-0 cursor-pointer">Open →</button>' +
-              '</div>' +
-            '</div>'
-          ).join("");
-
-          return (
-            '<div class="space-y-5">' +
-              '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-                '<div>' +
-                  '<h1 class="text-xl font-bold tracking-tight">Departments &amp; Heads</h1>' +
-                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Manage departments, leads, and team members across Oak Brook Park District.</p>' +
-                '</div>' +
-                '<div class="flex flex-wrap items-center gap-2 self-start">' +
-                  '<select id="mgr-depts-sort" aria-label="Sort departments" class="px-2.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
-                    '<option value="name"' + (state.mgrDeptsSort === "name" ? " selected" : "") + '>Sort: Name</option>' +
-                    '<option value="pct_asc"' + (state.mgrDeptsSort === "pct_asc" ? " selected" : "") + '>Sort: Lowest Progress</option>' +
-                    '<option value="overdue"' + (state.mgrDeptsSort === "overdue" ? " selected" : "") + '>Sort: Most Overdue</option>' +
-                  '</select>' +
-                  '<button type="button" id="open-add-dept-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer inline-flex items-center gap-1.5">+ Add Department</button>' +
-                '</div>' +
-              '</div>' +
-              '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">' + cardsHtml + '</div>' +
-            '</div>'
-          );
-        }
-
-        // Notifications
+        // Admin Tab: Notifications
         const emailCatPills = [
           { id: "all", label: "All (" + state.emailLog.length + ")" },
-          { id: "opened", label: "Ticket Opened" },
+          { id: "opened", label: "Ticket & Team Updates" },
           { id: "progress", label: "In Progress / Paused" },
           { id: "completed", label: "Completed" },
           { id: "overdue", label: "Overdue & Reminders" }
@@ -1920,7 +2594,7 @@
         const filteredEmails = state.emailLog.filter((em) => {
           if (state.mgrEmailFilter === "all") return true;
           const tr = em.trigger || "";
-          if (state.mgrEmailFilter === "opened") return /open|assign|created/i.test(tr);
+          if (state.mgrEmailFilter === "opened") return /open|assign|created|invit|hierarch/i.test(tr);
           if (state.mgrEmailFilter === "progress") return /progress|paused/i.test(tr);
           if (state.mgrEmailFilter === "completed") return /complet|done/i.test(tr);
           if (state.mgrEmailFilter === "overdue") return /overdue|reminder/i.test(tr);
@@ -1949,13 +2623,13 @@
             '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
               '<div>' +
                 '<h1 class="text-xl font-bold tracking-tight">Notifications</h1>' +
-                '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Recent email updates sent to staff and department heads.</p>' +
+                '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Recent email updates sent to staff and department managers.</p>' +
               '</div>' +
               '<button type="button" id="simulate-overdue-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer self-start">Send Overdue Reminders</button>' +
             '</div>' +
             '<div class="flex flex-wrap items-center gap-1.5">' + emailCatPills + '</div>' +
             '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">' +
-              '<div class="p-3 rounded-xl card-kpi-grad border"><div class="text-xs font-semibold">1. New Request</div><p class="text-xs text-[var(--ink-muted)] kpi-muted mt-1">Notifies the department head when a new request is submitted.</p></div>' +
+              '<div class="p-3 rounded-xl card-kpi-grad border"><div class="text-xs font-semibold">1. New Request</div><p class="text-xs text-[var(--ink-muted)] kpi-muted mt-1">Notifies the department manager when a new request is submitted.</p></div>' +
               '<div class="p-3 rounded-xl card-kpi-grad border"><div class="text-xs font-semibold">2. Status Updates</div><p class="text-xs text-[var(--ink-muted)] kpi-muted mt-1">Notifies the requester when work starts or is paused.</p></div>' +
               '<div class="p-3 rounded-xl card-kpi-grad border"><div class="text-xs font-semibold">3. Due Date Reminders</div><p class="text-xs text-[var(--ink-muted)] kpi-muted mt-1">Sends reminders 2 days before the due date and daily when overdue.</p></div>' +
               '<div class="p-3 rounded-xl card-kpi-grad border"><div class="text-xs font-semibold">4. Completed</div><p class="text-xs text-[var(--ink-muted)] kpi-muted mt-1">Notifies the requester and updates overall project progress.</p></div>' +
@@ -1969,7 +2643,7 @@
       // PERSONAL USER SETTINGS PAGE
       // ====================================
       function renderSettingsPage() {
-        const profileOpts = STAFF_PROFILES.map((s) =>
+        const profileOpts = getAllStaffProfiles().map((s) =>
           '<option value="' + escapeHtml(s.name) + '"' + (state.currentStaff === s.name ? " selected" : "") + '>' + escapeHtml(s.name + " · " + s.deptName) + '</option>'
         ).join("");
 
@@ -2097,10 +2771,10 @@
           container.innerHTML = renderSettingsPage();
         } else if (state.portal === "team") {
           container.innerHTML = renderTeamPortal();
-        } else if (state.portal === "dept") {
-          container.innerHTML = renderDeptPortal();
-        } else {
+        } else if (state.portal === "manager") {
           container.innerHTML = renderManagerPortal();
+        } else {
+          container.innerHTML = renderAdminPortal();
         }
         bindViewEvents();
       }
@@ -2116,14 +2790,24 @@
         document.getElementById("modal-backdrop").classList.add("hidden");
       }
 
-      function openAddTaskModal(fixedDeptId) {
-        const project = getProject(state.activeProjectId);
+      function openAddTaskModal(fixedDeptId, fixedProjectId) {
+        const defaultProjId = fixedProjectId || (state.portal === "manager" && state.managerProjectView === "led_projects" && state.managerLedProjectId) || state.activeProjectId;
+        const project = getProject(defaultProjId);
+        const initDeptId = fixedDeptId || state.departments[0].id;
         const deptOptions = state.departments.map((d) =>
-          '<option value="' + d.id + '"' + (fixedDeptId === d.id ? " selected" : "") + '>' + escapeHtml(d.name) + ' (Head: ' + escapeHtml(d.head) + ')</option>'
+          '<option value="' + d.id + '"' + (initDeptId === d.id ? " selected" : "") + '>' + escapeHtml(d.name) + ' (Manager: ' + escapeHtml(d.head) + ')</option>'
         ).join("");
         const projOptions = state.projects.map((p) =>
           '<option value="' + p.id + '"' + (project.id === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + '</option>'
         ).join("");
+
+        const buildAssigneeOptions = (deptId) => {
+          const d = getDept(deptId);
+          syncDeptMembers(d);
+          return d.roster.map((m) =>
+            '<option value="' + escapeHtml(m.name) + '">' + escapeHtml(m.name + (m.isHead ? " (Manager)" : "")) + '</option>'
+          ).join("");
+        };
 
         openModal(
           fixedDeptId ? "New " + getDept(fixedDeptId).name + " Task" : "Add Task to " + project.name,
@@ -2139,13 +2823,13 @@
               '</div>' +
               '<div>' +
                 '<label class="block text-xs font-medium mb-1">Department</label>' +
-                '<select name="deptId" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' + deptOptions + '</select>' +
+                '<select id="add-task-dept-select" name="deptId" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' + deptOptions + '</select>' +
               '</div>' +
             '</div>' +
             '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
               '<div>' +
                 '<label class="block text-xs font-medium mb-1">Assignee</label>' +
-                '<input name="assignee" required value="' + escapeHtml(getDept(fixedDeptId || state.departments[0].id).members[0]) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
+                '<select id="add-task-assignee-select" name="assignee" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' + buildAssigneeOptions(initDeptId) + '</select>' +
               '</div>' +
               '<div>' +
                 '<label class="block text-xs font-medium mb-1">Due Date</label>' +
@@ -2163,23 +2847,30 @@
           '</form>',
           () => {
             document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+            const deptSel = document.getElementById("add-task-dept-select");
+            const assigneeSel = document.getElementById("add-task-assignee-select");
+            if (deptSel && assigneeSel) {
+              deptSel.addEventListener("change", () => {
+                assigneeSel.innerHTML = buildAssigneeOptions(deptSel.value);
+              });
+            }
             document.getElementById("add-task-form").addEventListener("submit", (e) => {
               e.preventDefault();
               const fd = new FormData(e.target);
               const proj = getProject(String(fd.get("projectId")));
               const deptId = String(fd.get("deptId"));
               const title = String(fd.get("title") || "").trim();
-              const assignee = String(fd.get("assignee") || "").trim();
+              const dept = getDept(deptId);
+              const assignee = String(fd.get("assignee") || "").trim() || dept.head;
               const due = String(fd.get("due") || TODAY);
               const priority = String(fd.get("priority") || "Medium");
-              const dept = getDept(deptId);
 
               proj.tasks.push({
                 id: "t-" + Date.now(),
                 deptId,
                 title,
                 assignee,
-                requester: state.portal === "dept" ? dept.head : "Manager",
+                requester: state.portal === "manager" ? dept.head : state.org.executiveName,
                 due,
                 status: "Not Started",
                 pct: 0,
@@ -2188,7 +2879,7 @@
               state.expandedDepts[deptId] = true;
               pushEmailNotification(
                 "Task Assigned",
-                assignee + ", " + dept.head + " (" + dept.name + " Head)",
+                assignee + ", " + dept.head + " (" + dept.name + " Manager)",
                 "[" + proj.name + "] New Task: " + title,
                 "Assigned to " + assignee + " with due date " + due + ".",
                 "Task added to " + dept.name
@@ -2200,13 +2891,12 @@
         );
       }
 
-
-      function openNewProjectModal() {
-        const leadOptions = Array.from(new Set(STAFF_PROFILES.map((s) => s.name).concat(state.departments.map((d) => d.head))));
+      function openNewProjectModal(defaultLead, defaultDeptId) {
+        const leadOptions = Array.from(new Set(getAllStaffProfiles().map((s) => s.name).concat(state.departments.map((d) => d.head))));
         const draft = {
           name: "",
           subtitle: "",
-          lead: "Robert Pechous",
+          lead: defaultLead || "Robert Pechous",
           targetDate: "2027-06-18",
           selectedDepts: {},
           errors: []
@@ -2214,13 +2904,18 @@
 
         function addBlankRow(deptId) {
           const dept = getDept(deptId);
+          syncDeptMembers(dept);
           if (!draft.selectedDepts[deptId]) draft.selectedDepts[deptId] = [];
           draft.selectedDepts[deptId].push({
             title: "",
-            assignee: dept.members[0] || dept.head,
+            assignee: dept.head || (dept.members[0] || ""),
             due: draft.targetDate || "2027-06-18",
             priority: "Medium"
           });
+        }
+
+        if (defaultDeptId) {
+          addBlankRow(defaultDeptId);
         }
 
         function renderModalContent() {
@@ -2230,13 +2925,14 @@
           ).join("");
 
           const deptToggleHtml = state.departments.map((d) => {
+            syncDeptMembers(d);
             const on = !!draft.selectedDepts[d.id];
             return (
               '<button type="button" data-np-toggle-dept="' + d.id + '" ' +
               'class="px-3 py-2 rounded-xl border text-left transition cursor-pointer ' +
               (on ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-muted)]/60 hover:bg-[var(--surface-muted)]") + '">' +
                 '<div class="text-xs font-bold truncate">' + escapeHtml(d.name) + '</div>' +
-                '<div class="text-xs truncate ' + (on ? "text-white/85" : "text-[var(--ink-muted)]") + '">Head: ' + escapeHtml(d.head) + '</div>' +
+                '<div class="text-xs truncate ' + (on ? "text-white/85" : "text-[var(--ink-muted)]") + '">Manager: ' + escapeHtml(d.head) + '</div>' +
               '</button>'
             );
           }).join("");
@@ -2245,6 +2941,7 @@
             ? '<div class="rounded-xl border border-dashed border-[var(--surface-border)] p-4 text-center text-xs text-[var(--ink-muted)]">Select one or more departments above to assign tasks.</div>'
             : selectedIds.map((deptId) => {
                 const dept = getDept(deptId);
+                syncDeptMembers(dept);
                 const rows = draft.selectedDepts[deptId] || [];
                 const memberOpts = dept.members.map((m) => escapeHtml(m));
                 const rowsHtml = rows.map((row, idx) =>
@@ -2263,7 +2960,7 @@
                   '<div class="ml-3 pl-3 border-l-2 border-[var(--brand)] space-y-2 py-1">' +
                     '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/50 p-3">' +
                       '<div class="flex flex-wrap items-center justify-between gap-2">' +
-                        '<div class="text-xs font-bold">' + escapeHtml(dept.name) + ' <span class="font-normal text-[var(--ink-muted)]">· Head: ' + escapeHtml(dept.head) + '</span></div>' +
+                        '<div class="text-xs font-bold">' + escapeHtml(dept.name) + ' <span class="font-normal text-[var(--ink-muted)]">· Manager: ' + escapeHtml(dept.head) + '</span></div>' +
                         '<button type="button" data-np-add-row="' + deptId + '" class="text-xs font-semibold px-2.5 py-1 rounded-lg brand-soft border cursor-pointer">+ Add Task</button>' +
                       '</div>' +
                       rowsHtml +
@@ -2279,7 +2976,7 @@
           document.getElementById("modal-body").innerHTML =
             '<form id="new-project-form" novalidate class="space-y-4">' +
               '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border card-kpi-grad p-3">' +
-                '<div class="text-xs"><strong class="block">New Project Setup</strong><span class="text-[var(--ink-muted)] kpi-muted">Select departments and add initial tasks for this project.</span></div>' +
+                '<div class="text-xs"><strong class="block">New Cross-Department Project</strong><span class="text-[var(--ink-muted)] kpi-muted">Bring in any departments and assign initial tasks.</span></div>' +
                 '<button type="button" id="np-load-template" class="px-3 py-1.5 rounded-lg bg-[var(--surface-card)] text-[var(--ink)] border border-[var(--surface-border)] text-xs font-semibold cursor-pointer shrink-0">Use Event Template</button>' +
               '</div>' +
               errHtml +
@@ -2316,7 +3013,7 @@
               '</div>' +
               '<div class="flex justify-end gap-2 pt-2">' +
                 '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
-                '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Create Project &amp; Notify Heads</button>' +
+                '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Create Project &amp; Notify Managers</button>' +
               '</div>' +
             '</form>';
 
@@ -2329,14 +3026,14 @@
           document.getElementById("np-load-template").addEventListener("click", () => {
             draft.name = "Summer Park Fest 2027";
             draft.subtitle = "Central Park Outdoor Concert, Food & Family Games";
-            draft.lead = "Robert Pechous";
+            draft.lead = defaultLead || "Robert Pechous";
             draft.targetDate = "2027-06-18";
             draft.errors = [];
             draft.selectedDepts = {
-              "dept-it": [{ title: "Set up stage Wi-Fi & vendor payment stations", assignee: "Hlay Aliotte", due: "2027-06-15", priority: "High" }],
-              "dept-parks": [{ title: "Mark vendor booths & set up park fencing", assignee: "Jake Stachowiak", due: "2027-06-16", priority: "High" }],
-              "dept-fac": [{ title: "Stage power distribution & generator check", assignee: "Valerie Louthan", due: "2027-06-16", priority: "Medium" }],
-              "dept-mkt": [{ title: "Launch event promo page & sponsor banners", assignee: "Amanda Woods", due: "2027-06-10", priority: "Medium" }]
+              "dept-it": [{ title: "Set up stage Wi-Fi & vendor payment stations", assignee: getDept("dept-it").head, due: "2027-06-15", priority: "High" }],
+              "dept-parks": [{ title: "Mark vendor booths & set up park fencing", assignee: getDept("dept-parks").head, due: "2027-06-16", priority: "High" }],
+              "dept-fac": [{ title: "Stage power distribution & generator check", assignee: getDept("dept-fac").head, due: "2027-06-16", priority: "Medium" }],
+              "dept-mkt": [{ title: "Launch event promo page & sponsor banners", assignee: getDept("dept-mkt").head, due: "2027-06-10", priority: "Medium" }]
             };
             renderModalContent();
           });
@@ -2439,9 +3136,16 @@
               targetDate: draft.targetDate,
               tasks
             });
-            state.activeProjectId = projId;
-            state.mgrDeptFilter = "all";
-            state.mgrStatusFilter = "all";
+
+            if (state.portal === "manager") {
+              state.managerTab = "projects";
+              state.managerProjectView = "led_projects";
+              state.managerLedProjectId = projId;
+            } else {
+              state.activeProjectId = projId;
+              state.mgrDeptFilter = "all";
+              state.mgrStatusFilter = "all";
+            }
 
             pushEmailNotification(
               "New Project Created",
@@ -2458,21 +3162,40 @@
         openModal("Create New Project", "", renderModalContent);
       }
 
+      function suggestObparksEmail(name) {
+        const parts = String(name || "").trim().toLowerCase().replace(/[^a-z\s]/g, "").split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return "";
+        if (parts.length === 1) return parts[0] + "@obparks.org";
+        return parts[0][0] + parts[parts.length - 1] + "@obparks.org";
+      }
+
       function openAddDeptModal() {
         openModal(
           "Create New Department",
           '<form id="add-dept-form" class="space-y-4">' +
-            '<div>' +
-              '<label class="block text-xs font-medium mb-1">Department Name</label>' +
-              '<input name="name" required placeholder="e.g., Aquatics & Pool" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Department Name *</label>' +
+                '<input name="name" required placeholder="e.g., Aquatics & Pool" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Department Email</label>' +
+                '<input name="headEmail" placeholder="e.g., aquatics@obparks.org" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Department Manager *</label>' +
+                '<input name="head" required placeholder="e.g., Rachel Kosey" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Manager Title</label>' +
+                '<input name="headTitle" placeholder="e.g., Aquatics Manager" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
+              '</div>' +
             '</div>' +
             '<div>' +
-              '<label class="block text-xs font-medium mb-1">Department Head</label>' +
-              '<input name="head" required placeholder="e.g., Rachel K." class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
-            '</div>' +
-            '<div>' +
-              '<label class="block text-xs font-medium mb-1">Team Members (comma-separated)</label>' +
-              '<input name="members" placeholder="e.g., Rachel K., Sam D." class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
+              '<label class="block text-xs font-medium mb-1">Initial Team Members (comma-separated, optional)</label>' +
+              '<input name="members" placeholder="e.g., Sam Davis, Jordan Lee" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
             '</div>' +
             '<div class="flex justify-end gap-2 pt-2">' +
               '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
@@ -2486,17 +3209,631 @@
               const fd = new FormData(e.target);
               const name = String(fd.get("name") || "").trim();
               const head = String(fd.get("head") || "").trim();
-              const rawMembers = String(fd.get("members") || "").split(",").map((s) => s.trim()).filter(Boolean);
-              const members = rawMembers.length ? rawMembers : [head];
-              state.departments.push({
-                id: "dept-" + Date.now(),
-                slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+              const headTitle = String(fd.get("headTitle") || "").trim() || "Department Manager";
+              const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("dept-" + Date.now());
+              const headEmail = String(fd.get("headEmail") || "").trim() || (slug.replace(/-/g, "") + "@obparks.org");
+              const rawMembers = String(fd.get("members") || "").split(",").map((s) => s.trim()).filter((s) => s && s !== head);
+
+              const nowId = Date.now();
+              const roster = [
+                {
+                  id: "m-" + nowId + "-0",
+                  name: head,
+                  title: headTitle,
+                  email: suggestObparksEmail(head) || headEmail,
+                  status: "Active",
+                  isHead: true
+                }
+              ].concat(rawMembers.map((mName, idx) => ({
+                id: "m-" + nowId + "-" + (idx + 1),
+                name: mName,
+                title: "Team Member",
+                email: suggestObparksEmail(mName),
+                status: "Invited",
+                isHead: false
+              })));
+
+              const newDept = {
+                id: "dept-" + nowId,
+                slug,
                 name,
                 head,
-                headEmail: name.toLowerCase().replace(/[^a-z0-9]/g, "") + "@obparks.org",
-                members
+                headTitle,
+                headEmail,
+                members: [],
+                roster
+              };
+              syncDeptMembers(newDept);
+              state.departments.push(newDept);
+              state.adminExpandedOrg[newDept.id] = true;
+              showToast("Department Created", name + " added with " + head + " as Department Manager.");
+              closeModal();
+              render();
+            });
+          }
+        );
+      }
+
+      function openInviteMemberModal(fixedDeptId) {
+        const defaultDept = getDept(fixedDeptId || state.selectedDeptId);
+        const deptFieldHtml = fixedDeptId
+          ? '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 px-3 py-2 text-xs">' +
+              'Department: <strong>' + escapeHtml(defaultDept.name) + '</strong> · Reporting to Manager <strong>' + escapeHtml(defaultDept.head) + '</strong>' +
+            '</div><input type="hidden" name="deptId" value="' + escapeHtml(defaultDept.id) + '" />'
+          : '<div>' +
+              '<label class="block text-xs font-medium mb-1">Department *</label>' +
+              '<select name="deptId" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                state.departments.map((d) => '<option value="' + d.id + '"' + (d.id === defaultDept.id ? " selected" : "") + '>' + escapeHtml(d.name + " (Manager: " + d.head + ")") + '</option>').join("") +
+              '</select>' +
+            '</div>';
+
+        openModal(
+          fixedDeptId ? "Invite Member to " + defaultDept.name : "Invite Team Member",
+          '<form id="invite-member-form" class="space-y-4">' +
+            deptFieldHtml +
+            '<div id="invite-err" class="hidden rounded-xl border border-rose-500/50 bg-rose-500/10 p-2.5 text-xs text-rose-600 font-medium"></div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Full Name *</label>' +
+                '<input id="inv-name" name="name" required placeholder="e.g., Jordan Taylor" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Job Title *</label>' +
+                '<input name="title" required placeholder="e.g., Recreation Coordinator" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Work Email *</label>' +
+              '<input id="inv-email" name="email" type="email" required placeholder="jtaylor@obparks.org" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Welcome Note (Optional)</label>' +
+              '<textarea name="note" rows="2" placeholder="Optional welcome message included in the invite..." class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs"></textarea>' +
+            '</div>' +
+            '<div class="flex justify-end gap-2 pt-2">' +
+              '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
+              '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Send Invite</button>' +
+            '</div>' +
+          '</form>',
+          () => {
+            document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+            const nameInput = document.getElementById("inv-name");
+            const emailInput = document.getElementById("inv-email");
+            let emailTouched = false;
+            emailInput.addEventListener("input", () => { emailTouched = true; });
+            nameInput.addEventListener("input", () => {
+              if (!emailTouched) emailInput.value = suggestObparksEmail(nameInput.value);
+            });
+
+            document.getElementById("invite-member-form").addEventListener("submit", (e) => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              const deptId = String(fd.get("deptId") || "");
+              const name = String(fd.get("name") || "").trim();
+              const title = String(fd.get("title") || "").trim();
+              const email = String(fd.get("email") || "").trim();
+              const note = String(fd.get("note") || "").trim();
+              const dept = getDept(deptId);
+              syncDeptMembers(dept);
+
+              if (dept.roster.some((m) => m.name.toLowerCase() === name.toLowerCase())) {
+                const errEl = document.getElementById("invite-err");
+                errEl.textContent = name + " is already in " + dept.name + ".";
+                errEl.classList.remove("hidden");
+                return;
+              }
+
+              dept.roster.push({
+                id: "m-" + Date.now(),
+                name,
+                title,
+                email,
+                status: "Invited",
+                isHead: false
               });
-              showToast("Department Created", name + " added with " + head + " as Department Head.");
+              syncDeptMembers(dept);
+              state.adminExpandedOrg[dept.id] = true;
+
+              pushEmailNotification(
+                "Team Invitation Sent",
+                email + " (" + name + "), " + dept.head + " (" + dept.name + " Manager)",
+                "[" + dept.name + "] Invitation to Oak Brook Park District Hub",
+                note || ("You have been invited to join the " + dept.name + " team under Manager " + dept.head + "."),
+                name + " Invited"
+              );
+              closeModal();
+              render();
+            });
+          }
+        );
+      }
+
+      function openEditMemberModal(deptId, memberId, isAdmin) {
+        const dept = getDept(deptId);
+        syncDeptMembers(dept);
+        const member = dept.roster.find((m) => m.id === memberId);
+        if (!member) return;
+
+        const deptSelectHtml = isAdmin && !member.isHead
+          ? '<div>' +
+              '<label class="block text-xs font-medium mb-1">Department</label>' +
+              '<select name="newDeptId" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                state.departments.map((d) => '<option value="' + d.id + '"' + (d.id === dept.id ? " selected" : "") + '>' + escapeHtml(d.name) + '</option>').join("") +
+              '</select>' +
+            '</div>'
+          : "";
+
+        openModal(
+          "Edit " + member.name,
+          '<form id="edit-member-form" class="space-y-4">' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Full Name *</label>' +
+              '<input name="name" required value="' + escapeHtml(member.name) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Job Title *</label>' +
+                '<input name="title" required value="' + escapeHtml(member.title || "") + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Status</label>' +
+                '<select name="status" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                  '<option value="Active"' + (member.status === "Active" ? " selected" : "") + '>Active</option>' +
+                  '<option value="Invited"' + (member.status === "Invited" ? " selected" : "") + '>Invited</option>' +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Work Email *</label>' +
+              '<input name="email" type="email" required value="' + escapeHtml(member.email || "") + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+            '</div>' +
+            deptSelectHtml +
+            '<div class="flex justify-end gap-2 pt-2">' +
+              '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
+              '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Save Changes</button>' +
+            '</div>' +
+          '</form>',
+          () => {
+            document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+            document.getElementById("edit-member-form").addEventListener("submit", (e) => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              const oldName = member.name;
+              const newName = String(fd.get("name") || "").trim();
+              member.name = newName;
+              member.title = String(fd.get("title") || "").trim();
+              member.email = String(fd.get("email") || "").trim();
+              member.status = String(fd.get("status") || "Active");
+
+              if (oldName !== newName) {
+                renamePersonReferences(oldName, newName);
+              }
+
+              const newDeptId = fd.get("newDeptId") ? String(fd.get("newDeptId")) : deptId;
+              if (newDeptId !== deptId && !member.isHead) {
+                dept.roster = dept.roster.filter((m) => m.id !== member.id);
+                syncDeptMembers(dept);
+                reassignOpenWorkForRemovedMember(dept.id, newName, dept.head);
+                const destDept = getDept(newDeptId);
+                destDept.roster.push(member);
+                syncDeptMembers(destDept);
+                state.adminExpandedOrg[destDept.id] = true;
+                showToast("Team Member Updated", newName + " moved to " + destDept.name + ".");
+              } else {
+                syncDeptMembers(dept);
+                showToast("Profile Updated", newName + "'s details have been updated.");
+              }
+              closeModal();
+              render();
+            });
+          }
+        );
+      }
+
+      function openMoveMemberModal(deptId, memberId) {
+        const dept = getDept(deptId);
+        syncDeptMembers(dept);
+        const member = dept.roster.find((m) => m.id === memberId);
+        if (!member || member.isHead) return;
+
+        const targetDepts = state.departments.filter((d) => d.id !== dept.id);
+        if (targetDepts.length === 0) return;
+
+        openModal(
+          "Move " + member.name + " to Another Department",
+          '<form id="move-member-form" class="space-y-4">' +
+            '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 p-3 text-xs space-y-1">' +
+              '<div>Current Department: <strong>' + escapeHtml(dept.name) + '</strong> (Manager: ' + escapeHtml(dept.head) + ')</div>' +
+              '<div class="text-[var(--ink-muted)]">Any open tickets or project tasks assigned to ' + escapeHtml(member.name) + ' in ' + escapeHtml(dept.name) + ' will be reassigned to ' + escapeHtml(dept.head) + '.</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">New Department *</label>' +
+              '<select name="targetDeptId" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                targetDepts.map((d) => '<option value="' + d.id + '">' + escapeHtml(d.name + " (Manager: " + d.head + ")") + '</option>').join("") +
+              '</select>' +
+            '</div>' +
+            '<div class="flex justify-end gap-2 pt-2">' +
+              '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
+              '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Move Team Member</button>' +
+            '</div>' +
+          '</form>',
+          () => {
+            document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+            document.getElementById("move-member-form").addEventListener("submit", (e) => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              const targetDept = getDept(String(fd.get("targetDeptId")));
+              dept.roster = dept.roster.filter((m) => m.id !== member.id);
+              syncDeptMembers(dept);
+              reassignOpenWorkForRemovedMember(dept.id, member.name, dept.head);
+              targetDept.roster.push(member);
+              syncDeptMembers(targetDept);
+              state.adminExpandedOrg[targetDept.id] = true;
+              showToast("Member Moved", member.name + " moved from " + dept.name + " to " + targetDept.name + ".");
+              closeModal();
+              render();
+            });
+          }
+        );
+      }
+
+      function openEditOrgModal() {
+        openModal(
+          "Edit Organization Leadership",
+          '<form id="edit-org-form" class="space-y-4">' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Organization Name *</label>' +
+              '<input name="orgName" required value="' + escapeHtml(state.org.name) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Executive Lead Name *</label>' +
+                '<input name="execName" required value="' + escapeHtml(state.org.executiveName) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Leadership Title *</label>' +
+                '<input name="execTitle" required value="' + escapeHtml(state.org.executiveTitle) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Email *</label>' +
+              '<input name="execEmail" type="email" required value="' + escapeHtml(state.org.executiveEmail) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+            '</div>' +
+            '<div class="flex justify-end gap-2 pt-2">' +
+              '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
+              '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Save Leadership</button>' +
+            '</div>' +
+          '</form>',
+          () => {
+            document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+            document.getElementById("edit-org-form").addEventListener("submit", (e) => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              const oldExec = state.org.executiveName;
+              const newExec = String(fd.get("execName") || "").trim();
+              state.org.name = String(fd.get("orgName") || "").trim();
+              state.org.executiveName = newExec;
+              state.org.executiveTitle = String(fd.get("execTitle") || "").trim();
+              state.org.executiveEmail = String(fd.get("execEmail") || "").trim();
+              if (oldExec !== newExec) renamePersonReferences(oldExec, newExec);
+              showToast("Leadership Updated", state.org.executiveName + " · " + state.org.executiveTitle);
+              closeModal();
+              render();
+            });
+          }
+        );
+      }
+
+      function openEditDeptModal(deptId) {
+        const dept = getDept(deptId);
+        syncDeptMembers(dept);
+        const canDelete = state.departments.length > 1;
+        const headOpts = dept.roster.map((m) =>
+          '<option value="' + escapeHtml(m.id) + '"' + (m.isHead ? " selected" : "") + '>' + escapeHtml(m.name + (m.title ? " — " + m.title : "")) + '</option>'
+        ).join("");
+
+        openModal(
+          "Edit Department — " + dept.name,
+          '<form id="edit-dept-form" class="space-y-4">' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Department Name *</label>' +
+              '<input name="name" required value="' + escapeHtml(dept.name) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Department Email *</label>' +
+              '<input name="headEmail" type="email" required value="' + escapeHtml(dept.headEmail) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Department Manager *</label>' +
+              '<select name="headMemberId" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' + headOpts + '</select>' +
+            '</div>' +
+            '<div class="pt-3 border-t border-[var(--surface-border)] flex flex-wrap items-center justify-between gap-2">' +
+              (canDelete
+                ? '<button type="button" id="delete-dept-btn" class="px-3.5 py-2 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer">Delete Department</button>'
+                : '<span class="text-xs text-[var(--ink-muted)]">At least one department is required.</span>') +
+              '<div class="flex items-center gap-2 ml-auto">' +
+                '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
+                '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Save Department</button>' +
+              '</div>' +
+            '</div>' +
+          '</form>',
+          () => {
+            document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+            const delBtn = document.getElementById("delete-dept-btn");
+            if (delBtn) {
+              delBtn.addEventListener("click", () => {
+                if (state.departments.length <= 1) return;
+                const fallback = state.departments.find((d) => d.id !== dept.id);
+                syncDeptMembers(fallback);
+                state.tickets.forEach((tk) => {
+                  if (tk.deptId === dept.id) {
+                    tk.deptId = fallback.id;
+                    if (!fallback.members.includes(tk.assignee)) tk.assignee = fallback.head;
+                  }
+                });
+                state.projects.forEach((proj) => {
+                  proj.tasks.forEach((task) => {
+                    if (task.deptId === dept.id) {
+                      task.deptId = fallback.id;
+                      if (!fallback.members.includes(task.assignee)) task.assignee = fallback.head;
+                    }
+                  });
+                });
+                state.departments = state.departments.filter((d) => d.id !== dept.id);
+                if (state.selectedDeptId === dept.id) state.selectedDeptId = fallback.id;
+                showToast("Department Removed", dept.name + " removed; open items routed to " + fallback.name + ".");
+                closeModal();
+                render();
+              });
+            }
+            document.getElementById("edit-dept-form").addEventListener("submit", (e) => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              dept.name = String(fd.get("name") || "").trim();
+              dept.headEmail = String(fd.get("headEmail") || "").trim();
+              const headMemberId = String(fd.get("headMemberId") || "");
+              dept.roster.forEach((m) => { m.isHead = m.id === headMemberId; });
+              syncDeptMembers(dept);
+              showToast("Department Updated", dept.name + " (Manager: " + dept.head + ")");
+              closeModal();
+              render();
+            });
+          }
+        );
+      }
+
+      function openEditProjectModal(projectId) {
+        const project = getProject(projectId);
+        const leadOptions = Array.from(new Set(getAllStaffProfiles().map((s) => s.name).concat(state.departments.map((d) => d.head))));
+        openModal(
+          "Edit Project — " + project.name,
+          '<form id="edit-project-form" class="space-y-4">' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Project Name *</label>' +
+              '<input name="name" required value="' + escapeHtml(project.name) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Subtitle / Description</label>' +
+              '<input name="subtitle" value="' + escapeHtml(project.subtitle || "") + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Project Lead *</label>' +
+                '<select name="lead" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                  leadOptions.map((n) => '<option value="' + escapeHtml(n) + '"' + (project.lead === n ? " selected" : "") + '>' + escapeHtml(n) + '</option>').join("") +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Target Date *</label>' +
+                '<input name="targetDate" type="date" required value="' + escapeHtml(project.targetDate) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex justify-end gap-2 pt-2">' +
+              '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
+              '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Save Project</button>' +
+            '</div>' +
+          '</form>',
+          () => {
+            document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+            document.getElementById("edit-project-form").addEventListener("submit", (e) => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              project.name = String(fd.get("name") || "").trim();
+              project.subtitle = String(fd.get("subtitle") || "").trim();
+              project.lead = String(fd.get("lead") || "");
+              project.targetDate = String(fd.get("targetDate") || project.targetDate);
+              showToast("Project Updated", project.name + " saved.");
+              closeModal();
+              render();
+            });
+          }
+        );
+      }
+
+      function openEditTaskModal(taskId) {
+        const found = findTaskById(taskId);
+        if (!found) return;
+        const { project, task } = found;
+        const buildAssigneeOpts = (deptId, currentName) => {
+          const d = getDept(deptId);
+          syncDeptMembers(d);
+          const names = d.roster.map((m) => m.name);
+          if (currentName && !names.includes(currentName)) names.push(currentName);
+          return names.map((n) => '<option value="' + escapeHtml(n) + '"' + (n === currentName ? " selected" : "") + '>' + escapeHtml(n) + '</option>').join("");
+        };
+
+        openModal(
+          "Edit Task (" + project.name + ")",
+          '<form id="edit-task-form" class="space-y-4">' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Task Title *</label>' +
+              '<input name="title" required value="' + escapeHtml(task.title) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Department</label>' +
+                '<select id="et-dept" name="deptId" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                  state.departments.map((d) => '<option value="' + d.id + '"' + (d.id === task.deptId ? " selected" : "") + '>' + escapeHtml(d.name) + '</option>').join("") +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Assignee</label>' +
+                '<select id="et-assignee" name="assignee" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' + buildAssigneeOpts(task.deptId, task.assignee) + '</select>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Due Date</label>' +
+                '<input name="due" type="date" required value="' + escapeHtml(task.due) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Priority</label>' +
+                '<select name="priority" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                  ["Critical", "High", "Medium", "Low"].map((p) => '<option value="' + p + '"' + (task.priority === p ? " selected" : "") + '>' + p + '</option>').join("") +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Status</label>' +
+                '<select name="status" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                  '<option value="Not Started"' + (task.status === "Not Started" ? " selected" : "") + '>Not Started</option>' +
+                  '<option value="In Progress"' + (task.status === "In Progress" ? " selected" : "") + '>In Progress</option>' +
+                  '<option value="Done"' + (task.status === "Done" ? " selected" : "") + '>Done</option>' +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Progress: <span id="et-pct-label">' + task.pct + '%</span></label>' +
+              '<input id="et-pct" name="pct" type="range" min="0" max="100" step="5" value="' + task.pct + '" class="brand-slider w-full cursor-pointer" />' +
+            '</div>' +
+            '<div class="flex justify-end gap-2 pt-2">' +
+              '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
+              '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Save Task</button>' +
+            '</div>' +
+          '</form>',
+          () => {
+            document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+            const deptSel = document.getElementById("et-dept");
+            const assigneeSel = document.getElementById("et-assignee");
+            const pctSlider = document.getElementById("et-pct");
+            const pctLabel = document.getElementById("et-pct-label");
+            deptSel.addEventListener("change", () => {
+              assigneeSel.innerHTML = buildAssigneeOpts(deptSel.value, getDept(deptSel.value).head);
+            });
+            pctSlider.addEventListener("input", () => {
+              pctLabel.textContent = pctSlider.value + "%";
+            });
+            document.getElementById("edit-task-form").addEventListener("submit", (e) => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              task.title = String(fd.get("title") || "").trim();
+              task.deptId = String(fd.get("deptId"));
+              task.assignee = String(fd.get("assignee") || "");
+              task.due = String(fd.get("due") || task.due);
+              task.priority = String(fd.get("priority") || "Medium");
+              let pct = parseInt(String(fd.get("pct")), 10);
+              let status = String(fd.get("status") || "Not Started");
+              if (status === "Done") pct = 100;
+              else if (status === "Not Started") pct = 0;
+              else if (pct === 0 || pct === 100) pct = 50;
+              task.status = status;
+              task.pct = pct;
+              state.expandedDepts[task.deptId] = true;
+              syncTicketFromTask(task);
+              showToast("Task Updated", task.title + " saved.");
+              closeModal();
+              render();
+            });
+          }
+        );
+      }
+
+      function openEditTicketModal(ticketId) {
+        const tk = state.tickets.find((x) => x.id === ticketId);
+        if (!tk) return;
+        const buildAssigneeOpts = (deptId, currentName) => {
+          const d = getDept(deptId);
+          syncDeptMembers(d);
+          const names = d.roster.map((m) => m.name);
+          if (currentName && !names.includes(currentName)) names.push(currentName);
+          return names.map((n) => '<option value="' + escapeHtml(n) + '"' + (n === currentName ? " selected" : "") + '>' + escapeHtml(n) + '</option>').join("");
+        };
+
+        openModal(
+          "Edit Ticket " + tk.id,
+          '<form id="edit-ticket-form" class="space-y-4">' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Ticket Title *</label>' +
+              '<input name="title" required value="' + escapeHtml(tk.title) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Description / Notes</label>' +
+              '<textarea name="notes" rows="2" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' + escapeHtml(tk.notes || "") + '</textarea>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Department</label>' +
+                '<select id="etk-dept" name="deptId" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                  state.departments.map((d) => '<option value="' + d.id + '"' + (d.id === tk.deptId ? " selected" : "") + '>' + escapeHtml(d.name) + '</option>').join("") +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Assignee</label>' +
+                '<select id="etk-assignee" name="assignee" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' + buildAssigneeOpts(tk.deptId, tk.assignee) + '</select>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Facility / Location</label>' +
+                '<select name="location" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                  OBP_LOCATIONS.map((loc) => '<option value="' + escapeHtml(loc) + '"' + (tk.location === loc ? " selected" : "") + '>' + escapeHtml(loc) + '</option>').join("") +
+                '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Due Date</label>' +
+                '<input name="due" type="date" required value="' + escapeHtml(tk.due) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-medium mb-1">Priority</label>' +
+                '<select name="priority" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                  ["Critical", "High", "Medium", "Low"].map((p) => '<option value="' + p + '"' + (tk.priority === p ? " selected" : "") + '>' + p + '</option>').join("") +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-medium mb-1">Status</label>' +
+              '<select name="status" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                '<option value="Not Started"' + (tk.status === "Not Started" ? " selected" : "") + '>Not Started</option>' +
+                '<option value="In Progress"' + (tk.status === "In Progress" ? " selected" : "") + '>In Progress</option>' +
+                '<option value="Paused"' + (tk.status === "Paused" ? " selected" : "") + '>Paused</option>' +
+                '<option value="Done"' + (tk.status === "Done" ? " selected" : "") + '>Done</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="flex justify-end gap-2 pt-2">' +
+              '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
+              '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Save Ticket</button>' +
+            '</div>' +
+          '</form>',
+          () => {
+            document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+            const deptSel = document.getElementById("etk-dept");
+            const assigneeSel = document.getElementById("etk-assignee");
+            deptSel.addEventListener("change", () => {
+              assigneeSel.innerHTML = buildAssigneeOpts(deptSel.value, getDept(deptSel.value).head);
+            });
+            document.getElementById("edit-ticket-form").addEventListener("submit", (e) => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              tk.title = String(fd.get("title") || "").trim();
+              tk.notes = String(fd.get("notes") || "").trim();
+              tk.deptId = String(fd.get("deptId"));
+              tk.assignee = String(fd.get("assignee") || "");
+              tk.location = String(fd.get("location") || tk.location);
+              tk.due = String(fd.get("due") || tk.due);
+              tk.priority = String(fd.get("priority") || tk.priority);
+              tk.status = String(fd.get("status") || tk.status);
+              if (tk.status !== "Paused") tk.pauseReason = "";
+              syncTaskFromTicket(tk);
+              showToast("Ticket Updated", tk.id + " saved.");
               closeModal();
               render();
             });
@@ -2878,22 +4215,283 @@
 
         document.querySelectorAll("[data-jump-dept]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            state.portal = "dept";
+            state.portal = "manager";
             state.selectedDeptId = btn.getAttribute("data-jump-dept");
-            state.deptTab = "queue";
+            state.managerTab = "tickets";
             state.deptCategoryFilter = "all";
+            state.managerLedProjectId = "";
             render();
           });
         });
 
-        const deptWorkspaceSelect = document.getElementById("dept-workspace-select");
-        if (deptWorkspaceSelect) {
-          deptWorkspaceSelect.addEventListener("change", (e) => {
+        const managerDeptSelect = document.getElementById("manager-dept-select");
+        if (managerDeptSelect) {
+          managerDeptSelect.addEventListener("change", (e) => {
             state.selectedDeptId = e.target.value;
             state.deptCategoryFilter = "all";
+            state.managerLedProjectId = "";
             render();
           });
         }
+
+        const mgrInviteBtn = document.getElementById("manager-invite-member-btn");
+        if (mgrInviteBtn) mgrInviteBtn.addEventListener("click", () => openInviteMemberModal(state.selectedDeptId));
+        const mgrEmptyInviteBtn = document.getElementById("manager-empty-invite-btn");
+        if (mgrEmptyInviteBtn) mgrEmptyInviteBtn.addEventListener("click", () => openInviteMemberModal(state.selectedDeptId));
+
+        const adminInviteBtn = document.getElementById("admin-invite-member-btn");
+        if (adminInviteBtn) adminInviteBtn.addEventListener("click", () => openInviteMemberModal(null));
+
+        document.querySelectorAll("[data-invite-to-dept]").forEach((btn) => {
+          btn.addEventListener("click", () => openInviteMemberModal(btn.getAttribute("data-invite-to-dept")));
+        });
+
+        document.querySelectorAll("[data-edit-member-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            openEditMemberModal(
+              btn.getAttribute("data-edit-member-dept"),
+              btn.getAttribute("data-edit-member-id"),
+              state.portal === "admin"
+            );
+          });
+        });
+
+        document.querySelectorAll("[data-remove-member-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const dept = getDept(btn.getAttribute("data-remove-member-dept"));
+            const memberId = btn.getAttribute("data-remove-member-id");
+            const member = dept.roster.find((m) => m.id === memberId);
+            if (!member || member.isHead) return;
+            dept.roster = dept.roster.filter((m) => m.id !== memberId);
+            syncDeptMembers(dept);
+            reassignOpenWorkForRemovedMember(dept.id, member.name, dept.head);
+            showToast("Team Member Removed", member.name + " removed from " + dept.name + ". Open items reassigned to " + dept.head + ".");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-promote-member-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const dept = getDept(btn.getAttribute("data-promote-member-dept"));
+            const memberId = btn.getAttribute("data-promote-member-id");
+            const target = dept.roster.find((m) => m.id === memberId);
+            if (!target) return;
+            dept.roster.forEach((m) => { m.isHead = m.id === memberId; });
+            syncDeptMembers(dept);
+            showToast("Department Manager Updated", target.name + " is now Manager of " + dept.name + ".");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-move-member-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            openMoveMemberModal(
+              btn.getAttribute("data-move-member-dept"),
+              btn.getAttribute("data-move-member-id")
+            );
+          });
+        });
+
+        const editOrgBtn = document.getElementById("edit-org-leadership-btn");
+        if (editOrgBtn) editOrgBtn.addEventListener("click", openEditOrgModal);
+
+        const adminHierarchySearch = document.getElementById("admin-hierarchy-search");
+        if (adminHierarchySearch) {
+          adminHierarchySearch.addEventListener("input", () => {
+            state.adminHierarchySearch = adminHierarchySearch.value;
+            const pos = adminHierarchySearch.selectionStart;
+            render();
+            const refreshed = document.getElementById("admin-hierarchy-search");
+            if (refreshed) {
+              refreshed.focus();
+              refreshed.setSelectionRange(pos, pos);
+            }
+          });
+        }
+
+        const expandAllOrgBtn = document.getElementById("org-expand-all-btn");
+        if (expandAllOrgBtn) {
+          expandAllOrgBtn.addEventListener("click", () => {
+            state.departments.forEach((d) => { state.adminExpandedOrg[d.id] = true; });
+            render();
+          });
+        }
+        const collapseAllOrgBtn = document.getElementById("org-collapse-all-btn");
+        if (collapseAllOrgBtn) {
+          collapseAllOrgBtn.addEventListener("click", () => {
+            state.departments.forEach((d) => { state.adminExpandedOrg[d.id] = false; });
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-toggle-org-dept]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const deptId = btn.getAttribute("data-toggle-org-dept");
+            state.adminExpandedOrg[deptId] = state.adminExpandedOrg[deptId] === false;
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-edit-dept]").forEach((btn) => {
+          btn.addEventListener("click", () => openEditDeptModal(btn.getAttribute("data-edit-dept")));
+        });
+
+        document.querySelectorAll("[data-mgr-proj-view]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.managerProjectView = btn.getAttribute("data-mgr-proj-view");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-mgr-led-proj]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.managerLedProjectId = btn.getAttribute("data-mgr-led-proj");
+            render();
+          });
+        });
+
+        const mgrNewProjBtn = document.getElementById("open-manager-new-project-btn");
+        if (mgrNewProjBtn) {
+          mgrNewProjBtn.addEventListener("click", () => {
+            const dept = getDept(state.selectedDeptId);
+            openNewProjectModal(dept.head, dept.id);
+          });
+        }
+        const mgrEmptyNewProjBtn = document.getElementById("manager-empty-new-proj-btn");
+        if (mgrEmptyNewProjBtn) {
+          mgrEmptyNewProjBtn.addEventListener("click", () => {
+            const dept = getDept(state.selectedDeptId);
+            openNewProjectModal(dept.head, dept.id);
+          });
+        }
+
+        document.querySelectorAll("[data-any-task-assignee]").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            const found = findTaskById(sel.getAttribute("data-any-task-assignee"));
+            if (!found) return;
+            const { task } = found;
+            task.assignee = sel.value;
+            const linked = state.tickets.find((tk) => tk.taskId === task.id);
+            if (linked) linked.assignee = sel.value;
+            showToast("Task Assigned", task.title + " assigned to " + task.assignee + ".");
+            render();
+          });
+        });
+
+        const editProjBtn = document.getElementById("open-edit-project-btn");
+        if (editProjBtn) editProjBtn.addEventListener("click", () => openEditProjectModal(state.activeProjectId));
+
+        const deleteProjBtn = document.getElementById("delete-project-btn");
+        if (deleteProjBtn) {
+          deleteProjBtn.addEventListener("click", () => {
+            if (state.projects.length <= 1) return;
+            const deleted = getProject(state.activeProjectId);
+            state.projects = state.projects.filter((p) => p.id !== deleted.id);
+            state.tickets.forEach((tk) => {
+              if (tk.projectId === deleted.id) {
+                tk.projectId = null;
+                tk.taskId = null;
+              }
+            });
+            state.activeProjectId = state.projects[0].id;
+            showToast("Project Deleted", deleted.name + " was removed.");
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-edit-task]").forEach((btn) => {
+          btn.addEventListener("click", () => openEditTaskModal(btn.getAttribute("data-edit-task")));
+        });
+
+        document.querySelectorAll("[data-delete-task]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const taskId = btn.getAttribute("data-delete-task");
+            const found = findTaskById(taskId);
+            if (!found) return;
+            found.project.tasks = found.project.tasks.filter((t) => t.id !== taskId);
+            state.tickets.forEach((tk) => {
+              if (tk.taskId === taskId) tk.taskId = null;
+            });
+            showToast("Task Deleted", found.task.title + " removed.");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-admin-ticket-status]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.adminTicketStatusFilter = btn.getAttribute("data-admin-ticket-status");
+            render();
+          });
+        });
+
+        const adminTicketDeptFilter = document.getElementById("admin-ticket-dept-filter");
+        if (adminTicketDeptFilter) {
+          adminTicketDeptFilter.addEventListener("change", () => {
+            state.adminTicketDeptFilter = adminTicketDeptFilter.value;
+            render();
+          });
+        }
+
+        const adminTicketSort = document.getElementById("admin-ticket-sort");
+        if (adminTicketSort) {
+          adminTicketSort.addEventListener("change", () => {
+            state.adminTicketSort = adminTicketSort.value;
+            render();
+          });
+        }
+
+        const adminTicketSearch = document.getElementById("admin-ticket-search");
+        if (adminTicketSearch) {
+          adminTicketSearch.addEventListener("input", () => {
+            state.adminTicketSearch = adminTicketSearch.value;
+            const pos = adminTicketSearch.selectionStart;
+            render();
+            const refreshed = document.getElementById("admin-ticket-search");
+            if (refreshed) {
+              refreshed.focus();
+              refreshed.setSelectionRange(pos, pos);
+            }
+          });
+        }
+
+        document.querySelectorAll("[data-admin-ticket-dept]").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            const tk = state.tickets.find((x) => x.id === sel.getAttribute("data-admin-ticket-dept"));
+            if (!tk) return;
+            const newDept = getDept(sel.value);
+            syncDeptMembers(newDept);
+            tk.deptId = newDept.id;
+            tk.assignee = newDept.head;
+            if (tk.taskId) {
+              const found = findTaskById(tk.taskId);
+              if (found) {
+                found.task.deptId = newDept.id;
+                found.task.assignee = newDept.head;
+              }
+            }
+            pushEmailNotification(
+              "Ticket Routed",
+              newDept.head + " (" + newDept.name + " Manager)",
+              "[Routed to " + newDept.name + "] " + tk.id + ": " + tk.title,
+              "Admin routed this ticket to " + newDept.name + ".",
+              tk.id + " Moved to " + newDept.name
+            );
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-edit-ticket]").forEach((btn) => {
+          btn.addEventListener("click", () => openEditTicketModal(btn.getAttribute("data-edit-ticket")));
+        });
+
+        document.querySelectorAll("[data-delete-ticket]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-delete-ticket");
+            state.tickets = state.tickets.filter((tk) => tk.id !== id);
+            showToast("Ticket Deleted", id + " removed.");
+            render();
+          });
+        });
 
         document.querySelectorAll("[data-dept-filter]").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -3116,16 +4714,16 @@
         document.querySelectorAll("[data-open-tree-dept]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const deptId = btn.getAttribute("data-open-tree-dept");
-            state.managerTab = "tree";
+            state.adminTab = "tree";
             state.mgrDeptFilter = deptId;
             state.expandedDepts[deptId] = true;
             render();
           });
         });
 
-        document.querySelectorAll("[data-go-mgr-tab]").forEach((btn) => {
+        document.querySelectorAll("[data-go-admin-tab]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            state.managerTab = btn.getAttribute("data-go-mgr-tab");
+            state.adminTab = btn.getAttribute("data-go-admin-tab");
             render();
           });
         });
@@ -3195,17 +4793,17 @@
         });
 
         const addProjBtn = document.getElementById("open-new-project-btn");
-        if (addProjBtn) addProjBtn.addEventListener("click", openNewProjectModal);
+        if (addProjBtn) addProjBtn.addEventListener("click", () => openNewProjectModal(null, null));
 
         document.querySelectorAll("[data-add-dept-task]").forEach((btn) => {
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            openAddTaskModal(btn.getAttribute("data-add-dept-task"));
+            openAddTaskModal(btn.getAttribute("data-add-dept-task"), btn.getAttribute("data-task-proj-id") || null);
           });
         });
 
         const addTaskBtn = document.getElementById("open-add-task-btn");
-        if (addTaskBtn) addTaskBtn.addEventListener("click", () => openAddTaskModal(null));
+        if (addTaskBtn) addTaskBtn.addEventListener("click", () => openAddTaskModal(null, null));
 
         const addDeptBtn = document.getElementById("open-add-dept-btn");
         if (addDeptBtn) addDeptBtn.addEventListener("click", openAddDeptModal);
@@ -3257,8 +4855,8 @@
         }
         const tab = btn.getAttribute("data-subtab");
         if (state.portal === "team") state.teamTab = tab;
-        else if (state.portal === "dept") state.deptTab = tab;
-        else state.managerTab = tab;
+        else if (state.portal === "manager") state.managerTab = tab;
+        else state.adminTab = tab;
         closeMobileSidebar();
         render();
       });
@@ -3297,9 +4895,10 @@
         }
       });
 
+      state.departments.forEach(syncDeptMembers);
       state.userPrefsMap = loadAllSavedPrefs();
       const lastUser = loadLastUser();
-      if (lastUser && STAFF_PROFILES.some((s) => s.name === lastUser)) {
+      if (lastUser && getAllStaffProfiles().some((s) => s.name === lastUser)) {
         state.currentStaff = lastUser;
       }
       loadUserPrefsIntoState(state.currentStaff);
