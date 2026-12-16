@@ -7,8 +7,13 @@
   <link rel="icon" type="image/png" href="https://www.obparks.org/favicon-32x32.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
     /* Theme & gradient variables scoped to #app-shell (standalone browser-ready defaults) */
     #app-shell {
+      --header-h: 65px;
       --brand: #15803d;
       --brand-2: #0d9488;
       --brand-hover: #166534;
@@ -67,6 +72,10 @@
     }
     .brand-grad-bar {
       background: linear-gradient(90deg, var(--brand) 0%, var(--brand-2) 100%);
+      transition: width 450ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ring-progress {
+      transition: stroke-dashoffset 550ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .brand-soft {
       background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 14%, transparent), color-mix(in srgb, var(--brand-2) 10%, transparent));
@@ -94,19 +103,113 @@
       color: var(--ink);
     }
 
-    /* Standard surface gradient cards */
+    /* Standard surface gradient cards (calm executive tint) */
     .card-grad {
       background: linear-gradient(
-        145deg,
+        155deg,
         var(--surface-card) 0%,
-        color-mix(in srgb, var(--brand) 6%, var(--surface-card)) 55%,
-        color-mix(in srgb, var(--brand-2) 12%, var(--surface-card)) 100%
+        color-mix(in srgb, var(--brand) 2.5%, var(--surface-card)) 60%,
+        color-mix(in srgb, var(--brand-2) 5%, var(--surface-card)) 100%
       );
-      border-color: color-mix(in srgb, var(--brand) 18%, var(--surface-border));
+      border-color: var(--surface-border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -12px rgba(15, 23, 42, 0.12);
     }
     #app-shell[data-card-style="flat"] .card-grad {
       background: var(--surface-card);
       border-color: var(--surface-border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    /* Sticky header elevation, interactive cards, accordions, popovers & transitions */
+    .app-header {
+      transition: box-shadow 200ms ease, background-color 200ms ease, border-color 200ms ease;
+    }
+    .app-header.is-scrolled {
+      box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.16);
+    }
+    .interactive-card {
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
+    }
+    .interactive-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.2);
+      border-color: color-mix(in srgb, var(--brand) 32%, var(--surface-border));
+    }
+    .btn-press {
+      transition: transform 140ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+    }
+    .btn-press:active {
+      transform: scale(0.98);
+    }
+
+    @keyframes viewFadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+    .view-enter {
+      animation: viewFadeSlide 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .stagger-in {
+      animation: viewFadeSlide 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(min(var(--stagger-i, 0), 6) * 35ms);
+    }
+
+    .accordion-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+    }
+    .accordion-body[data-open="true"] {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-backdrop-open {
+      animation: fadeIn 180ms ease forwards;
+    }
+    .modal-panel-open {
+      animation: modalPop 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes menuPop {
+      from { opacity: 0; transform: scale(0.96) translateY(-4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .action-popover {
+      position: fixed;
+      z-index: 60;
+      animation: menuPop 140ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .thin-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--ink-muted) 30%, transparent) transparent;
+    }
+    #scroll-top-btn.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .view-enter, .stagger-in, .toast-enter, .modal-backdrop-open, .modal-panel-open, .action-popover {
+        animation: none !important;
+      }
+      .interactive-card, .btn-press, .accordion-body, .brand-grad-bar, .ring-progress, .app-header, #scroll-top-btn {
+        transition: none !important;
+      }
     }
 
     /* KPI tinted gradient cards (Soft) & Bold vibrant gradient cards (Bold) */
@@ -167,7 +270,7 @@
 <body class="bg-slate-50 text-slate-900 m-0 p-0 antialiased text-sm">
   <div id="app-shell" data-surface="light" data-card-style="soft" class="min-h-screen flex flex-col bg-[var(--surface-bg)] text-[var(--ink)] transition-colors duration-200">
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 border-b border-[var(--surface-border)] bg-[var(--surface-card)]/95 backdrop-blur-sm">
+    <header id="app-header" class="app-header sticky top-0 z-30 border-b border-[var(--surface-border)] bg-[var(--surface-card)]/90 backdrop-blur-md">
       <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <!-- Left: Mobile menu + Brand + Dynamic URL -->
         <div class="flex items-center gap-3 min-w-0">
@@ -208,7 +311,7 @@
       <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/40 z-30 md:hidden"></div>
 
       <!-- Sidebar -->
-      <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-64 shrink-0 border-r border-[var(--surface-border)] bg-[var(--surface-sidebar)] transform -translate-x-full md:translate-x-0 transition-transform duration-200 flex flex-col justify-between p-3 gap-4">
+      <aside id="sidebar" class="fixed md:sticky inset-y-0 md:inset-y-auto md:top-[var(--header-h,65px)] md:self-start md:h-[calc(100vh-var(--header-h,65px))] md:overflow-y-auto thin-scroll left-0 z-40 w-64 shrink-0 border-r border-[var(--surface-border)] bg-[var(--surface-sidebar)] transform -translate-x-full md:translate-x-0 transition-transform duration-200 flex flex-col justify-between p-3 gap-4">
         <div class="space-y-4">
           <div class="flex items-center justify-between md:hidden px-1 pt-1">
             <span class="font-semibold text-sm">Menu</span>
@@ -251,6 +354,9 @@
       </main>
     </div>
 
+    <!-- Floating Action Menu Root (never clipped by card overflow) -->
+    <div id="action-menu-root" class="fixed inset-0 z-[60] pointer-events-none"></div>
+
     <!-- Modal Container (inside #app-shell to inherit theme/gradient vars) -->
     <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
       <div id="modal-panel" class="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink)] shadow-2xl overflow-hidden">
@@ -262,8 +368,11 @@
       </div>
     </div>
 
+    <!-- Floating Back-to-Top Control -->
+    <button id="scroll-top-btn" type="button" aria-label="Back to top" class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/95 backdrop-blur-md text-xs font-semibold text-[var(--ink)] shadow-lg cursor-pointer opacity-0 translate-y-3 pointer-events-none transition-all duration-200 hover:shadow-xl">↑ Top</button>
+
     <!-- Toast Container (inside #app-shell to inherit theme/gradient vars) -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-16 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
   </div>
 
   <script>
@@ -358,7 +467,15 @@
 
         adminTab: "hierarchy", // "hierarchy" | "invite" | "rollup" | "tree" | "tickets" | "missing" | "emails"
         adminHierarchySearch: "",
-        adminExpandedOrg: {},
+        adminExpandedOrg: {
+          "dept-it": true,
+          "dept-fac": true,
+          "dept-parks": false,
+          "dept-mkt": false,
+          "dept-rec": false,
+          "dept-fin": false,
+          "dept-ent": false
+        },
         adminTicketDeptFilter: "all",
         adminTicketStatusFilter: "all",
         adminTicketSearch: "",
@@ -706,6 +823,38 @@
           return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold brand-soft border">Supervisor</span>';
         }
         return '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">Team</span>';
+      }
+
+      function renderStatusDot(status) {
+        if (status === "Invited") {
+          return '<span class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-600"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Invited</span>';
+        }
+        return '<span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Active</span>';
+      }
+
+      function renderMoreMenu(menuId, itemsHtml) {
+        return (
+          '<div class="relative inline-block">' +
+            '<button type="button" data-menu-trigger="' + escapeHtml(menuId) + '" aria-expanded="false" aria-label="More actions" ' +
+              'class="btn-press w-8 h-8 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center justify-center cursor-pointer">' +
+              '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+                '<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>' +
+              '</svg>' +
+            '</button>' +
+            '<div data-menu-panel="' + escapeHtml(menuId) + '" role="menu" class="hidden action-popover pointer-events-auto min-w-[184px] rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] shadow-xl p-1.5 space-y-0.5">' +
+              itemsHtml +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function closeAllActionMenus() {
+        document.querySelectorAll("[data-menu-panel]").forEach((panel) => {
+          panel.classList.add("hidden");
+        });
+        document.querySelectorAll("[data-menu-trigger]").forEach((btn) => {
+          btn.setAttribute("aria-expanded", "false");
+        });
       }
 
       function getDeptReportingOptions(dept, excludeMemberId) {
@@ -1299,6 +1448,7 @@
             );
           }).join("");
 
+
           const reqTypeBtnsHtml = !state.ticketDraftDeptId
             ? '<div class="text-xs text-[var(--ink-muted)] px-2.5 py-2 rounded-xl border border-dashed border-[var(--surface-border)]">Select a department above to choose a request type</div>'
             : '<div class="flex flex-wrap gap-1.5">' +
@@ -1456,21 +1606,21 @@
 
         const kpiCardsHtml =
           '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
-            '<button type="button" data-team-status-filter="Not Started" class="text-left rounded-2xl border card-kpi-grad p-4 shadow-sm cursor-pointer transition ' + (state.teamStatusFilter === "Not Started" ? "ring-2 ring-[var(--brand)]" : "hover:opacity-95") + '">' +
+            '<button type="button" data-team-status-filter="Not Started" style="--stagger-i:0" class="interactive-card btn-press stagger-in text-left rounded-2xl border card-kpi-grad p-4 shadow-sm cursor-pointer ' + (state.teamStatusFilter === "Not Started" ? "ring-2 ring-[var(--brand)]" : "") + '">' +
               '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Not Started</div>' +
               '<div class="text-2xl font-bold tabular-nums mt-1">' + notStartedCount + '</div>' +
             '</button>' +
-            '<button type="button" data-team-status-filter="In Progress" class="text-left rounded-2xl border card-kpi-grad p-4 shadow-sm cursor-pointer transition ' + (state.teamStatusFilter === "In Progress" ? "ring-2 ring-[var(--brand)]" : "hover:opacity-95") + '">' +
+            '<button type="button" data-team-status-filter="In Progress" style="--stagger-i:1" class="interactive-card btn-press stagger-in text-left rounded-2xl border card-kpi-grad p-4 shadow-sm cursor-pointer ' + (state.teamStatusFilter === "In Progress" ? "ring-2 ring-[var(--brand)]" : "") + '">' +
               '<div class="text-xs text-[var(--ink-muted)] kpi-muted">In Progress</div>' +
               '<div class="text-2xl font-bold tabular-nums mt-1">' + inProgressCount + '</div>' +
             '</button>' +
-            '<button type="button" data-team-status-filter="Done" class="text-left rounded-2xl border card-kpi-grad p-4 shadow-sm cursor-pointer transition ' + (state.teamStatusFilter === "Done" ? "ring-2 ring-[var(--brand)]" : "hover:opacity-95") + '">' +
+            '<button type="button" data-team-status-filter="Done" style="--stagger-i:2" class="interactive-card btn-press stagger-in text-left rounded-2xl border card-kpi-grad p-4 shadow-sm cursor-pointer ' + (state.teamStatusFilter === "Done" ? "ring-2 ring-[var(--brand)]" : "") + '">' +
               '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Completed</div>' +
               '<div class="text-2xl font-bold tabular-nums mt-1">' + completedCount + '</div>' +
             '</button>' +
-            '<button type="button" data-team-status-filter="overdue" class="text-left rounded-2xl border p-4 shadow-sm cursor-pointer transition ' +
+            '<button type="button" data-team-status-filter="overdue" style="--stagger-i:3" class="interactive-card btn-press stagger-in text-left rounded-2xl border p-4 shadow-sm cursor-pointer ' +
               (overdueCount > 0 ? "card-overdue-grad " : "card-kpi-grad ") +
-              (state.teamStatusFilter === "overdue" ? "ring-2 ring-rose-500" : "hover:opacity-95") + '">' +
+              (state.teamStatusFilter === "overdue" ? "ring-2 ring-rose-500" : "") + '">' +
               '<div class="text-xs ' + (overdueCount > 0 ? "text-rose-600 font-semibold" : "text-[var(--ink-muted)] kpi-muted") + '">Overdue</div>' +
               '<div class="text-2xl font-bold tabular-nums mt-1 ' + (overdueCount > 0 ? "text-rose-600" : "") + '">' + overdueCount + '</div>' +
             '</button>' +
@@ -1526,17 +1676,21 @@
               const overdue = isOverdue(t.due, t.status);
               const step = t.status === "Done" ? 3 : (t.status === "In Progress" || t.status === "Paused") ? 2 : 1;
 
+              const metaParts = [
+                '<span class="font-mono font-semibold text-[var(--ink)]">' + escapeHtml(t.id) + '</span>',
+                'To: <strong class="text-[var(--ink)] font-medium">' + escapeHtml(dept.name) + '</strong>'
+              ];
+              if (t.requestType) metaParts.push(escapeHtml(t.requestType));
+              if (t.location) metaParts.push(escapeHtml(t.location));
+              if (proj) metaParts.push(escapeHtml(proj.name));
+
               return (
-                '<div class="rounded-2xl border p-4 space-y-2.5 shadow-sm ' + (overdue ? "card-overdue-grad" : "card-grad") + '">' +
+                '<div class="interactive-card rounded-2xl border p-4 space-y-2.5 ' + (overdue ? "card-overdue-grad" : "card-grad") + '">' +
                   '<div class="flex flex-wrap items-center justify-between gap-2">' +
                     '<div class="flex flex-wrap items-center gap-2">' +
-                      '<span class="font-mono text-xs px-2 py-0.5 rounded-md bg-[var(--surface-card)] border border-[var(--surface-border)]">' + escapeHtml(t.id) + '</span>' +
                       renderStatusPill(t.status) +
-                      (overdue ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-600">Overdue</span>' : "") +
-                      '<span class="text-xs px-2.5 py-0.5 rounded-full brand-soft border font-medium">To: ' + escapeHtml(dept.name) + '</span>' +
-                      (t.requestType ? '<span class="text-xs px-2 py-0.5 rounded-full bg-[var(--surface-card)] border border-[var(--surface-border)] text-[var(--ink-muted)]">' + escapeHtml(t.requestType) + '</span>' : "") +
-                      (t.location ? '<span class="text-xs text-[var(--ink-muted)]">' + escapeHtml(t.location) + '</span>' : "") +
-                      (proj ? '<span class="text-xs text-[var(--ink-muted)] font-medium">' + escapeHtml(proj.name) + '</span>' : "") +
+                      (overdue ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
+                      '<span class="text-xs text-[var(--ink-muted)]">' + metaParts.join(' · ') + '</span>' +
                     '</div>' +
                     renderPriorityDot(t.priority) +
                   '</div>' +
@@ -1849,19 +2003,19 @@
 
           const kpiGrid =
             '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
-              '<div class="rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
+              '<div style="--stagger-i:0" class="interactive-card stagger-in rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
                 '<div class="text-xs text-[var(--ink-muted)] kpi-muted">' + escapeHtml(dept.name) + ' Completion</div>' +
                 '<div class="text-2xl font-bold tabular-nums mt-1">' + dStats.avgPct + '%</div>' +
               '</div>' +
-              '<div class="rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
+              '<div style="--stagger-i:1" class="interactive-card stagger-in rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
                 '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Not Started</div>' +
                 '<div class="text-2xl font-bold tabular-nums mt-1">' + dStats.openTickets.length + '</div>' +
               '</div>' +
-              '<div class="rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
+              '<div style="--stagger-i:2" class="interactive-card stagger-in rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
                 '<div class="text-xs text-[var(--ink-muted)] kpi-muted">In Progress</div>' +
                 '<div class="text-2xl font-bold tabular-nums mt-1">' + dStats.inProgTickets.length + '</div>' +
               '</div>' +
-              '<div class="rounded-2xl border p-4 shadow-sm ' + (totalOverdueCount > 0 ? "card-overdue-grad" : "card-kpi-grad") + '">' +
+              '<div style="--stagger-i:3" class="interactive-card stagger-in rounded-2xl border p-4 shadow-sm ' + (totalOverdueCount > 0 ? "card-overdue-grad" : "card-kpi-grad") + '">' +
                 '<div class="text-xs ' + (totalOverdueCount > 0 ? "text-rose-600 font-semibold" : "text-[var(--ink-muted)] kpi-muted") + '">Overdue in ' + escapeHtml(dept.name) + '</div>' +
                 '<div class="text-2xl font-bold tabular-nums mt-1 ' + (totalOverdueCount > 0 ? "text-rose-600" : "") + '">' + totalOverdueCount + '</div>' +
               '</div>' +
@@ -1922,16 +2076,18 @@
                   '<option value="' + escapeHtml(m) + '"' + (t.assignee === m ? " selected" : "") + '>' + escapeHtml(m) + '</option>'
                 ).join("");
 
+                const metaParts = ['<span class="font-mono font-semibold text-[var(--ink)]">' + escapeHtml(t.id) + '</span>'];
+                if (t.requestType) metaParts.push(escapeHtml(t.requestType));
+                if (t.location) metaParts.push(escapeHtml(t.location));
+                if (proj) metaParts.push(escapeHtml(proj.name));
+
                 return (
-                  '<div class="rounded-2xl border card-grad p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">' +
+                  '<div class="interactive-card rounded-2xl border card-grad p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">' +
                     '<div class="min-w-0 space-y-1.5">' +
                       '<div class="flex flex-wrap items-center gap-2">' +
-                        '<span class="font-mono text-xs px-2 py-0.5 rounded-md bg-[var(--surface-muted)] border border-[var(--surface-border)] text-[var(--ink-muted)]">' + escapeHtml(t.id) + '</span>' +
                         renderStatusPill(t.status) +
-                        (overdue ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
-                        (t.requestType ? '<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--surface-card)] border border-[var(--surface-border)] text-[var(--ink-muted)]">' + escapeHtml(t.requestType) + '</span>' : "") +
-                        (t.location ? '<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--surface-card)] border border-[var(--surface-border)] text-[var(--ink-muted)]">' + escapeHtml(t.location) + '</span>' : "") +
-                        (proj ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold brand-soft border">' + escapeHtml(proj.name) + '</span>' : "") +
+                        (overdue ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
+                        '<span class="text-xs text-[var(--ink-muted)]">' + metaParts.join(' · ') + '</span>' +
                         renderPriorityDot(t.priority) +
                       '</div>' +
                       '<div class="font-semibold text-sm">' + escapeHtml(t.title) + '</div>' +
@@ -2014,38 +2170,41 @@
             ? '<div class="rounded-2xl border border-dashed border-[var(--surface-border)] bg-[var(--surface-card)]/60 p-6 text-center space-y-2">' +
                 '<div class="text-sm font-semibold">No team members added under ' + escapeHtml(dept.head) + ' yet</div>' +
                 '<p class="text-xs text-[var(--ink-muted)]">Invite staff members so you can assign department tickets and project tasks to them.</p>' +
-                '<button type="button" id="manager-empty-invite-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">+ Invite Team Member</button>' +
+                '<button type="button" id="manager-empty-invite-btn" class="btn-press brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">+ Invite Team Member</button>' +
               '</div>'
-            : teamMembers.map((m) => {
-                const openTicketsCount = dStats.deptTickets.filter((tk) => tk.assignee === m.name && tk.status !== "Done").length;
-                const openTasksCount = allDeptTasks.filter((t) => t.assignee === m.name && t.status !== "Done").length;
-                const statusBadge = m.status === "Invited"
-                  ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600">Invited</span>'
-                  : '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600">Active</span>';
-                const reportsLine = m.reportsTo && m.reportsTo !== dept.head
-                  ? ' · Reports to: ' + escapeHtml(m.reportsTo)
-                  : "";
-                return (
-                  '<div class="rounded-2xl border card-grad p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-                    '<div class="flex items-center gap-3 min-w-0">' +
-                      '<div class="w-9 h-9 rounded-xl brand-soft border flex items-center justify-center font-bold text-xs shrink-0">' + escapeHtml(getInitials(m.name)) + '</div>' +
-                      '<div class="min-w-0">' +
-                        '<div class="flex items-center gap-2 flex-wrap">' +
-                          '<span class="font-semibold text-sm">' + escapeHtml(m.name) + '</span>' +
-                          renderAccessBadge(m.accessLevel, m.isHead) +
-                          statusBadge +
+            : '<div class="rounded-2xl border card-grad overflow-hidden divide-y divide-[var(--surface-border)]">' +
+                teamMembers.map((m) => {
+                  const openTicketsCount = dStats.deptTickets.filter((tk) => tk.assignee === m.name && tk.status !== "Done").length;
+                  const openTasksCount = allDeptTasks.filter((t) => t.assignee === m.name && t.status !== "Done").length;
+                  const reportsLine = m.reportsTo && m.reportsTo !== dept.head
+                    ? ' · Reports to ' + escapeHtml(m.reportsTo)
+                    : "";
+                  const moreBtn = renderMoreMenu(
+                    "mgr-mem-" + m.id,
+                    '<button type="button" data-remove-member-dept="' + dept.id + '" data-remove-member-id="' + escapeHtml(m.id) + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-500/10 cursor-pointer">Remove Member</button>'
+                  );
+                  return (
+                    '<div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--surface-muted)]/45 transition-colors">' +
+                      '<div class="flex items-center gap-3 min-w-0">' +
+                        '<div class="w-9 h-9 rounded-full brand-soft border flex items-center justify-center font-bold text-xs shrink-0">' + escapeHtml(getInitials(m.name)) + '</div>' +
+                        '<div class="min-w-0">' +
+                          '<div class="flex items-center gap-2 flex-wrap">' +
+                            '<span class="font-semibold text-sm">' + escapeHtml(m.name) + '</span>' +
+                            renderAccessBadge(m.accessLevel, m.isHead) +
+                            renderStatusDot(m.status) +
+                          '</div>' +
+                          '<div class="text-xs text-[var(--ink-muted)] truncate">' + escapeHtml(m.title || "Team Member") + ' · ' + escapeHtml(m.email || "") + reportsLine + '</div>' +
                         '</div>' +
-                        '<div class="text-xs text-[var(--ink-muted)] truncate">' + escapeHtml(m.title || "Team Member") + ' · ' + escapeHtml(m.email || "") + reportsLine + '</div>' +
                       '</div>' +
-                    '</div>' +
-                    '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
-                      '<span class="text-xs px-2.5 py-1 rounded-lg bg-[var(--surface-card)] border border-[var(--surface-border)] text-[var(--ink-muted)] tabular-nums">' + openTicketsCount + ' tickets · ' + openTasksCount + ' tasks</span>' +
-                      '<button type="button" data-edit-member-dept="' + dept.id + '" data-edit-member-id="' + escapeHtml(m.id) + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Edit</button>' +
-                      '<button type="button" data-remove-member-dept="' + dept.id + '" data-remove-member-id="' + escapeHtml(m.id) + '" class="px-3 py-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer">Remove</button>' +
-                    '</div>' +
-                  '</div>'
-                );
-              }).join("");
+                      '<div class="flex items-center gap-2.5 shrink-0">' +
+                        '<span class="text-xs text-[var(--ink-muted)] tabular-nums">' + openTicketsCount + ' tickets · ' + openTasksCount + ' tasks</span>' +
+                        '<button type="button" data-edit-member-dept="' + dept.id + '" data-edit-member-id="' + escapeHtml(m.id) + '" class="btn-press px-3 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Edit</button>' +
+                        moreBtn +
+                      '</div>' +
+                    '</div>'
+                  );
+                }).join("") +
+              '</div>';
 
           return (
             '<div class="space-y-5">' +
@@ -2054,14 +2213,12 @@
                   '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(dept.name) + ' Team</h1>' +
                   '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Manage and organize everyone reporting under <strong>' + escapeHtml(dept.head) + '</strong>.</p>' +
                 '</div>' +
-                '<button type="button" id="manager-invite-member-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer self-start">+ Invite Team Member</button>' +
+                '<button type="button" id="manager-invite-member-btn" class="btn-press brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer self-start">+ Invite Team Member</button>' +
               '</div>' +
 
-              '<div class="space-y-3">' +
+              '<div class="space-y-4">' +
                 managerNodeHtml +
-                '<div class="ml-4 sm:ml-6 pl-4 sm:pl-6 border-l-2 border-[var(--brand-border)] space-y-3">' +
-                  memberBranchHtml +
-                '</div>' +
+                memberBranchHtml +
               '</div>' +
             '</div>'
           );
@@ -2108,7 +2265,7 @@
               }).join("");
 
               const deptCardsHtml = stats.deptStats.map((d) =>
-                '<div class="rounded-xl border card-grad p-3 space-y-1.5">' +
+                '<div class="interactive-card rounded-xl border card-grad p-3 space-y-1.5">' +
                   '<div class="flex items-center justify-between text-xs gap-2">' +
                     '<span class="font-semibold truncate">' + escapeHtml(d.dept.name) + '</span>' +
                     '<span class="tabular-nums font-bold">' + d.pct + '%</span>' +
@@ -2166,7 +2323,7 @@
                       '<div class="relative w-20 h-20 shrink-0 rounded-full bg-white/15 p-1">' +
                         '<svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">' +
                           '<circle cx="50" cy="50" r="' + radius + '" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="10" />' +
-                          '<circle cx="50" cy="50" r="' + radius + '" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + circumference.toFixed(2) + '" stroke-dashoffset="' + offset.toFixed(2) + '" />' +
+                          '<circle class="ring-progress" cx="50" cy="50" r="' + radius + '" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + circumference.toFixed(2) + '" stroke-dashoffset="' + offset.toFixed(2) + '" />' +
                         '</svg>' +
                         '<div class="absolute inset-0 flex items-center justify-center"><span class="text-base font-bold tabular-nums">' + stats.overallPct + '%</span></div>' +
                       '</div>' +
@@ -2343,19 +2500,19 @@
 
           const kpiHtml =
             '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
-              '<div class="rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
+              '<div style="--stagger-i:0" class="interactive-card stagger-in rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
                 '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Departments</div>' +
                 '<div class="text-2xl font-bold tabular-nums mt-1">' + totalDepts + '</div>' +
               '</div>' +
-              '<div class="rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
+              '<div style="--stagger-i:1" class="interactive-card stagger-in rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
                 '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Department Managers</div>' +
                 '<div class="text-2xl font-bold tabular-nums mt-1">' + totalManagers + '</div>' +
               '</div>' +
-              '<div class="rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
+              '<div style="--stagger-i:2" class="interactive-card stagger-in rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
                 '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Total Team Members</div>' +
                 '<div class="text-2xl font-bold tabular-nums mt-1">' + totalMembers + '</div>' +
               '</div>' +
-              '<div class="rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
+              '<div style="--stagger-i:3" class="interactive-card stagger-in rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
                 '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Pending Invites</div>' +
                 '<div class="text-2xl font-bold tabular-nums mt-1">' + pendingInvites + '</div>' +
               '</div>' +
@@ -2394,7 +2551,7 @@
             : filteredDepts.map((dept) => {
                 const deptTasks = allTasks.filter((t) => t.deptId === dept.id);
                 const pct = deptTasks.length ? Math.round(deptTasks.reduce((a, t) => a + t.pct, 0) / deptTasks.length) : 0;
-                const expanded = q ? true : state.adminExpandedOrg[dept.id] !== false;
+                const expanded = q ? true : !!state.adminExpandedOrg[dept.id];
                 const sortedRoster = dept.roster.slice().sort((a, b) => {
                   if (a.isHead !== b.isHead) return a.isHead ? -1 : 1;
                   const rankDiff = (ACCESS_LEVEL_RANK[b.accessLevel] || 0) - (ACCESS_LEVEL_RANK[a.accessLevel] || 0);
@@ -2411,74 +2568,80 @@
                     );
 
                 const rosterHtml = matchingRoster.length === 0
-                  ? '<div class="p-3 text-xs text-[var(--ink-muted)]">No team members in this department yet.</div>'
+                  ? '<div class="px-4 py-3 text-xs text-[var(--ink-muted)]">No team members in this department yet.</div>'
                   : matchingRoster.map((m) => {
                       const openTicketsCount = state.tickets.filter((tk) => tk.deptId === dept.id && tk.assignee === m.name && tk.status !== "Done").length;
                       const openTasksCount = deptTasks.filter((t) => t.assignee === m.name && t.status !== "Done").length;
-                      const statusPill = m.status === "Invited"
-                        ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-600">Invited</span>'
-                        : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-600">Active</span>';
                       const roleBadge = renderAccessBadge(m.accessLevel, m.isHead);
                       const reportsNote = !m.isHead && m.reportsTo && m.reportsTo !== dept.head
-                        ? ' · Reports to: ' + escapeHtml(m.reportsTo)
+                        ? ' · Reports to ' + escapeHtml(m.reportsTo)
+                        : "";
+                      const memberMoreMenu = !m.isHead
+                        ? renderMoreMenu(
+                            "org-mem-" + dept.id + "-" + m.id,
+                            '<button type="button" data-promote-member-dept="' + dept.id + '" data-promote-member-id="' + escapeHtml(m.id) + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer">Make Manager</button>' +
+                            '<button type="button" data-move-member-dept="' + dept.id + '" data-move-member-id="' + escapeHtml(m.id) + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer">Move Department</button>' +
+                            '<div class="my-1 border-t border-[var(--surface-border)]"></div>' +
+                            '<button type="button" data-remove-member-dept="' + dept.id + '" data-remove-member-id="' + escapeHtml(m.id) + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-500/10 cursor-pointer">Remove Member</button>'
+                          )
                         : "";
 
                       return (
-                        '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]/90 p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
+                        '<div class="px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 hover:bg-[var(--surface-muted)]/45 transition-colors">' +
                           '<div class="flex items-center gap-3 min-w-0">' +
-                            '<div class="w-8 h-8 rounded-lg brand-soft border flex items-center justify-center font-bold text-xs shrink-0">' + escapeHtml(getInitials(m.name)) + '</div>' +
+                            '<div class="w-9 h-9 rounded-full brand-soft border flex items-center justify-center font-bold text-xs shrink-0">' + escapeHtml(getInitials(m.name)) + '</div>' +
                             '<div class="min-w-0">' +
                               '<div class="flex items-center gap-2 flex-wrap">' +
-                                '<span class="font-semibold text-xs sm:text-sm">' + escapeHtml(m.name) + '</span>' +
+                                '<span class="font-semibold text-sm">' + escapeHtml(m.name) + '</span>' +
                                 roleBadge +
-                                statusPill +
+                                renderStatusDot(m.status) +
                               '</div>' +
                               '<div class="text-xs text-[var(--ink-muted)] truncate">' + escapeHtml(m.title || "") + ' · ' + escapeHtml(m.email || "") + reportsNote + '</div>' +
                             '</div>' +
                           '</div>' +
-                          '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
-                            '<span class="text-xs px-2 py-1 rounded-lg bg-[var(--surface-muted)] border border-[var(--surface-border)] text-[var(--ink-muted)] tabular-nums mr-1">' + openTicketsCount + ' tickets · ' + openTasksCount + ' tasks</span>' +
-                            (!m.isHead
-                              ? '<button type="button" data-promote-member-dept="' + dept.id + '" data-promote-member-id="' + escapeHtml(m.id) + '" class="px-2.5 py-1 rounded-lg brand-soft border text-xs font-semibold cursor-pointer">Make Manager</button>' +
-                                '<button type="button" data-move-member-dept="' + dept.id + '" data-move-member-id="' + escapeHtml(m.id) + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium cursor-pointer">Move Dept</button>'
-                              : "") +
-                            '<button type="button" data-edit-member-dept="' + dept.id + '" data-edit-member-id="' + escapeHtml(m.id) + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium cursor-pointer">Edit</button>' +
-                            (!m.isHead
-                              ? '<button type="button" data-remove-member-dept="' + dept.id + '" data-remove-member-id="' + escapeHtml(m.id) + '" class="px-2.5 py-1 rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-medium cursor-pointer">Remove</button>'
-                              : "") +
+                          '<div class="flex flex-wrap items-center gap-2.5 shrink-0">' +
+                            '<span class="text-xs text-[var(--ink-muted)] tabular-nums">' + openTicketsCount + ' tickets · ' + openTasksCount + ' tasks</span>' +
+                            '<button type="button" data-edit-member-dept="' + dept.id + '" data-edit-member-id="' + escapeHtml(m.id) + '" class="btn-press px-3 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Edit</button>' +
+                            memberMoreMenu +
                           '</div>' +
                         '</div>'
                       );
                     }).join("");
 
+                const deptMoreMenu = renderMoreMenu(
+                  "org-dept-" + dept.id,
+                  '<button type="button" data-edit-dept="' + dept.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer">Edit Department</button>' +
+                  '<button type="button" data-jump-dept="' + dept.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer">Open Manager View →</button>'
+                );
+
                 return (
-                  '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
-                    '<div class="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
-                      '<button type="button" data-toggle-org-dept="' + dept.id + '" class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer">' +
-                        '<svg class="w-4 h-4 text-[var(--ink-muted)] shrink-0 transition-transform ' + (expanded ? "rotate-90" : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>' +
+                  '<div class="rounded-2xl border card-grad overflow-hidden">' +
+                    '<div class="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+                      '<button type="button" data-toggle-org-dept="' + dept.id + '" aria-expanded="' + (expanded ? "true" : "false") + '" class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer group">' +
+                        '<svg data-org-chevron="' + dept.id + '" class="w-4 h-4 text-[var(--ink-muted)] group-hover:text-[var(--ink)] shrink-0 transition-transform duration-200 ' + (expanded ? "rotate-90" : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>' +
                         '<div class="min-w-0">' +
-                          '<div class="flex items-center gap-2 flex-wrap">' +
-                            '<span class="font-bold text-sm sm:text-base">' + escapeHtml(dept.name) + '</span>' +
-                            '<span class="text-xs px-2.5 py-0.5 rounded-full brand-soft border font-semibold">Manager: ' + escapeHtml(dept.head) + '</span>' +
-                            '<span class="text-xs px-2 py-0.5 rounded-full bg-[var(--surface-card)] border border-[var(--surface-border)] text-[var(--ink-muted)] tabular-nums">' + dept.roster.length + ' member' + (dept.roster.length === 1 ? "" : "s") + '</span>' +
-                            '<span class="text-xs text-[var(--ink-muted)] tabular-nums">' + pct + '% tasks avg</span>' +
-                          '</div>' +
-                          '<div class="text-xs text-[var(--ink-muted)] mt-0.5">' + escapeHtml(dept.headEmail) + '</div>' +
+                          '<div class="font-bold text-sm sm:text-base tracking-tight">' + escapeHtml(dept.name) + '</div>' +
+                          '<div class="text-xs text-[var(--ink-muted)] mt-0.5 truncate">Manager: <strong class="font-medium text-[var(--ink)]">' + escapeHtml(dept.head) + '</strong> · ' + escapeHtml(dept.headEmail) + ' · ' + dept.roster.length + ' member' + (dept.roster.length === 1 ? "" : "s") + '</div>' +
                         '</div>' +
                       '</button>' +
-                      '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
-                        '<button type="button" data-invite-to-dept="' + dept.id + '" class="px-3 py-1.5 rounded-xl brand-soft border text-xs font-semibold cursor-pointer">+ Invite</button>' +
-                        '<button type="button" data-edit-dept="' + dept.id + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Edit Dept</button>' +
-                        '<button type="button" data-jump-dept="' + dept.id + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Manager View →</button>' +
+                      '<div class="flex items-center gap-3 shrink-0">' +
+                        '<div class="hidden sm:flex items-center gap-2">' +
+                          '<div class="w-20 h-1.5 rounded-full bg-[var(--surface-muted)] overflow-hidden">' +
+                            '<div class="h-full rounded-full brand-grad-bar" style="width:' + pct + '%;"></div>' +
+                          '</div>' +
+                          '<span class="text-xs font-semibold text-[var(--ink-muted)] tabular-nums w-8 text-right">' + pct + '%</span>' +
+                        '</div>' +
+                        '<button type="button" data-invite-to-dept="' + dept.id + '" class="btn-press px-3 py-1.5 rounded-lg brand-soft border text-xs font-semibold cursor-pointer">+ Invite</button>' +
+                        deptMoreMenu +
                       '</div>' +
                     '</div>' +
-                    (expanded
-                      ? '<div class="px-4 pb-4 pt-1 border-t border-[var(--surface-border)]">' +
-                          '<div class="ml-3 pl-4 border-l-2 border-[var(--brand-border)] space-y-2 pt-3">' +
-                            rosterHtml +
-                          '</div>' +
-                        '</div>'
-                      : "") +
+                    '<div data-org-panel="' + dept.id + '" data-open="' + (expanded ? "true" : "false") + '" class="accordion-body">' +
+                      '<div class="accordion-inner">' +
+                        '<div class="border-t border-[var(--surface-border)] bg-[var(--surface-card)]/60 divide-y divide-[var(--surface-border)]">' +
+                          rosterHtml +
+                        '</div>' +
+                      '</div>' +
+                    '</div>' +
                   '</div>'
                 );
               }).join("");
@@ -2491,21 +2654,21 @@
                   '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Edit leadership, departments, managers, and team members across Oak Brook Park District.</p>' +
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-2 self-start">' +
-                  '<button type="button" id="admin-invite-member-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold shadow-sm cursor-pointer">+ Invite Member</button>' +
-                  '<button type="button" id="open-add-dept-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">+ Add Department</button>' +
+                  '<button type="button" id="admin-invite-member-btn" class="btn-press px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold shadow-sm cursor-pointer">+ Invite Member</button>' +
+                  '<button type="button" id="open-add-dept-btn" class="btn-press brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">+ Add Department</button>' +
                 '</div>' +
               '</div>' +
               kpiHtml +
-              '<div class="rounded-2xl border card-grad p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+              '<div class="rounded-2xl border card-grad p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
                 '<input id="admin-hierarchy-search" type="search" value="' + escapeHtml(state.adminHierarchySearch) + '" placeholder="Search departments, managers, titles, or emails..." class="w-full sm:w-80 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
                 '<div class="flex items-center gap-2 shrink-0">' +
-                  '<button type="button" id="org-expand-all-btn" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Expand All</button>' +
-                  '<button type="button" id="org-collapse-all-btn" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Collapse All</button>' +
+                  '<button type="button" id="org-expand-all-btn" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Expand All</button>' +
+                  '<button type="button" id="org-collapse-all-btn" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Collapse All</button>' +
                 '</div>' +
               '</div>' +
               '<div class="space-y-4">' +
                 rootCardHtml +
-                '<div class="ml-3 sm:ml-6 pl-3 sm:pl-6 border-l-2 border-[var(--brand-border)] space-y-4">' +
+                '<div class="sm:ml-4 sm:pl-4 sm:border-l border-[var(--surface-border)] space-y-3">' +
                   deptBranchesHtml +
                 '</div>' +
               '</div>' +
@@ -2560,7 +2723,7 @@
           });
 
           const deptStripHtml = sortedDeptStats.map((d) =>
-            '<button type="button" data-open-tree-dept="' + d.dept.id + '" class="text-left rounded-xl border card-grad p-3 space-y-1.5 hover:ring-2 hover:ring-[var(--brand)] transition cursor-pointer">' +
+            '<button type="button" data-open-tree-dept="' + d.dept.id + '" class="interactive-card btn-press text-left rounded-xl border card-grad p-3 space-y-1.5 hover:ring-2 hover:ring-[var(--brand)] cursor-pointer">' +
               '<div class="flex items-center justify-between text-xs gap-2">' +
                 '<span class="font-semibold truncate">' + escapeHtml(d.dept.name) + '</span>' +
                 '<span class="tabular-nums font-bold">' + d.pct + '%</span>' +
@@ -2585,7 +2748,7 @@
                       '<svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">' +
                         '<defs><linearGradient id="brandRingGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#e2e8f0" /></linearGradient></defs>' +
                         '<circle cx="50" cy="50" r="' + radius + '" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="10" />' +
-                        '<circle cx="50" cy="50" r="' + radius + '" fill="none" stroke="url(#brandRingGrad)" stroke-width="10" stroke-linecap="round" ' +
+                        '<circle class="ring-progress" cx="50" cy="50" r="' + radius + '" fill="none" stroke="url(#brandRingGrad)" stroke-width="10" stroke-linecap="round" ' +
                           'stroke-dasharray="' + circumference.toFixed(2) + '" stroke-dashoffset="' + offset.toFixed(2) + '" />' +
                       '</svg>' +
                       '<div class="absolute inset-0 flex items-center justify-center">' +
@@ -2604,19 +2767,19 @@
                 '</div>' +
 
                 '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
-                  '<div class="rounded-2xl border card-kpi-grad p-3.5">' +
+                  '<div style="--stagger-i:0" class="interactive-card stagger-in rounded-2xl border card-kpi-grad p-3.5">' +
                     '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Overall Progress</div>' +
                     '<div class="text-xl font-bold tabular-nums mt-0.5">' + stats.overallPct + '%</div>' +
                   '</div>' +
-                  '<div class="rounded-2xl border card-kpi-grad p-3.5">' +
+                  '<div style="--stagger-i:1" class="interactive-card stagger-in rounded-2xl border card-kpi-grad p-3.5">' +
                     '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Departments</div>' +
                     '<div class="text-xl font-bold tabular-nums mt-0.5">' + stats.deptStats.length + '</div>' +
                   '</div>' +
-                  '<div class="rounded-2xl border card-kpi-grad p-3.5">' +
+                  '<div style="--stagger-i:2" class="interactive-card stagger-in rounded-2xl border card-kpi-grad p-3.5">' +
                     '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Open Requests</div>' +
                     '<div class="text-xl font-bold tabular-nums mt-0.5">' + openLinkedTickets + '</div>' +
                   '</div>' +
-                  '<button type="button" data-go-admin-tab="missing" class="text-left rounded-2xl border p-3.5 cursor-pointer transition hover:opacity-95 ' + (stats.overdueTasks.length > 0 ? "card-overdue-grad" : "card-kpi-grad") + '">' +
+                  '<button type="button" data-go-admin-tab="missing" style="--stagger-i:3" class="interactive-card btn-press stagger-in text-left rounded-2xl border p-3.5 cursor-pointer ' + (stats.overdueTasks.length > 0 ? "card-overdue-grad" : "card-kpi-grad") + '">' +
                     '<div class="text-xs ' + (stats.overdueTasks.length > 0 ? "text-rose-600 font-semibold" : "text-[var(--ink-muted)] kpi-muted") + '">Overdue Tasks</div>' +
                     '<div class="text-xl font-bold tabular-nums mt-0.5 ' + (stats.overdueTasks.length > 0 ? "text-rose-600" : "") + '">' + stats.overdueTasks.length + '</div>' +
                   '</button>' +
@@ -2644,7 +2807,6 @@
           );
         }
 
-
         if (state.adminTab === "tree") {
           const deptFilterOptions = '<option value="all"' + (state.mgrDeptFilter === "all" ? " selected" : "") + '>All Departments</option>' +
             stats.deptStats.map((d) => '<option value="' + escapeHtml(d.dept.id) + '"' + (state.mgrDeptFilter === d.dept.id ? " selected" : "") + '>' + escapeHtml(d.dept.name) + '</option>').join("");
@@ -2664,7 +2826,7 @@
             const expanded = !!state.expandedDepts[d.dept.id] || state.mgrDeptFilter !== "all" || state.mgrStatusFilter !== "all";
 
             const rowsHtml = filteredTasks.length === 0
-              ? '<div class="p-4 text-xs text-[var(--ink-muted)] border-t border-[var(--surface-border)]">No tasks assigned to this department.</div>'
+              ? '<div class="p-4 text-xs text-[var(--ink-muted)]">No tasks assigned to this department.</div>'
               : filteredTasks.map((task) => {
                   const overdue = isOverdue(task.due, task.status);
                   const rosterNames = d.dept.roster.map((m) => m.name);
@@ -2672,9 +2834,15 @@
                   const assigneeOpts = rosterNames.map((m) =>
                     '<option value="' + escapeHtml(m) + '"' + (task.assignee === m ? " selected" : "") + '>' + escapeHtml(m) + '</option>'
                   ).join("");
+                  const taskMoreMenu = renderMoreMenu(
+                    "tree-task-" + task.id,
+                    '<button type="button" data-edit-task="' + task.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer">Edit Task</button>' +
+                    '<div class="my-1 border-t border-[var(--surface-border)]"></div>' +
+                    '<button type="button" data-delete-task="' + task.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-500/10 cursor-pointer">Delete Task</button>'
+                  );
 
                   return (
-                    '<div class="p-3.5 border-t border-[var(--surface-border)] bg-[var(--surface-card)]/80 hover:bg-[var(--surface-muted)]/50 transition flex flex-col lg:flex-row lg:items-center gap-3">' +
+                    '<div class="px-4 py-3 bg-[var(--surface-card)]/75 hover:bg-[var(--surface-muted)]/45 transition-colors flex flex-col lg:flex-row lg:items-center gap-3">' +
                       '<div class="flex-1 min-w-0 space-y-1">' +
                         '<div class="flex flex-wrap items-center gap-2">' +
                           '<span class="font-medium text-sm">' + escapeHtml(task.title) + '</span>' +
@@ -2696,8 +2864,7 @@
                           '<input type="range" min="0" max="100" step="5" value="' + task.pct + '" data-any-task-slider="' + task.id + '" class="brand-slider flex-1 cursor-pointer" />' +
                           '<span class="text-xs font-semibold tabular-nums w-8 text-right">' + task.pct + '%</span>' +
                         '</div>' +
-                        '<button type="button" data-edit-task="' + task.id + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium cursor-pointer">Edit</button>' +
-                        '<button type="button" data-delete-task="' + task.id + '" class="px-2.5 py-1 rounded-lg border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-medium cursor-pointer">Delete</button>' +
+                        taskMoreMenu +
                       '</div>' +
                     '</div>'
                   );
@@ -2705,9 +2872,9 @@
 
             treeCards.push(
               '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
-                '<div class="w-full px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-[var(--surface-muted)]/40 transition">' +
-                  '<button type="button" data-toggle-dept="' + d.dept.id + '" class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer">' +
-                    '<svg class="w-4 h-4 text-[var(--ink-muted)] shrink-0 transition-transform ' + (expanded ? "rotate-90" : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>' +
+                '<div class="w-full px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-[var(--surface-muted)]/35 transition">' +
+                  '<button type="button" data-toggle-dept="' + d.dept.id + '" aria-expanded="' + (expanded ? "true" : "false") + '" class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer">' +
+                    '<svg data-tree-chevron="' + d.dept.id + '" class="w-4 h-4 text-[var(--ink-muted)] shrink-0 transition-transform duration-200 ' + (expanded ? "rotate-90" : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>' +
                     '<div class="min-w-0 flex items-center gap-2 flex-wrap">' +
                       '<span class="font-semibold text-sm">' + escapeHtml(d.dept.name) + '</span>' +
                       '<span class="text-xs text-[var(--ink-muted)]">Manager: ' + escapeHtml(d.dept.head) + '</span>' +
@@ -2716,17 +2883,22 @@
                   '</button>' +
                   '<div class="flex items-center gap-2.5 shrink-0">' +
                     '<span class="text-xs text-[var(--ink-muted)] tabular-nums">' + d.doneCount + '/' + d.tasks.length + ' tasks</span>' +
-                    '<div class="w-24 h-2 rounded-full bg-[var(--surface-muted)] overflow-hidden hidden sm:block">' +
-                      '<div class="h-full rounded-full brand-grad-bar transition-all duration-300" style="width:' + d.pct + '%;"></div>' +
+                    '<div class="w-24 h-1.5 rounded-full bg-[var(--surface-muted)] overflow-hidden hidden sm:block">' +
+                      '<div class="h-full rounded-full brand-grad-bar" style="width:' + d.pct + '%;"></div>' +
                     '</div>' +
                     '<span class="text-xs font-bold tabular-nums px-2.5 py-1 rounded-lg brand-soft border">' + d.pct + '%</span>' +
-                    '<button type="button" data-add-dept-task="' + d.dept.id + '" data-task-proj-id="' + project.id + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">+ Task</button>' +
+                    '<button type="button" data-add-dept-task="' + d.dept.id + '" data-task-proj-id="' + project.id + '" class="btn-press px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">+ Task</button>' +
                   '</div>' +
                 '</div>' +
-                (expanded ? '<div>' + rowsHtml + '</div>' : "") +
+                '<div data-tree-panel="' + d.dept.id + '" data-open="' + (expanded ? "true" : "false") + '" class="accordion-body">' +
+                  '<div class="accordion-inner">' +
+                    '<div class="border-t border-[var(--surface-border)] divide-y divide-[var(--surface-border)]">' + rowsHtml + '</div>' +
+                  '</div>' +
+                '</div>' +
               '</div>'
             );
           });
+
 
           const treeHtml = treeCards.length === 0
             ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No department tasks match this filter.</div>'
@@ -2821,17 +2993,29 @@
                   '<option value="' + escapeHtml(m) + '"' + (t.assignee === m ? " selected" : "") + '>' + escapeHtml(m) + '</option>'
                 ).join("");
 
+                const metaParts = ['<span class="font-mono font-semibold text-[var(--ink)]">' + escapeHtml(t.id) + '</span>'];
+                if (t.requestType) metaParts.push(escapeHtml(t.requestType));
+                if (t.location) metaParts.push(escapeHtml(t.location));
+                if (proj) metaParts.push(escapeHtml(proj.name));
+
+                const ticketMoreMenu = renderMoreMenu(
+                  "adm-tk-" + t.id,
+                  ((t.status === "Not Started" || t.status === "In Progress")
+                    ? '<button type="button" data-ticket-action="pause" data-ticket-id="' + t.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-amber-700 hover:bg-amber-500/10 cursor-pointer">Pause Ticket</button>'
+                    : "") +
+                  '<button type="button" data-edit-ticket="' + t.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer">Edit Ticket</button>' +
+                  '<div class="my-1 border-t border-[var(--surface-border)]"></div>' +
+                  '<button type="button" data-delete-ticket="' + t.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-500/10 cursor-pointer">Delete Ticket</button>'
+                );
+
                 return (
-                  '<div class="rounded-2xl border card-grad p-4 shadow-sm space-y-3">' +
+                  '<div class="interactive-card rounded-2xl border card-grad p-4 space-y-3">' +
                     '<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">' +
                       '<div class="min-w-0 space-y-1.5">' +
                         '<div class="flex flex-wrap items-center gap-2">' +
-                          '<span class="font-mono text-xs px-2 py-0.5 rounded-md bg-[var(--surface-muted)] border border-[var(--surface-border)] text-[var(--ink-muted)]">' + escapeHtml(t.id) + '</span>' +
                           renderStatusPill(t.status) +
-                          (overdue ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
-                          (t.requestType ? '<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--surface-card)] border border-[var(--surface-border)] text-[var(--ink-muted)]">' + escapeHtml(t.requestType) + '</span>' : "") +
-                          (t.location ? '<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--surface-card)] border border-[var(--surface-border)] text-[var(--ink-muted)]">' + escapeHtml(t.location) + '</span>' : "") +
-                          (proj ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold brand-soft border">' + escapeHtml(proj.name) + '</span>' : "") +
+                          (overdue ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
+                          '<span class="text-xs text-[var(--ink-muted)]">' + metaParts.join(' · ') + '</span>' +
                           renderPriorityDot(t.priority) +
                         '</div>' +
                         '<div class="font-semibold text-sm">' + escapeHtml(t.title) + '</div>' +
@@ -2847,16 +3031,12 @@
                         '<select data-admin-ticket-dept="' + t.id + '" aria-label="Route department" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + deptOpts + '</select>' +
                         '<select data-ticket-assignee="' + t.id + '" aria-label="Assign member" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + assigneeOpts + '</select>' +
                         ((t.status === "Not Started" || t.status === "Paused")
-                          ? '<button type="button" data-ticket-action="start" data-ticket-id="' + t.id + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + (t.status === "Paused" ? "Resume" : "Start") + '</button>'
-                          : "") +
-                        ((t.status === "Not Started" || t.status === "In Progress")
-                          ? '<button type="button" data-ticket-action="pause" data-ticket-id="' + t.id + '" class="px-3 py-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 text-xs font-semibold cursor-pointer">Pause</button>'
+                          ? '<button type="button" data-ticket-action="start" data-ticket-id="' + t.id + '" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + (t.status === "Paused" ? "Resume" : "Start") + '</button>'
                           : "") +
                         (t.status !== "Done"
-                          ? '<button type="button" data-ticket-action="done" data-ticket-id="' + t.id + '" class="brand-grad-bg px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Complete</button>'
+                          ? '<button type="button" data-ticket-action="done" data-ticket-id="' + t.id + '" class="btn-press brand-grad-bg px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Complete</button>'
                           : "") +
-                        '<button type="button" data-edit-ticket="' + t.id + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Edit</button>' +
-                        '<button type="button" data-delete-ticket="' + t.id + '" class="px-3 py-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer">Delete</button>' +
+                        ticketMoreMenu +
                       '</div>' +
                     '</div>' +
                   '</div>'
@@ -3133,11 +3313,26 @@
         );
       }
 
+      let lastRouteKey = "";
+
+      function getCurrentRouteKey() {
+        if (state.showSettings) return "settings";
+        const sub = state.portal === "team" ? state.teamTab : state.portal === "manager" ? state.managerTab : state.adminTab;
+        return state.portal + ":" + sub;
+      }
+
       function render() {
+        closeAllActionMenus();
+        const menuRoot = document.getElementById("action-menu-root");
+        if (menuRoot) menuRoot.innerHTML = "";
         applyTheme();
         renderHeaderControls();
         renderSidebar();
         const container = document.getElementById("view-container");
+        const routeKey = getCurrentRouteKey();
+        const routeChanged = routeKey !== lastRouteKey;
+        lastRouteKey = routeKey;
+
         if (state.showSettings) {
           container.innerHTML = renderSettingsPage();
         } else if (state.portal === "team") {
@@ -3147,18 +3342,39 @@
         } else {
           container.innerHTML = renderAdminPortal();
         }
+
+        if (routeChanged) {
+          container.classList.remove("view-enter");
+          void container.offsetWidth;
+          container.classList.add("view-enter");
+          if (window.scrollY > 0) {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        }
         bindViewEvents();
       }
 
       function openModal(title, bodyHtml, onMount) {
+        closeAllActionMenus();
+        const backdrop = document.getElementById("modal-backdrop");
+        const panel = document.getElementById("modal-panel");
         document.getElementById("modal-title").textContent = title;
         document.getElementById("modal-body").innerHTML = bodyHtml;
-        document.getElementById("modal-backdrop").classList.remove("hidden");
+        backdrop.classList.remove("hidden");
+        backdrop.classList.remove("modal-backdrop-open");
+        panel.classList.remove("modal-panel-open");
+        void panel.offsetWidth;
+        backdrop.classList.add("modal-backdrop-open");
+        panel.classList.add("modal-panel-open");
         if (onMount) onMount();
       }
 
       function closeModal() {
-        document.getElementById("modal-backdrop").classList.add("hidden");
+        const backdrop = document.getElementById("modal-backdrop");
+        const panel = document.getElementById("modal-panel");
+        backdrop.classList.add("hidden");
+        backdrop.classList.remove("modal-backdrop-open");
+        panel.classList.remove("modal-panel-open");
       }
 
       function openAddTaskModal(fixedDeptId, fixedProjectId) {
@@ -3934,7 +4150,6 @@
         );
       }
 
-
       function openEditProjectModal(projectId) {
         const project = getProject(projectId);
         const leadOptions = Array.from(new Set(getAllStaffProfiles().map((s) => s.name).concat(state.departments.map((d) => d.head))));
@@ -4135,6 +4350,7 @@
             '<div>' +
               '<label class="block text-xs font-medium mb-1">Status</label>' +
               '<select name="status" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+
                 '<option value="Not Started"' + (tk.status === "Not Started" ? " selected" : "") + '>Not Started</option>' +
                 '<option value="In Progress"' + (tk.status === "In Progress" ? " selected" : "") + '>In Progress</option>' +
                 '<option value="Paused"' + (tk.status === "Paused" ? " selected" : "") + '>Paused</option>' +
@@ -4904,22 +5120,61 @@
         if (expandAllOrgBtn) {
           expandAllOrgBtn.addEventListener("click", () => {
             state.departments.forEach((d) => { state.adminExpandedOrg[d.id] = true; });
-            render();
+            document.querySelectorAll("[data-org-panel]").forEach((p) => p.setAttribute("data-open", "true"));
+            document.querySelectorAll("[data-org-chevron]").forEach((c) => c.classList.add("rotate-90"));
+            document.querySelectorAll("[data-toggle-org-dept]").forEach((b) => b.setAttribute("aria-expanded", "true"));
           });
         }
         const collapseAllOrgBtn = document.getElementById("org-collapse-all-btn");
         if (collapseAllOrgBtn) {
           collapseAllOrgBtn.addEventListener("click", () => {
             state.departments.forEach((d) => { state.adminExpandedOrg[d.id] = false; });
-            render();
+            document.querySelectorAll("[data-org-panel]").forEach((p) => p.setAttribute("data-open", "false"));
+            document.querySelectorAll("[data-org-chevron]").forEach((c) => c.classList.remove("rotate-90"));
+            document.querySelectorAll("[data-toggle-org-dept]").forEach((b) => b.setAttribute("aria-expanded", "false"));
           });
         }
 
         document.querySelectorAll("[data-toggle-org-dept]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const deptId = btn.getAttribute("data-toggle-org-dept");
-            state.adminExpandedOrg[deptId] = state.adminExpandedOrg[deptId] === false;
-            render();
+            const nextOpen = !state.adminExpandedOrg[deptId];
+            state.adminExpandedOrg[deptId] = nextOpen;
+            btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+            const panel = document.querySelector('[data-org-panel="' + deptId + '"]');
+            const chevron = document.querySelector('[data-org-chevron="' + deptId + '"]');
+            if (panel) panel.setAttribute("data-open", nextOpen ? "true" : "false");
+            if (chevron) chevron.classList.toggle("rotate-90", nextOpen);
+          });
+        });
+
+        document.querySelectorAll("[data-menu-trigger]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const menuId = btn.getAttribute("data-menu-trigger");
+            const panel = document.querySelector('[data-menu-panel="' + menuId + '"]');
+            if (!panel) return;
+            const wasOpen = !panel.classList.contains("hidden");
+            closeAllActionMenus();
+            if (wasOpen) return;
+
+            const menuRoot = document.getElementById("action-menu-root");
+            if (menuRoot && panel.parentElement !== menuRoot) {
+              menuRoot.appendChild(panel);
+            }
+            panel.classList.remove("hidden");
+            btn.setAttribute("aria-expanded", "true");
+
+            const btnRect = btn.getBoundingClientRect();
+            const pWidth = panel.offsetWidth || 184;
+            const pHeight = panel.offsetHeight || 120;
+            const left = Math.max(12, Math.min(window.innerWidth - pWidth - 12, btnRect.right - pWidth));
+            const openUp = btnRect.bottom + 6 + pHeight > window.innerHeight - 12;
+            const top = openUp
+              ? Math.max(12, btnRect.top - pHeight - 6)
+              : Math.min(window.innerHeight - pHeight - 12, btnRect.bottom + 6);
+            panel.style.left = left + "px";
+            panel.style.top = top + "px";
           });
         });
 
@@ -5361,8 +5616,13 @@
         document.querySelectorAll("[data-toggle-dept]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const deptId = btn.getAttribute("data-toggle-dept");
-            state.expandedDepts[deptId] = !state.expandedDepts[deptId];
-            render();
+            const nextOpen = !state.expandedDepts[deptId];
+            state.expandedDepts[deptId] = nextOpen;
+            btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+            const panel = document.querySelector('[data-tree-panel="' + deptId + '"]');
+            const chevron = document.querySelector('[data-tree-chevron="' + deptId + '"]');
+            if (panel) panel.setAttribute("data-open", nextOpen ? "true" : "false");
+            if (chevron) chevron.classList.toggle("rotate-90", nextOpen);
           });
         });
 
@@ -5480,11 +5740,57 @@
       document.getElementById("modal-backdrop").addEventListener("click", (e) => {
         if (e.target.id === "modal-backdrop") closeModal();
       });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("[data-menu-trigger]") && !e.target.closest("[data-menu-panel]")) {
+          closeAllActionMenus();
+        }
+      });
+
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
+          closeAllActionMenus();
           closeModal();
         }
       });
+
+      const appHeaderEl = document.getElementById("app-header");
+      const appShellEl = document.getElementById("app-shell");
+      const scrollTopBtn = document.getElementById("scroll-top-btn");
+      const brandLogoWrap = document.getElementById("brand-logo-wrap");
+
+      function updateHeaderHeight() {
+        if (!appHeaderEl || !appShellEl) return;
+        const h = Math.round(appHeaderEl.getBoundingClientRect().height);
+        if (h > 0) appShellEl.style.setProperty("--header-h", h + "px");
+      }
+
+      function handleWindowScroll() {
+        closeAllActionMenus();
+        const y = window.scrollY || window.pageYOffset || 0;
+        if (appHeaderEl) appHeaderEl.classList.toggle("is-scrolled", y > 12);
+        if (scrollTopBtn) scrollTopBtn.classList.toggle("is-visible", y > 360);
+      }
+
+      if (brandLogoWrap) {
+        brandLogoWrap.addEventListener("click", (e) => {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+      if (scrollTopBtn) {
+        scrollTopBtn.addEventListener("click", () => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      window.addEventListener("scroll", handleWindowScroll, { passive: true });
+      window.addEventListener("resize", () => {
+        closeAllActionMenus();
+        updateHeaderHeight();
+      });
+      if (typeof ResizeObserver !== "undefined" && appHeaderEl) {
+        new ResizeObserver(updateHeaderHeight).observe(appHeaderEl);
+      }
 
       state.departments.forEach(syncDeptMembers);
       state.userPrefsMap = loadAllSavedPrefs();
@@ -5494,6 +5800,8 @@
       }
       loadUserPrefsIntoState(state.currentStaff);
       render();
+      updateHeaderHeight();
+      handleWindowScroll();
     })();
   </script>
 </body>
