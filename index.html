@@ -993,6 +993,7 @@
         emailLog: [
           {
             id: "em-1",
+            read: false,
             time: "Today, 8:00 AM",
             trigger: "Overdue Reminder",
             to: "Jake Stachowiak (Parks & Maintenance Head)",
@@ -1001,6 +1002,7 @@
           },
           {
             id: "em-2",
+            read: false,
             time: "Yesterday, 4:12 PM",
             trigger: "Ticket In Progress",
             to: "Jake Stachowiak (Requester)",
@@ -1009,6 +1011,7 @@
           },
           {
             id: "em-3",
+            read: false,
             time: "Dec 11, 10:20 AM",
             trigger: "Ticket Completed",
             to: "Robert Pechous (Requester), Amanda Woods (Marketing & Communications Head)",
@@ -1197,6 +1200,7 @@
         }
         return opts;
       }
+
       function getOrgLeadOptions(excludeName) {
         const seen = new Set();
         const opts = [{
@@ -1586,6 +1590,7 @@
         const timeStr = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
         state.emailLog.unshift({
           id: "em-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          read: false,
           time: "Just now (" + timeStr + ")",
           trigger,
           to,
@@ -1610,13 +1615,22 @@
           '<div class="min-w-0 flex-1">' +
             '<div class="text-xs font-semibold truncate ' + (isErr ? "text-rose-600" : "") + '">' + escapeHtml(title) + '</div>' +
             '<div class="text-xs text-[var(--ink-muted)] mt-0.5 leading-snug">' + escapeHtml(subtitle) + '</div>' +
-          '</div>';
+          '</div>' +
+          '<button type="button" data-close-toast aria-label="Dismiss notification" class="text-[var(--ink-muted)] hover:text-[var(--ink)] text-sm font-bold leading-none px-1 py-0.5 rounded-md hover:bg-[var(--surface-muted)] cursor-pointer shrink-0">×</button>';
         container.appendChild(toast);
-        setTimeout(() => {
+        let dismissed = false;
+        let timeoutId = null;
+        function dismissToast() {
+          if (dismissed) return;
+          dismissed = true;
+          if (timeoutId) clearTimeout(timeoutId);
           toast.style.opacity = "0";
-          toast.style.transition = "opacity 0.25s ease";
-          setTimeout(() => toast.remove(), 250);
-        }, 4000);
+          toast.style.transition = "opacity 0.2s ease";
+          setTimeout(() => toast.remove(), 200);
+        }
+        const closeBtn = toast.querySelector("[data-close-toast]");
+        if (closeBtn) closeBtn.addEventListener("click", dismissToast);
+        timeoutId = setTimeout(dismissToast, 4000);
       }
 
       function loadAllSavedPrefs() {
@@ -1784,6 +1798,7 @@
             },
             {
               id: "new",
+
               label: "Open New Ticket",
               badge: "+",
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>'
@@ -1797,7 +1812,6 @@
             '<label for="staff-user-select" class="text-xs font-semibold block">Signed in as</label>' +
             '<select id="staff-user-select" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + profileOpts + '</select>' +
             (activeProfile
-
               ? '<div class="text-xs text-[var(--ink-muted)] leading-snug">Department: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.deptName) + '</strong> · Access: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.role) + '</strong> · Manager: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.managerName) + '</strong></div>'
               : '<p class="text-xs text-[var(--ink-muted)] leading-snug">Submit requests to any department and check status updates here.</p>');
         } else if (state.portal === "manager") {
@@ -1910,7 +1924,7 @@
             {
               id: "emails",
               label: "Notifications",
-              badge: state.emailLog.length,
+              badge: state.emailLog.filter((em) => !em.read).length,
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>'
             }
           ];
@@ -2203,6 +2217,7 @@
               '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
                 '<button type="button" data-open-ticket="' + escapeHtml(state.lastSubmittedBanner.reqId) + '" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">View Ticket Details</button>' +
                 '<button type="button" data-jump-dept="' + state.lastSubmittedBanner.deptId + '" class="brand-grad-bg px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">Open ' + escapeHtml(state.lastSubmittedBanner.deptName) + ' Dashboard →</button>' +
+                '<button type="button" id="dismiss-submitted-banner-btn" aria-label="Dismiss banner" class="px-2.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-bold cursor-pointer">×</button>' +
               '</div>' +
             '</div>'
           : "";
@@ -3917,6 +3932,7 @@
         }
 
         // Admin Tab: Notifications
+        const unreadCount = state.emailLog.filter((em) => !em.read).length;
         const emailCatPills = [
           { id: "all", label: "All (" + state.emailLog.length + ")" },
           { id: "opened", label: "Ticket & Team Updates" },
@@ -3937,29 +3953,39 @@
         const filteredEmails = state.emailLog.filter((em) => {
           if (state.mgrEmailFilter === "all") return true;
           const tr = em.trigger || "";
-          if (state.mgrEmailFilter === "opened") return /open|assign|created|invit|hierarch/i.test(tr);
+          if (state.mgrEmailFilter === "opened") return /open|assign|created|invit|hierarch|reply|routed/i.test(tr);
           if (state.mgrEmailFilter === "progress") return /progress|paused/i.test(tr);
           if (state.mgrEmailFilter === "completed") return /complet|done/i.test(tr);
           if (state.mgrEmailFilter === "overdue") return /overdue|reminder/i.test(tr);
           return true;
         });
 
-        const itemsHtml = filteredEmails.length === 0
-          ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No notifications in this category.</div>'
-          : filteredEmails.map((em) =>
-              '<div class="rounded-2xl border card-grad p-4 space-y-2 shadow-sm">' +
-                '<div class="flex flex-wrap items-center justify-between gap-2">' +
-                  '<div class="flex items-center gap-2 flex-wrap">' +
-                    '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold brand-soft border">' + escapeHtml(em.trigger) + '</span>' +
-                    '<span class="text-xs text-[var(--ink-muted)]">From: <span class="font-mono">projects@obparks.org</span></span>' +
+        const itemsHtml = state.emailLog.length === 0
+          ? '<div class="rounded-2xl border card-grad p-8 text-center space-y-1">' +
+              '<div class="text-sm font-semibold">All caught up — no notifications.</div>' +
+              '<p class="text-xs text-[var(--ink-muted)]">New ticket updates, replies, and reminders will appear here.</p>' +
+            '</div>'
+          : filteredEmails.length === 0
+            ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No notifications in this category.</div>'
+            : filteredEmails.map((em) =>
+                '<div class="rounded-2xl border card-grad p-4 space-y-2 shadow-sm transition-opacity ' + (em.read ? "opacity-80" : "border-[var(--brand-border)]") + '">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                    '<div class="flex items-center gap-2 flex-wrap">' +
+                      (!em.read ? '<span class="w-2 h-2 rounded-full bg-[var(--brand)] shrink-0" title="Unread"></span>' : "") +
+                      '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold brand-soft border">' + escapeHtml(em.trigger) + '</span>' +
+                      '<span class="text-xs text-[var(--ink-muted)]">From: <span class="font-mono">projects@obparks.org</span></span>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-2 shrink-0">' +
+                      '<span class="text-xs text-[var(--ink-muted)] tabular-nums">' + escapeHtml(em.time) + '</span>' +
+                      '<button type="button" data-toggle-email-read="' + escapeHtml(em.id) + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[11px] font-semibold cursor-pointer">' + (em.read ? "Mark Unread" : "Mark Read") + '</button>' +
+                      '<button type="button" data-dismiss-email="' + escapeHtml(em.id) + '" aria-label="Clear notification" class="px-2 py-1 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-bold leading-none cursor-pointer">×</button>' +
+                    '</div>' +
                   '</div>' +
-                  '<span class="text-xs text-[var(--ink-muted)] tabular-nums">' + escapeHtml(em.time) + '</span>' +
-                '</div>' +
-                '<div class="text-sm font-semibold">' + escapeHtml(em.subject) + '</div>' +
-                '<div class="text-xs text-[var(--ink-muted)]">To: <strong class="font-medium text-[var(--ink)]">' + escapeHtml(em.to) + '</strong></div>' +
-                '<p class="text-xs text-[var(--ink-muted)] bg-[var(--surface-card)]/80 p-3 rounded-xl border border-[var(--surface-border)]">' + escapeHtml(em.body) + '</p>' +
-              '</div>'
-            ).join("");
+                  '<div class="text-sm font-semibold">' + escapeHtml(em.subject) + '</div>' +
+                  '<div class="text-xs text-[var(--ink-muted)]">To: <strong class="font-medium text-[var(--ink)]">' + escapeHtml(em.to) + '</strong></div>' +
+                  '<p class="text-xs text-[var(--ink-muted)] bg-[var(--surface-card)]/80 p-3 rounded-xl border border-[var(--surface-border)]">' + escapeHtml(em.body) + '</p>' +
+                '</div>'
+              ).join("");
 
         return (
           '<div class="space-y-5">' +
@@ -3968,7 +3994,11 @@
                 '<h1 class="text-xl font-bold tracking-tight">Notifications</h1>' +
                 '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Recent email updates sent to staff and department managers.</p>' +
               '</div>' +
-              '<button type="button" id="simulate-overdue-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer self-start">Send Overdue Reminders</button>' +
+              '<div class="flex flex-wrap items-center gap-2 self-start">' +
+                (unreadCount > 0 ? '<button type="button" id="mark-all-read-btn" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Mark All Read</button>' : "") +
+                (state.emailLog.length > 0 ? '<button type="button" id="clear-all-notifications-btn" class="btn-press px-3.5 py-2 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer">Clear All</button>' : "") +
+                '<button type="button" id="simulate-overdue-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Send Overdue Reminders</button>' +
+              '</div>' +
             '</div>' +
             '<div class="flex flex-wrap items-center gap-1.5">' + emailCatPills + '</div>' +
             '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">' +
@@ -4499,7 +4529,6 @@
       function openAddTaskModal(fixedDeptId, fixedProjectId) {
         const defaultProjId = fixedProjectId || (state.portal === "manager" && state.managerProjectView === "led_projects" && state.managerLedProjectId) || state.activeProjectId;
         const project = getProject(defaultProjId);
-
         const initDeptId = fixedDeptId || state.departments[0].id;
         const deptOptions = state.departments.map((d) =>
           '<option value="' + d.id + '"' + (initDeptId === d.id ? " selected" : "") + '>' + escapeHtml(d.name) + ' (Manager: ' + escapeHtml(d.head) + ')</option>'
@@ -7207,9 +7236,55 @@
           });
         }
 
+        const dismissSubmittedBannerBtn = document.getElementById("dismiss-submitted-banner-btn");
+        if (dismissSubmittedBannerBtn) {
+          dismissSubmittedBannerBtn.addEventListener("click", () => {
+            state.lastSubmittedBanner = null;
+            render();
+          });
+        }
+
         document.querySelectorAll("[data-mgr-email-filter]").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.mgrEmailFilter = btn.getAttribute("data-mgr-email-filter");
+            render();
+          });
+        });
+
+        const markAllReadBtn = document.getElementById("mark-all-read-btn");
+        if (markAllReadBtn) {
+          markAllReadBtn.addEventListener("click", () => {
+            state.emailLog.forEach((em) => { em.read = true; });
+            showToast("Notifications Marked Read", "All notifications marked as read.");
+            render();
+          });
+        }
+
+        const clearAllNotifsBtn = document.getElementById("clear-all-notifications-btn");
+        if (clearAllNotifsBtn) {
+          clearAllNotifsBtn.addEventListener("click", () => {
+            const count = state.emailLog.length;
+            state.emailLog = [];
+            state.mgrEmailFilter = "all";
+            showToast("Notifications Cleared", count + " notification" + (count === 1 ? "" : "s") + " cleared.");
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-toggle-email-read]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const em = state.emailLog.find((x) => x.id === btn.getAttribute("data-toggle-email-read"));
+            if (!em) return;
+            em.read = !em.read;
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-dismiss-email]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-dismiss-email");
+            state.emailLog = state.emailLog.filter((x) => x.id !== id);
+            showToast("Notification Cleared", "Removed from your notifications list.");
             render();
           });
         });
@@ -7270,6 +7345,7 @@
                   const dept = getDept(t.deptId);
                   state.emailLog.unshift({
                     id: "em-" + Date.now() + "-" + count,
+                    read: false,
                     time: "Just now",
                     trigger: "Overdue Reminder",
                     to: t.assignee + ", " + dept.head + " (" + dept.name + " Head)",
