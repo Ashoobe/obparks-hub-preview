@@ -2650,7 +2650,7 @@
             activeProjects.map((p) => '<option value="' + p.id + '"' + (state.draftProjectId === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + ' (Ends ' + escapeHtml(p.endDate || p.targetDate) + ')</option>').join("");
 
           const selectedDraftProj = state.draftProjectId ? getProject(state.draftProjectId) : null;
-          const isLinkedToDraftProj = (sp) => sp.projectId === state.draftProjectId || (selectedDraftProj && Array.isArray(selectedDraftProj.sponsorIds) && selectedDraftProj.sponsorIds.includes(sp.id));
+          const isLinkedToDraftProj = (sp) => !!state.draftProjectId && (sp.projectId === state.draftProjectId || (selectedDraftProj && Array.isArray(selectedDraftProj.sponsorIds) && selectedDraftProj.sponsorIds.includes(sp.id)));
           const fmtTicketSponsorOpt = (sp, suffix) =>
             '<option value="' + escapeHtml(sp.id) + '"' + (state.draftSponsorId === sp.id ? " selected" : "") + '>' +
               escapeHtml(sp.name + " (" + sp.tier + ")" + (suffix ? " — " + suffix : "")) +
