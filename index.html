@@ -390,6 +390,273 @@
       ];
 
       const STORAGE_REQ_TYPES_KEY = "obparks_dept_request_types_v1";
+      const STORAGE_SPONSORS_KEY = "obparks_sponsorship_v1";
+      const SPONSOR_LEAD_NAME = "Rachel Jones";
+      const SPONSOR_TIERS = ["Presenting Sponsor", "Gold Sponsor", "Silver Sponsor", "Bronze Sponsor", "Community Partner"];
+      const SPONSOR_STATUSES = [
+        "Not Started",
+        "In Progress",
+        "Ordered",
+        "Received",
+        "Ready",
+        "Internal Review",
+        "Info Needed",
+        "Sponsor Review Needed",
+        "Scheduled",
+        "Installed/Displayed",
+        "Done"
+      ];
+      const PRE_LEAD_OPTIONS = [
+        { id: "7", label: "1 week before", days: 7 },
+        { id: "14", label: "2 weeks before", days: 14 },
+        { id: "21", label: "3 weeks before", days: 21 },
+        { id: "30", label: "1 month before", days: 30 },
+        { id: "45", label: "6 weeks before", days: 45 },
+        { id: "custom", label: "Custom date", days: 0 }
+      ];
+
+      function buildDefaultSponsorTemplates() {
+        return [
+          {
+            id: "tpl-logo",
+            name: "Sponsorship Marketing Collateral — Logo Presence",
+            description: "Print, digital artwork, event extras, and facility banners from the Marketing Collateral checklist.",
+            categories: [
+              {
+                id: "cat-print",
+                name: "Print Collateral",
+                items: [
+                  "Flyer 8.5 x 11",
+                  "Poster 11 x 17",
+                  "Half Sheet 5.5 x 8.5",
+                  "Map",
+                  "Trifold",
+                  "Pioneer Post - Logo Association",
+                  "Mailer"
+                ]
+              },
+              {
+                id: "cat-digital",
+                name: "Digital Collateral",
+                items: [
+                  "Website Event Page",
+                  "Website Slider",
+                  "Fitness Screens",
+                  "Reach Media: Main Lobby",
+                  "Monthly E-Newsletter",
+                  "Digital Brochure / Pioneer Post",
+                  "Video Display Board (VDB)"
+                ]
+              },
+              {
+                id: "cat-social-art",
+                name: "Social Media Artwork",
+                items: [
+                  "Social Media: Facebook",
+                  "Social Media: Instagram"
+                ]
+              },
+              {
+                id: "cat-extras",
+                name: "Event Extras",
+                items: [
+                  "Park Signage",
+                  "Day of Signage",
+                  "A-Frame",
+                  "Stanchion",
+                  "Press Release",
+                  "Swim Cap",
+                  "T-Shirt",
+                  "Table Tent"
+                ]
+              },
+              {
+                id: "cat-banners",
+                name: "Banners",
+                items: [
+                  "Banner - Jorie 10x5ft (120x60in)",
+                  "Banner - Ballfield 3x14ft (36x168in)",
+                  "Banner - Gym 5x15ft (60x180in)",
+                  "Banner - Gym Corner 5x11.9ft (60x142.8in)",
+                  "Banner - Outdoor Pickleball 3x6ft (36x72in)",
+                  "Banner - Tennis Center 3x9ft (36x108in)",
+                  "Dink Wall",
+                  "Swimboard 0.75x20ft (9x240in)",
+                  "Aquatic Video Display 3.33x0.75ft (40x9in)",
+                  "H-Frame(s)"
+                ]
+              }
+            ]
+          },
+          {
+            id: "tpl-digital",
+            name: "Sponsorship Digital Collateral Execution",
+            description: "Monthly Facebook, Instagram, Monthly E-Newsletter, and Pioneer E-Blast placements.",
+            categories: [
+              {
+                id: "cat-fb",
+                name: "Social Media: Facebook",
+                items: [
+                  "Facebook: January", "Facebook: February", "Facebook: March", "Facebook: April",
+                  "Facebook: May", "Facebook: June", "Facebook: July", "Facebook: August",
+                  "Facebook: September", "Facebook: October", "Facebook: November", "Facebook: December"
+                ]
+              },
+              {
+                id: "cat-ig",
+                name: "Social Media: Instagram",
+                items: [
+                  "Instagram: January", "Instagram: February", "Instagram: March", "Instagram: April",
+                  "Instagram: May", "Instagram: June", "Instagram: July", "Instagram: August",
+                  "Instagram: September", "Instagram: October", "Instagram: November", "Instagram: December"
+                ]
+              },
+              {
+                id: "cat-enews",
+                name: "Monthly E-Newsletter",
+                items: [
+                  "Monthly EN: January", "Monthly EN: February", "Monthly EN: March", "Monthly EN: April",
+                  "Monthly EN: May", "Monthly EN: June", "Monthly EN: July", "Monthly EN: August",
+                  "Monthly EN: September", "Monthly EN: October", "Monthly EN: November", "Monthly EN: December"
+                ]
+              },
+              {
+                id: "cat-eblast",
+                name: "Pioneer E-Blast",
+                items: [
+                  "Pioneer E-Blast: January", "Pioneer E-Blast: February", "Pioneer E-Blast: March", "Pioneer E-Blast: April",
+                  "Pioneer E-Blast: May", "Pioneer E-Blast: June", "Pioneer E-Blast: July", "Pioneer E-Blast: August",
+                  "Pioneer E-Blast: September", "Pioneer E-Blast: October", "Pioneer E-Blast: November", "Pioneer E-Blast: December"
+                ]
+              }
+            ]
+          },
+          {
+            id: "tpl-rec",
+            name: "Sponsorship — Rec Team",
+            description: "Recreation outreach deliverables for camp, preschool, and event day shout-outs.",
+            categories: [
+              {
+                id: "cat-rec-outreach",
+                name: "Recreation Outreach",
+                items: [
+                  "Camp - Weekly Email",
+                  "Preschool - Seesaw Outreach",
+                  "Day of Shout Outs"
+                ]
+              }
+            ]
+          }
+        ];
+      }
+
+      function buildDefaultSponsors() {
+        return [
+          {
+            id: "sp-1",
+            name: "Rush Oak Brook Health",
+            tier: "Presenting Sponsor",
+            owner: SPONSOR_LEAD_NAME,
+            projectId: "proj-pink5k",
+            notes: "Title sponsor for PINK 5K. Logo required across race t-shirts, banners, event web page, and digital displays.",
+            items: [
+              { id: "spi-101", templateName: "Sponsorship Marketing Collateral — Logo Presence", category: "Digital Collateral", label: "Website Event Page", checked: true, status: "Done", owner: "Rachel Jones", supportOwner: "Amanda Woods", due: "2026-12-10" },
+              { id: "spi-102", templateName: "Sponsorship Marketing Collateral — Logo Presence", category: "Event Extras", label: "T-Shirt", checked: false, status: "Sponsor Review Needed", owner: "Holly O'Brien", supportOwner: "Rachel Jones", due: "2026-12-18" },
+              { id: "spi-103", templateName: "Sponsorship Marketing Collateral — Logo Presence", category: "Banners", label: "Banner - Jorie 10x5ft (120x60in)", checked: true, status: "Installed/Displayed", owner: "Jake Stachowiak", supportOwner: "Rachel Jones", due: "2026-12-14" },
+              { id: "spi-104", templateName: "Sponsorship Marketing Collateral — Logo Presence", category: "Print Collateral", label: "Flyer 8.5 x 11", checked: false, status: "Ready", owner: "Holly O'Brien", supportOwner: "Rachel Jones", due: "2026-12-17" },
+              { id: "spi-105", templateName: "Sponsorship Digital Collateral Execution", category: "Monthly E-Newsletter", label: "Monthly EN: December", checked: false, status: "Scheduled", owner: "Rachel Jones", supportOwner: "Amanda Woods", due: "2026-12-18" },
+              { id: "spi-106", templateName: "Sponsorship — Rec Team", category: "Recreation Outreach", label: "Day of Shout Outs", checked: false, status: "Not Started", owner: "Brian DeWolf", supportOwner: "Rachel Jones", due: "2026-12-22" }
+            ]
+          },
+          {
+            id: "sp-2",
+            name: "Oak Brook Bank",
+            tier: "Gold Sponsor",
+            owner: SPONSOR_LEAD_NAME,
+            projectId: "proj-concert",
+            notes: "Winter Lights & Concert Gold Sponsor — pavilion signage, digital lobby screens, and social recognition.",
+            items: [
+              { id: "spi-201", templateName: "Sponsorship Marketing Collateral — Logo Presence", category: "Event Extras", label: "Park Signage", checked: false, status: "Ordered", owner: "Rachel Jones", supportOwner: "Holly O'Brien", due: "2026-12-23" },
+              { id: "spi-202", templateName: "Sponsorship Marketing Collateral — Logo Presence", category: "Digital Collateral", label: "Reach Media: Main Lobby", checked: false, status: "In Progress", owner: "Holly O'Brien", supportOwner: "Rachel Jones", due: "2026-12-20" },
+              { id: "spi-203", templateName: "Sponsorship Digital Collateral Execution", category: "Social Media: Facebook", label: "Facebook: December", checked: false, status: "Internal Review", owner: "Rachel Jones", supportOwner: "Amanda Woods", due: "2026-12-21" },
+              { id: "spi-204", templateName: "Sponsorship Digital Collateral Execution", category: "Pioneer E-Blast", label: "Pioneer E-Blast: December", checked: false, status: "Scheduled", owner: "Amanda Woods", supportOwner: "Rachel Jones", due: "2026-12-22" }
+            ]
+          },
+          {
+            id: "sp-3",
+            name: "Community Pediatric Dental",
+            tier: "Community Partner",
+            owner: SPONSOR_LEAD_NAME,
+            projectId: "",
+            notes: "Youth & family event community sponsor (available to link on seasonal recreation events & trails).",
+            items: [
+              { id: "spi-301", templateName: "Sponsorship Marketing Collateral — Logo Presence", category: "Print Collateral", label: "Map", checked: true, status: "Done", owner: "Holly O'Brien", supportOwner: "Rachel Jones", due: "2026-10-18" },
+              { id: "spi-302", templateName: "Sponsorship Marketing Collateral — Logo Presence", category: "Event Extras", label: "A-Frame", checked: true, status: "Installed/Displayed", owner: "Rachel Jones", supportOwner: "Jake Stachowiak", due: "2026-10-20" },
+              { id: "spi-303", templateName: "Sponsorship — Rec Team", category: "Recreation Outreach", label: "Camp - Weekly Email", checked: false, status: "Not Started", owner: "Claire Kent", supportOwner: "Rachel Jones", due: "2027-03-15" },
+              { id: "spi-304", templateName: "Sponsorship — Rec Team", category: "Recreation Outreach", label: "Preschool - Seesaw Outreach", checked: false, status: "Not Started", owner: "Claire Kent", supportOwner: "Rachel Jones", due: "2027-03-18" }
+            ]
+          }
+        ];
+      }
+
+      function subtractDaysIso(isoDate, days) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return "";
+        const [y, m, d] = isoDate.split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        dt.setUTCDate(dt.getUTCDate() - Number(days || 0));
+        return dt.toISOString().slice(0, 10);
+      }
+
+      function addDaysIso(isoDate, days) {
+        return subtractDaysIso(isoDate, -(Number(days || 0)));
+      }
+
+      function computeNotifyDateForLead(targetDate, leadId, customDate) {
+        if (!targetDate) return "";
+        if (leadId === "custom") return customDate || "";
+        const found = PRE_LEAD_OPTIONS.find((o) => o.id === String(leadId));
+        const days = found ? found.days : 14;
+        return subtractDaysIso(targetDate, days);
+      }
+
+      function getLeadTimeLabel(leadId) {
+        const found = PRE_LEAD_OPTIONS.find((o) => o.id === String(leadId));
+        return found ? found.label : "Custom date";
+      }
+
+      function loadSponsorshipData() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_SPONSORS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.templates) && parsed.templates.length > 0 && Array.isArray(parsed.sponsors)) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          // Fallback to defaults
+        }
+        return {
+          templates: buildDefaultSponsorTemplates(),
+          sponsors: buildDefaultSponsors()
+        };
+      }
+
+      function persistSponsorshipData() {
+        try {
+          window.localStorage.setItem(STORAGE_SPONSORS_KEY, JSON.stringify({
+            templates: state.sponsorTemplates,
+            sponsors: state.sponsors
+          }));
+        } catch (err) {
+          // Safe fallback when storage is unavailable
+        }
+      }
+
+      function resetSponsorTemplates() {
+        state.sponsorTemplates = buildDefaultSponsorTemplates();
+        persistSponsorshipData();
+      }
 
       const DEFAULT_DEPT_REQUEST_TYPES = {
         "dept-admin": ["Board / Policy Review", "Contracts & Records", "Executive Support", "General Administration", "Other"],
@@ -603,6 +870,14 @@
         hasUnsavedSettings: false,
         userPrefsMap: {},
         deptRequestTypesMap: {},
+        sponsorTemplates: [],
+        sponsors: [],
+        sponsorSubTab: "packages", // "packages" | "templates"
+        sponsorTemplateFilter: "all",
+        sponsorTemplateSort: "default",
+        sponsorSearch: "",
+        expandedSponsorId: "sp-1",
+        sponsorChecklistSort: "default",
         activeTicketId: null,
         ticketCommentDraft: "",
         ticketCommentInternal: false,
@@ -638,7 +913,10 @@
         deptTaskSort: "due",
         deptOverdueSort: "due",
 
-        adminTab: "hierarchy", // "hierarchy" | "invite" | "request_types" | "rollup" | "tree" | "tickets" | "missing" | "emails"
+        adminTab: "hierarchy", // "hierarchy" | "invite" | "request_types" | "sponsorship" | "rollup" | "tree" | "tickets" | "missing" | "emails"
+        adminProjectScope: "active", // "active" | "past" | "scheduled"
+        managerProjectScope: "active", // "active" | "past" | "scheduled"
+        adminTicketProjectFilter: "all",
         adminHierarchySearch: "",
         adminReqTypeDeptFilter: "all",
         adminReqTypeSearch: "",
@@ -682,8 +960,12 @@
         draftTitle: "",
         draftNotes: "",
         draftProjectId: "",
+        draftSponsorId: "",
         draftDue: "",
         draftPriority: "",
+        draftIsScheduled: false,
+        draftLeadTime: "14",
+        draftNotifyDate: "",
         draftFiles: [],
         formErrors: {},
         lastSubmittedBanner: null,
@@ -779,7 +1061,7 @@
             members: ["Amanda Woods", "Rachel Jones", "Holly O'Brien"],
             roster: [
               { id: "m-mkt-1", name: "Amanda Woods", title: "Superintendent of Marketing & Communications", email: "awoods@obparks.org", status: "Active", isHead: true, accessLevel: "Lead Manager", reportsTo: "Robert Pechous" },
-              { id: "m-mkt-2", name: "Rachel Jones", title: "Corporate & Community Relations", email: "rjones@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Amanda Woods" },
+              { id: "m-mkt-2", name: "Rachel Jones", title: "Corporate & Community Relations (Sponsorship Lead)", email: "rjones@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Amanda Woods" },
               { id: "m-mkt-3", name: "Holly O'Brien", title: "Graphic Designer", email: "holly.obrien@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Amanda Woods" }
             ]
           },
@@ -835,6 +1117,11 @@
             subtitle: "Annual Oak Brook Park District Charity Run & Expo",
             lead: "Robert Pechous",
             targetDate: "2026-12-22",
+            endDate: "2026-12-22",
+            isScheduled: false,
+            notifyDate: "",
+            leadTimeLabel: "",
+            sponsorIds: ["sp-1"],
             tasks: [
               { id: "t-1", deptId: "dept-it", title: "Set up registration Wi-Fi & QR check-in scanners", assignee: "Hlay Aliotte", requester: "Robert Pechous", due: "2026-12-12", status: "In Progress", pct: 65, priority: "High" },
               { id: "t-2", deptId: "dept-it", title: "Set up sponsor check-in tablet & backup Wi-Fi", assignee: "Hlay Aliotte", requester: "Amanda Woods", due: "2026-12-18", status: "Done", pct: 100, priority: "Medium" },
@@ -857,6 +1144,11 @@
             subtitle: "Central Park Pavilion Evening Showcase",
             lead: "Amanda Woods",
             targetDate: "2026-12-30",
+            endDate: "2026-12-30",
+            isScheduled: false,
+            notifyDate: "",
+            leadTimeLabel: "",
+            sponsorIds: ["sp-2"],
             tasks: [
               { id: "c-1", deptId: "dept-it", title: "Set up outdoor sound system & live-stream link", assignee: "Hlay Aliotte", requester: "Amanda Woods", due: "2026-12-26", status: "In Progress", pct: 45, priority: "High" },
               { id: "c-2", deptId: "dept-fac", title: "Inspect pavilion electrical load & heaters", assignee: "Valerie Louthan", requester: "Amanda Woods", due: "2026-12-24", status: "Done", pct: 100, priority: "High" },
@@ -871,17 +1163,46 @@
             subtitle: "Annual Family Trail & Community Event",
             lead: "Amanda Woods",
             targetDate: "2026-10-25",
+            endDate: "2026-10-25",
+            isScheduled: false,
+            notifyDate: "",
+            leadTimeLabel: "",
+            sponsorIds: ["sp-3"],
             tasks: [
               { id: "h-1", deptId: "dept-mkt", title: "Collect sponsor logos & digital collateral package", assignee: "Amanda Woods", requester: "Amanda Woods", due: "2026-10-12", status: "Done", pct: 100, priority: "High" },
-              { id: "h-2", deptId: "dept-mkt", title: "Publish trail map & sponsor spotlight in Monthly eNewsletter", assignee: "Rachel Jones", requester: "Amanda Woods", due: "2026-10-18", status: "In Progress", pct: 70, priority: "Medium" },
-              { id: "h-3", deptId: "dept-rec", title: "Assign trick-or-treat station volunteers & candy inventory", assignee: "Brian DeWolf", requester: "Amanda Woods", due: "2026-10-20", status: "In Progress", pct: 55, priority: "High" },
-              { id: "h-4", deptId: "dept-parks", title: "Set up Central Park trail lighting & directional stakes", assignee: "Jake Stachowiak", requester: "Amanda Woods", due: "2026-10-23", status: "Not Started", pct: 0, priority: "High" },
-              { id: "h-5", deptId: "dept-it", title: "Set up check-in scanners & mobile Wi-Fi at trailhead", assignee: "Hlay Aliotte", requester: "Amanda Woods", due: "2026-10-24", status: "Not Started", pct: 0, priority: "Medium" }
+              { id: "h-2", deptId: "dept-mkt", title: "Publish trail map & sponsor spotlight in Monthly eNewsletter", assignee: "Rachel Jones", requester: "Amanda Woods", due: "2026-10-18", status: "Done", pct: 100, priority: "Medium" },
+              { id: "h-3", deptId: "dept-rec", title: "Assign trick-or-treat station volunteers & candy inventory", assignee: "Brian DeWolf", requester: "Amanda Woods", due: "2026-10-20", status: "Done", pct: 100, priority: "High" },
+              { id: "h-4", deptId: "dept-parks", title: "Set up Central Park trail lighting & directional stakes", assignee: "Jake Stachowiak", requester: "Amanda Woods", due: "2026-10-23", status: "Done", pct: 100, priority: "High" },
+              { id: "h-5", deptId: "dept-it", title: "Set up check-in scanners & mobile Wi-Fi at trailhead", assignee: "Hlay Aliotte", requester: "Amanda Woods", due: "2026-10-24", status: "Done", pct: 100, priority: "Medium" }
+            ]
+          },
+          {
+            id: "proj-egghunt",
+            name: "Spring Egg Hunt & Park Expo 2027",
+            subtitle: "Central Park Family Spring Festival",
+            lead: "Brian DeWolf",
+            targetDate: "2027-03-28",
+            endDate: "2027-03-28",
+            isScheduled: true,
+            notifyDate: "2027-03-07",
+            leadTimeLabel: "3 weeks before",
+            sponsorIds: ["sp-3"],
+            tasks: [
+              { id: "eh-1", deptId: "dept-rec", title: "Coordinate egg hunt zones & volunteer check-in tables", assignee: "Brian DeWolf", requester: "Brian DeWolf", due: "2027-03-24", status: "Not Started", pct: 0, priority: "High" },
+              { id: "eh-2", deptId: "dept-parks", title: "Stake field sections & set up Central Park safety fencing", assignee: "Jake Stachowiak", requester: "Brian DeWolf", due: "2027-03-26", status: "Not Started", pct: 0, priority: "Medium" },
+              { id: "eh-3", deptId: "dept-mkt", title: "Publish Spring Egg Hunt sponsor flyer & Preschool Seesaw outreach", assignee: "Rachel Jones", requester: "Brian DeWolf", due: "2027-03-18", status: "Not Started", pct: 0, priority: "Medium" }
             ]
           }
         ],
 
         tickets: [
+          {
+            id: "REQ-112", title: "Set up Spring Soccer registration tablets & field Wi-Fi", notes: "Scheduled ahead for spring outdoor soccer opening Saturday at Central Park fields.", requestType: "Printer / Network Issue", location: "Central Park / Pavilion", projectId: null, taskId: null, sponsorId: null, deptId: "dept-it", requester: "Brian DeWolf", assignee: "Hlay Aliotte", due: "2027-03-20", status: "Scheduled", isScheduled: true, notifyDate: "2027-02-27", leadTimeLabel: "3 weeks before", priority: "Medium", files: [], createdAt: "Dec 15, 10:15 AM",
+            comments: [],
+            activity: [
+              { id: "act-112-1", time: "Dec 15, 10:15 AM", actor: "Brian DeWolf", type: "opened", text: "Scheduled pre-ticket to auto-open on 2027-02-27 (3 weeks before 2027-03-20)" }
+            ]
+          },
           {
             id: "REQ-111", title: "Install replacement key fob reader at CPW office door", notes: "Staff key fobs intermittently fail on east entrance reader.", requestType: "Key Fob / Door Access", location: "Central Park West (CPW)", projectId: null, taskId: null, deptId: "dept-it", requester: "Brian DeWolf", assignee: "Hlay Aliotte", due: "2026-12-20", status: "Paused", pauseReason: "Waiting on vendor replacement reader", priority: "High", files: [{ name: "cpw-door-reader.jpg", size: "940 KB" }], createdAt: "Dec 13, 11:20 AM",
             comments: [
@@ -963,7 +1284,7 @@
             ]
           },
           {
-            id: "REQ-108", title: "Publish PINK 5K sponsor page on obparks.org", notes: "Include gold/silver sponsor logos and registration button.", requestType: "Website / Social Media", location: "Website / Remote", projectId: "proj-pink5k", taskId: "t-6", deptId: "dept-mkt", requester: "Robert Pechous", assignee: "Amanda Woods", due: "2026-12-17", status: "Done", priority: "High", files: [], createdAt: "Dec 09, 10:05 AM",
+            id: "REQ-108", title: "Publish PINK 5K sponsor page on obparks.org", notes: "Include gold/silver sponsor logos and registration button.", requestType: "Website / Social Media", location: "Website / Remote", projectId: "proj-pink5k", taskId: "t-6", sponsorId: "sp-1", deptId: "dept-mkt", requester: "Robert Pechous", assignee: "Amanda Woods", due: "2026-12-17", status: "Done", priority: "High", files: [], createdAt: "Dec 09, 10:05 AM",
             comments: [
               { id: "cm-108-1", author: "Amanda Woods", role: "Lead Manager", time: "Dec 11, 10:20 AM", text: "Sponsor page and registration button are live on obparks.org.", internal: false, files: [] }
             ],
@@ -986,6 +1307,16 @@
             activity: [
               { id: "act-101-2", time: "Dec 03, 10:05 AM", actor: "Hlay Aliotte", type: "completed", text: "Marked ticket Completed" },
               { id: "act-101-1", time: "Dec 02, 2:10 PM", actor: "Michelle Konrad", type: "opened", text: "Opened ticket and routed to Information Technology (assigned to Hlay Aliotte)" }
+            ]
+          },
+          {
+            id: "REQ-100", title: "Print Halloween Trick or Treat Trail sponsor signage & trail maps", notes: "Trail map sponsor logos and A-frame directional signage printed for Central Park.", requestType: "Marketing Collateral / Flyer", location: "Central Park / Pavilion", projectId: "proj-halloween", taskId: "h-2", sponsorId: "sp-3", deptId: "dept-mkt", requester: "Amanda Woods", assignee: "Rachel Jones", due: "2026-10-20", status: "Done", priority: "Medium", files: [{ name: "halloween-trail-map.pdf", size: "1.4 MB" }], createdAt: "Oct 10, 9:30 AM",
+            comments: [
+              { id: "cm-100-1", author: "Rachel Jones", role: "Manager", time: "Oct 19, 3:10 PM", text: "Sponsor signage and trail maps delivered to Parks & Recreation staging room.", internal: false, files: [] }
+            ],
+            activity: [
+              { id: "act-100-2", time: "Oct 19, 3:10 PM", actor: "Rachel Jones", type: "completed", text: "Marked ticket Completed" },
+              { id: "act-100-1", time: "Oct 10, 9:30 AM", actor: "Amanda Woods", type: "opened", text: "Opened ticket and routed to Marketing & Communications (assigned to Rachel Jones)" }
             ]
           }
         ],
@@ -1362,7 +1693,179 @@
       }
 
       function isOverdue(dueDate, status) {
-        return status !== "Done" && dueDate < TODAY;
+        return status !== "Done" && status !== "Scheduled" && dueDate < TODAY;
+      }
+
+      function getProjectLifecycle(proj) {
+        if (!proj) return "active";
+        if (proj.isScheduled) return "scheduled";
+        const end = proj.endDate || proj.targetDate;
+        if (proj.archived || (end && end < TODAY)) return "past";
+        return "active";
+      }
+
+      function getProjectsByScope(scope) {
+        return state.projects.filter((p) => getProjectLifecycle(p) === scope);
+      }
+
+      function getActiveOpenProjects() {
+        return getProjectsByScope("active");
+      }
+
+      function getSponsor(sponsorId) {
+        return (state.sponsors || []).find((s) => s.id === sponsorId) || null;
+      }
+
+      function calcSponsorStats(sp) {
+        const items = (sp && Array.isArray(sp.items)) ? sp.items : [];
+        const doneCount = items.filter((it) => it.checked || it.status === "Done" || it.status === "Installed/Displayed").length;
+        const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+        return { total: items.length, doneCount, pct };
+      }
+
+      function handleSponsorItemStatusChange(sp, item, newStatus) {
+        if (!sp || !item) return;
+        item.status = newStatus;
+        item.checked = newStatus === "Done" || newStatus === "Installed/Displayed";
+        persistSponsorshipData();
+        const itemLabel = sp.name + " — " + item.label;
+        if (newStatus === "Sponsor Review Needed" || newStatus === "Info Needed") {
+          pushEmailNotification(
+            "Sponsorship Update",
+            SPONSOR_LEAD_NAME + " (Sponsorship Lead)",
+            "[Sponsor] " + newStatus + ": " + itemLabel,
+            "Deliverable status updated to " + newStatus + ". Please follow up.",
+            newStatus
+          );
+        } else if (newStatus === "Internal Review") {
+          pushEmailNotification(
+            "Sponsorship Internal Review",
+            SPONSOR_LEAD_NAME + ", Amanda Woods, Holly O'Brien",
+            "[Sponsor Internal Review] " + itemLabel,
+            "Ready for internal Marketing & Sponsorship review.",
+            "Internal Review Requested"
+          );
+        } else if (newStatus === "Ordered") {
+          pushEmailNotification(
+            "Sponsorship Item Ordered",
+            (item.supportOwner || SPONSOR_LEAD_NAME) + ", " + SPONSOR_LEAD_NAME + " (Sponsorship Lead)",
+            "[Sponsor Ordered] " + itemLabel,
+            "Item has been ordered and is tracked under " + sp.name + ".",
+            "Item Marked Ordered"
+          );
+        } else if (newStatus === "Ready") {
+          pushEmailNotification(
+            "Sponsorship Item Ready",
+            "Amanda Woods (Marketing & Communications), " + SPONSOR_LEAD_NAME,
+            "[Sponsor Ready] " + itemLabel,
+            "Deliverable is ready for placement or deployment.",
+            "Deliverable Ready"
+          );
+        } else if (newStatus === "Installed/Displayed" || newStatus === "Done") {
+          pushEmailNotification(
+            "Sponsorship Completed",
+            SPONSOR_LEAD_NAME + " (Sponsorship Lead)",
+            "[Sponsor Completed] " + itemLabel,
+            "Marked " + newStatus + " by " + getActiveActorName() + ".",
+            item.label + " Completed"
+          );
+        } else {
+          showToast("Status Updated", item.label + " set to " + newStatus + ".");
+        }
+      }
+
+      function activateScheduledTicket(tk) {
+        if (!tk || tk.status !== "Scheduled") return;
+        const dept = getDept(tk.deptId);
+        syncDeptMembers(dept);
+        const actor = getActiveActorName();
+        tk.status = "Not Started";
+        tk.isScheduled = false;
+        if (!tk.assignee) tk.assignee = dept.head;
+        if (tk.projectId && !tk.taskId) {
+          const proj = getProject(tk.projectId);
+          if (proj) {
+            const taskId = "t-" + Date.now();
+            tk.taskId = taskId;
+            proj.tasks.push({
+              id: taskId,
+              deptId: dept.id,
+              title: tk.title,
+              assignee: tk.assignee,
+              requester: tk.requester,
+              due: tk.due,
+              status: "Not Started",
+              pct: 0,
+              priority: tk.priority || "Medium"
+            });
+          }
+        }
+        addTicketActivity(tk, actor, "opened", "Opened scheduled pre-ticket and notified " + dept.name + " (" + dept.head + ")");
+        const sp = tk.sponsorId ? getSponsor(tk.sponsorId) : null;
+        const recipients = dept.head + " (" + dept.name + ")" + (sp ? ", " + SPONSOR_LEAD_NAME + " (Sponsorship)" : "");
+        pushEmailNotification(
+          "Scheduled Ticket Opened",
+          recipients,
+          "[Auto-Opened] " + tk.id + ": " + tk.title,
+          "Scheduled pre-ticket requested by " + tk.requester + " is now open for " + dept.name + " (Due " + tk.due + ").",
+          tk.id + " Opened & Notified"
+        );
+      }
+
+      function activateScheduledProject(proj) {
+        if (!proj || !proj.isScheduled) return;
+        proj.isScheduled = false;
+        const involvedHeads = Array.from(new Set(proj.tasks.map((t) => {
+          const d = getDept(t.deptId);
+          return d.head + " (" + d.name + ")";
+        })));
+        if (Array.isArray(proj.sponsorIds) && proj.sponsorIds.length > 0) {
+          involvedHeads.push(SPONSOR_LEAD_NAME + " (Sponsorship)");
+        }
+        state.adminProjectScope = "active";
+        state.managerProjectScope = "active";
+        state.activeProjectId = proj.id;
+        pushEmailNotification(
+          "Scheduled Project Opened",
+          involvedHeads.join(", ") || proj.lead,
+          "[Project Launched] " + proj.name + " — " + proj.tasks.length + " tasks active",
+          "Scheduled project led by " + proj.lead + " is now active (End Date: " + (proj.endDate || proj.targetDate) + ").",
+          proj.name + " Launched"
+        );
+      }
+
+      function runScheduledAutoOpenSweep(quietIfNone) {
+        let openedCount = 0;
+        let upcomingCount = 0;
+        state.tickets.forEach((tk) => {
+          if (tk.status === "Scheduled") {
+            if (tk.notifyDate && tk.notifyDate <= TODAY) {
+              activateScheduledTicket(tk);
+              openedCount++;
+            } else {
+              upcomingCount++;
+            }
+          }
+        });
+        state.projects.forEach((proj) => {
+          if (proj.isScheduled) {
+            if (proj.notifyDate && proj.notifyDate <= TODAY) {
+              activateScheduledProject(proj);
+              openedCount++;
+            } else {
+              upcomingCount++;
+            }
+          }
+        });
+        if (!quietIfNone && openedCount === 0) {
+          showToast(
+            "No Due Pre-Tickets or Projects Today",
+            upcomingCount > 0
+              ? (upcomingCount + " scheduled item(s) waiting for their upcoming notification dates.")
+              : "No scheduled pre-tickets or pre-projects right now."
+          );
+        }
+        return openedCount;
       }
 
       function getDept(deptId) {
@@ -1498,6 +2001,7 @@
         if (state.portal === "manager") return "Lead Manager";
         return "Admin";
       }
+
       function getVisibleTicketComments(tk) {
         ensureTicketCollections(tk);
         if (state.portal === "team") {
@@ -1570,18 +2074,21 @@
 
       function calcSingleDeptOverall(deptId) {
         const deptTickets = state.tickets.filter((t) => t.deptId === deptId);
-        const allDeptTasks = state.projects.flatMap((p) => p.tasks.filter((t) => t.deptId === deptId));
+        const activeProjIds = new Set(getActiveOpenProjects().map((p) => p.id));
+        const allDeptTasks = state.projects.flatMap((p) => activeProjIds.has(p.id) ? p.tasks.filter((t) => t.deptId === deptId) : []);
         const openTickets = deptTickets.filter((t) => t.status === "Not Started");
         const inProgTickets = deptTickets.filter((t) => t.status === "In Progress");
         const pausedTickets = deptTickets.filter((t) => t.status === "Paused");
+        const scheduledTickets = deptTickets.filter((t) => t.status === "Scheduled");
         const overdueTickets = deptTickets.filter((t) => isOverdue(t.due, t.status));
         const overdueTasks = allDeptTasks.filter((t) => isOverdue(t.due, t.status));
+        const activeTickets = deptTickets.filter((t) => t.status !== "Scheduled");
         const avgPct = allDeptTasks.length
           ? Math.round(allDeptTasks.reduce((a, t) => a + t.pct, 0) / allDeptTasks.length)
-          : (deptTickets.length
-              ? Math.round((deptTickets.filter((t) => t.status === "Done").length / deptTickets.length) * 100)
+          : (activeTickets.length
+              ? Math.round((activeTickets.filter((t) => t.status === "Done").length / activeTickets.length) * 100)
               : 100);
-        return { deptTickets, allDeptTasks, openTickets, inProgTickets, pausedTickets, overdueTickets, overdueTasks, avgPct };
+        return { deptTickets, allDeptTasks, openTickets, inProgTickets, pausedTickets, scheduledTickets, overdueTickets, overdueTasks, avgPct };
       }
 
       function pushEmailNotification(trigger, to, subject, body, toastTitle) {
@@ -1862,6 +2369,12 @@
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'
             },
             {
+              id: "sponsorship",
+              label: "Sponsorship",
+              badge: state.sponsors.length,
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'
+            },
+            {
               id: "overdue",
               label: "Overdue & Alerts",
               badge: overdueCount,
@@ -1895,7 +2408,8 @@
               '<select id="manager-dept-select" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium text-left cursor-pointer truncate">' + mgrOpts + '</select>' +
             '</div>';
         } else {
-          const activeProj = getProject(state.activeProjectId);
+          const activeOpenList = getActiveOpenProjects();
+          const activeProj = activeOpenList.find((p) => p.id === state.activeProjectId) || activeOpenList[0] || getProject(state.activeProjectId);
           const activeStats = calcProjectStats(activeProj);
           const pendingAllInvites = state.departments.reduce((sum, d) => sum + (d.roster || []).filter((m) => m.status === "Invited").length, 0);
           activeKey = state.adminTab;
@@ -1917,6 +2431,12 @@
               label: "Request Types",
               badge: state.departments.reduce((sum, d) => sum + getDeptRequestTypes(d.id).length, 0),
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>'
+            },
+            {
+              id: "sponsorship",
+              label: "Sponsorship",
+              badge: state.sponsors.length,
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'
             },
             {
               id: "rollup",
@@ -1981,14 +2501,19 @@
       }
 
       function renderStatusPill(status) {
-        if (status === "Done") {
-          return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600">Completed</span>';
+        if (status === "Done" || status === "Installed/Displayed") {
+          const label = status === "Installed/Displayed" ? "Installed/Displayed" : "Completed";
+          return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600">' + label + '</span>';
         }
-        if (status === "In Progress") {
-          return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold brand-soft border">In Progress</span>';
+        if (status === "Scheduled") {
+          return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-600 border border-indigo-500/30">Scheduled</span>';
         }
-        if (status === "Paused") {
-          return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600">Paused / Waiting</span>';
+        if (status === "In Progress" || status === "Ordered" || status === "Received" || status === "Ready") {
+          return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold brand-soft border">' + escapeHtml(status) + '</span>';
+        }
+        if (status === "Paused" || status === "Internal Review" || status === "Info Needed" || status === "Sponsor Review Needed") {
+          const label = status === "Paused" ? "Paused / Waiting" : status;
+          return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600">' + escapeHtml(label) + '</span>';
         }
         return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">' + escapeHtml(status) + '</span>';
       }
@@ -2076,8 +2601,60 @@
           const locationOptions = '<option value=""' + (state.draftLocation === "" ? " selected" : "") + '>Select facility or location...</option>' +
             OBP_LOCATIONS.map((loc) => '<option value="' + escapeHtml(loc) + '"' + (state.draftLocation === loc ? " selected" : "") + '>' + escapeHtml(loc) + '</option>').join("");
 
+          const activeProjects = getActiveOpenProjects();
           const projOptions = '<option value=""' + (state.draftProjectId === "" ? " selected" : "") + '>Everyday Request (None)</option>' +
-            state.projects.map((p) => '<option value="' + p.id + '"' + (state.draftProjectId === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + '</option>').join("");
+            activeProjects.map((p) => '<option value="' + p.id + '"' + (state.draftProjectId === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + ' (Ends ' + escapeHtml(p.endDate || p.targetDate) + ')</option>').join("");
+
+          const selectedDraftProj = state.draftProjectId ? getProject(state.draftProjectId) : null;
+          const sponsorOptions = '<option value=""' + (state.draftSponsorId === "" ? " selected" : "") + '>None (Not Sponsor-Related)</option>' +
+            state.sponsors.map((sp) => {
+              const linkedToProj = sp.projectId === state.draftProjectId || (selectedDraftProj && Array.isArray(selectedDraftProj.sponsorIds) && selectedDraftProj.sponsorIds.includes(sp.id));
+              return '<option value="' + escapeHtml(sp.id) + '"' + (state.draftSponsorId === sp.id ? " selected" : "") + '>' +
+                escapeHtml(sp.name + " (" + sp.tier + ")" + (linkedToProj ? " — Linked to selected project" : "")) +
+              '</option>';
+            }).join("");
+
+          const computedNotifyDate = state.draftIsScheduled
+            ? computeNotifyDateForLead(state.draftDue, state.draftLeadTime, state.draftNotifyDate)
+            : "";
+
+          const quickDueBtnsHtml = state.draftIsScheduled
+            ? '<button type="button" data-quick-due="' + addDaysIso(TODAY, 30) + '" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">+1 Month</button>' +
+              '<button type="button" data-quick-due="' + addDaysIso(TODAY, 60) + '" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">+2 Months</button>' +
+              '<button type="button" data-quick-due="' + addDaysIso(TODAY, 90) + '" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">+3 Months</button>'
+            : '<button type="button" data-quick-due="2026-12-15" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">Today</button>' +
+              '<button type="button" data-quick-due="2026-12-18" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">+3 Days</button>' +
+              '<button type="button" data-quick-due="2026-12-22" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">Next Week</button>';
+
+          const scheduleBoxHtml = state.draftIsScheduled
+            ? '<div class="rounded-xl border border-indigo-500/35 bg-indigo-500/10 p-3.5 space-y-2.5">' +
+                '<div class="text-xs font-bold text-indigo-700">Auto-Open &amp; Department Email Schedule</div>' +
+                '<p class="text-xs text-[var(--ink-muted)]">This pre-ticket stays saved quietly until the notification date, then automatically opens and emails the department.</p>' +
+                '<div class="flex flex-wrap gap-1.5">' +
+                  PRE_LEAD_OPTIONS.filter((o) => o.id !== "45").map((o) => {
+                    const active = state.draftLeadTime === o.id;
+                    return (
+                      '<button type="button" data-draft-lead-time="' + o.id + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' +
+                        (active ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink)] hover:bg-[var(--surface-muted)]") + '">' +
+                        escapeHtml(o.label) +
+                      '</button>'
+                    );
+                  }).join("") +
+                '</div>' +
+                (state.draftLeadTime === "custom"
+                  ? '<div>' +
+                      '<label for="draft-notify-date" class="block text-xs font-semibold mb-1">Custom Email &amp; Open Date <span class="text-rose-600">*</span></label>' +
+                      '<input id="draft-notify-date" type="date" value="' + escapeHtml(state.draftNotifyDate) + '" class="w-full sm:w-56 px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                    '</div>'
+                  : "") +
+                '<div class="text-xs font-medium text-[var(--ink)]">' +
+                  (computedNotifyDate
+                    ? 'Auto-opens &amp; sends email notification on: <strong class="text-indigo-700 tabular-nums">' + escapeHtml(computedNotifyDate) + '</strong>'
+                    : '<span class="text-[var(--ink-muted)]">Pick an Needed By Date above to preview when the email notification will send.</span>') +
+                '</div>' +
+                (errs.notifyDate ? '<div class="text-xs text-rose-600 font-medium">' + escapeHtml(errs.notifyDate) + '</div>' : "") +
+              '</div>'
+            : "";
 
           const draftFilesHtml = state.draftFiles.length === 0
             ? ""
@@ -2102,8 +2679,12 @@
               '</div>' +
 
               '<form id="team-ticket-form" novalidate class="rounded-2xl border card-grad p-5 space-y-4 shadow-sm">' +
-                '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]/80 px-3 py-2 text-xs">' +
-                  'Requested by: <strong>' + escapeHtml(state.currentStaff) + '</strong>' +
+                '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]/80 px-3 py-2 text-xs">' +
+                  '<span>Requested by: <strong>' + escapeHtml(state.currentStaff) + '</strong></span>' +
+                  '<div class="flex items-center gap-1 p-0.5 rounded-lg bg-[var(--surface-muted)] border border-[var(--surface-border)]">' +
+                    '<button type="button" data-draft-schedule-mode="now" class="px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ' + (!state.draftIsScheduled ? "brand-grad-bg shadow-sm" : "text-[var(--ink-muted)]") + '">Open Now</button>' +
+                    '<button type="button" data-draft-schedule-mode="later" class="px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ' + (state.draftIsScheduled ? "brand-grad-bg shadow-sm" : "text-[var(--ink-muted)]") + '">Schedule Pre-Ticket</button>' +
+                  '</div>' +
                 '</div>' +
 
                 errorBannerHtml +
@@ -2143,12 +2724,8 @@
                 '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
                   '<div>' +
                     '<div class="flex items-center justify-between gap-1 mb-1">' +
-                      '<label for="draft-due" class="text-xs font-semibold">Needed By Date <span class="text-rose-600">*</span></label>' +
-                      '<div class="flex items-center gap-1">' +
-                        '<button type="button" data-quick-due="2026-12-15" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">Today</button>' +
-                        '<button type="button" data-quick-due="2026-12-18" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">+3 Days</button>' +
-                        '<button type="button" data-quick-due="2026-12-22" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">Next Week</button>' +
-                      '</div>' +
+                      '<label for="draft-due" class="text-xs font-semibold">' + (state.draftIsScheduled ? 'Expected Date Needed' : 'Needed By Date') + ' <span class="text-rose-600">*</span></label>' +
+                      '<div class="flex items-center gap-1">' + quickDueBtnsHtml + '</div>' +
                     '</div>' +
                     '<input id="draft-due" type="date" value="' + escapeHtml(state.draftDue) + '" ' +
                       'class="w-full px-2.5 py-2 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.due ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '" />' +
@@ -2167,9 +2744,17 @@
                   '</div>' +
                 '</div>' +
 
-                '<div>' +
-                  '<label for="draft-project" class="block text-xs font-semibold mb-1">Related Project (Optional)</label>' +
-                  '<select id="draft-project" class="w-full px-2.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' + projOptions + '</select>' +
+                scheduleBoxHtml +
+
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                  '<div>' +
+                    '<label for="draft-project" class="block text-xs font-semibold mb-1">Related Project (Open Projects Only)</label>' +
+                    '<select id="draft-project" class="w-full px-2.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' + projOptions + '</select>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label for="draft-sponsor" class="block text-xs font-semibold mb-1">Sponsor (Optional)</label>' +
+                    '<select id="draft-sponsor" class="w-full px-2.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' + sponsorOptions + '</select>' +
+                  '</div>' +
                 '</div>' +
 
                 '<div>' +
@@ -2189,7 +2774,7 @@
 
                 '<div class="flex flex-wrap items-center justify-end gap-2 pt-1">' +
                   '<button type="button" data-go-team-tab="opened" class="px-4 py-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-semibold cursor-pointer">Cancel</button>' +
-                  '<button type="submit" class="brand-grad-bg px-6 py-2.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Submit Ticket</button>' +
+                  '<button type="submit" class="brand-grad-bg px-6 py-2.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">' + (state.draftIsScheduled ? "Save Scheduled Pre-Ticket" : "Submit Ticket") + '</button>' +
                 '</div>' +
               '</form>' +
             '</div>'
@@ -2238,8 +2823,12 @@
         const bannerHtml = state.lastSubmittedBanner
           ? '<div class="rounded-2xl border card-kpi-grad p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">' +
               '<div class="space-y-0.5">' +
-                '<div class="text-xs font-bold">' + escapeHtml(state.lastSubmittedBanner.reqId) + ' sent to ' + escapeHtml(state.lastSubmittedBanner.deptName) + '!</div>' +
-                '<div class="text-xs kpi-muted">Email notification sent to ' + escapeHtml(state.lastSubmittedBanner.assignee) + ' &amp; ' + escapeHtml(state.lastSubmittedBanner.head) + '.</div>' +
+                '<div class="text-xs font-bold">' + escapeHtml(state.lastSubmittedBanner.reqId) + (state.lastSubmittedBanner.isScheduled ? ' scheduled for ' + escapeHtml(state.lastSubmittedBanner.deptName) + '!' : ' sent to ' + escapeHtml(state.lastSubmittedBanner.deptName) + '!') + '</div>' +
+                '<div class="text-xs kpi-muted">' +
+                  (state.lastSubmittedBanner.isScheduled
+                    ? 'Auto-opens &amp; sends email notification on <strong>' + escapeHtml(state.lastSubmittedBanner.notifyDate) + '</strong>.'
+                    : 'Email notification sent to ' + escapeHtml(state.lastSubmittedBanner.assignee) + ' &amp; ' + escapeHtml(state.lastSubmittedBanner.head) + '.') +
+                '</div>' +
               '</div>' +
               '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
                 '<button type="button" data-open-ticket="' + escapeHtml(state.lastSubmittedBanner.reqId) + '" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">View Ticket Details</button>' +
@@ -2249,11 +2838,13 @@
             '</div>'
           : "";
 
+        const scheduledCount = myOpened.filter((t) => t.status === "Scheduled").length;
         const filterPills = [
           { id: "all", label: "All (" + myOpened.length + ")" },
           { id: "Not Started", label: "Not Started" },
           { id: "In Progress", label: "In Progress" },
           { id: "Paused", label: "Paused" },
+          { id: "Scheduled", label: "Scheduled (" + scheduledCount + ")" },
           { id: "Done", label: "Completed" },
           { id: "overdue", label: "Overdue" }
         ].map((f) => {
@@ -2286,6 +2877,7 @@
           : visibleTickets.map((t) => {
               const dept = getDept(t.deptId);
               const proj = t.projectId ? getProject(t.projectId) : null;
+              const sponsor = t.sponsorId ? getSponsor(t.sponsorId) : null;
               const overdue = isOverdue(t.due, t.status);
               const step = t.status === "Done" ? 3 : (t.status === "In Progress" || t.status === "Paused") ? 2 : 1;
               const publicMsgCount = getVisibleTicketComments(t).length;
@@ -2298,6 +2890,7 @@
               if (t.requestType) metaParts.push(escapeHtml(t.requestType));
               if (t.location) metaParts.push(escapeHtml(t.location));
               if (proj) metaParts.push(escapeHtml(proj.name));
+              if (sponsor) metaParts.push('Sponsor: <strong class="text-[var(--ink)]">' + escapeHtml(sponsor.name) + '</strong>');
 
               return (
                 '<div class="interactive-card rounded-2xl border p-4 space-y-2.5 ' + (overdue ? "card-overdue-grad" : "card-grad") + '">' +
@@ -2314,6 +2907,7 @@
                     '<button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="font-semibold text-sm text-left hover:text-[var(--brand)] hover:underline cursor-pointer">' + escapeHtml(t.title) + '</button>' +
                     (t.notes ? '<p class="text-xs text-[var(--ink-muted)] mt-0.5">' + escapeHtml(t.notes) + '</p>' : "") +
                     (t.status === "Paused" ? '<p class="text-xs text-amber-600 font-medium mt-1">Waiting: ' + escapeHtml(t.pauseReason || "Paused by department") + '</p>' : "") +
+                    (t.status === "Scheduled" ? '<p class="text-xs text-indigo-600 font-medium mt-1">Scheduled Pre-Ticket · Auto-opens &amp; notifies on ' + escapeHtml(t.notifyDate || t.due) + (t.leadTimeLabel ? ' (' + escapeHtml(t.leadTimeLabel) + ')' : "") + '</p>' : "") +
                   '</div>' +
 
                   renderFileChips(t.files) +
@@ -2330,8 +2924,9 @@
                       '<span>' + publicMsgCount + ' message' + (publicMsgCount === 1 ? "" : "s") + '</span>' +
                       (attachCount > 0 ? '<span>' + attachCount + ' file' + (attachCount === 1 ? "" : "s") + '</span>' : "") +
                     '</div>' +
-                    '<div class="flex items-center gap-3">' +
+                    '<div class="flex items-center gap-2">' +
                       '<span class="tabular-nums ' + (overdue ? "text-rose-600 font-semibold" : "") + '">Due ' + escapeHtml(t.due) + '</span>' +
+                      (t.status === "Scheduled" ? '<button type="button" data-activate-scheduled-ticket="' + escapeHtml(t.id) + '" class="btn-press brand-grad-bg px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">Open Now</button>' : "") +
                       '<button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="btn-press px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[var(--ink)] text-xs font-semibold cursor-pointer">View Details →</button>' +
                     '</div>' +
                   '</div>' +
@@ -2599,11 +3194,248 @@
       }
 
       // ====================================
+      // SPONSORSHIP FULFILLMENT & TEMPLATES VIEW
+      // ====================================
+      function renderSponsorshipView() {
+        const totalTemplates = state.sponsorTemplates.length;
+        const totalDeliverables = state.sponsors.reduce((sum, sp) => sum + (sp.items ? sp.items.length : 0), 0);
+        const totalTemplateItems = state.sponsorTemplates.reduce((sum, tpl) => sum + tpl.categories.reduce((cSum, c) => cSum + c.items.length, 0), 0);
+        const staffNames = Array.from(new Set(getAllStaffProfiles().map((s) => s.name)));
+
+        const headerHtml =
+          '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+            '<div>' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<h1 class="text-xl font-bold tracking-tight">Sponsorship Fulfillment &amp; Templates</h1>' +
+                '<span class="text-xs px-2.5 py-0.5 rounded-full brand-soft border font-semibold">Lead: ' + escapeHtml(SPONSOR_LEAD_NAME) + '</span>' +
+              '</div>' +
+              '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Select deliverables from Monday.com fulfillment templates so projects, events, and tickets can link matching sponsors.</p>' +
+            '</div>' +
+            '<button type="button" id="create-sponsor-pkg-btn" class="btn-press brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer self-start shrink-0">+ Create Sponsor Package</button>' +
+          '</div>';
+
+        const kpiHtml =
+          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
+            '<div style="--stagger-i:0" class="interactive-card stagger-in rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
+              '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Active Sponsor Packages</div>' +
+              '<div class="text-2xl font-bold tabular-nums mt-1">' + state.sponsors.length + '</div>' +
+            '</div>' +
+            '<div style="--stagger-i:1" class="interactive-card stagger-in rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
+              '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Template Groups</div>' +
+              '<div class="text-2xl font-bold tabular-nums mt-1">' + totalTemplates + ' <span class="text-xs font-medium text-[var(--ink-muted)] kpi-muted">(' + totalTemplateItems + ' items)</span></div>' +
+            '</div>' +
+            '<div style="--stagger-i:2" class="interactive-card stagger-in rounded-2xl border card-kpi-grad p-4 shadow-sm">' +
+              '<div class="text-xs text-[var(--ink-muted)] kpi-muted">Deliverables Tracked</div>' +
+              '<div class="text-2xl font-bold tabular-nums mt-1">' + totalDeliverables + '</div>' +
+            '</div>' +
+          '</div>';
+
+        const subTabsHtml =
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<button type="button" data-sponsor-subtab="packages" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border transition ' +
+              (state.sponsorSubTab === "packages" ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">Sponsor Packages (' + state.sponsors.length + ')</button>' +
+            '<button type="button" data-sponsor-subtab="templates" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border transition ' +
+              (state.sponsorSubTab === "templates" ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">Fulfillment Templates (' + totalTemplates + ')</button>' +
+          '</div>';
+
+        let bodyHtml = "";
+        if (state.sponsorSubTab === "templates") {
+          const filterPills = '<button type="button" data-tpl-filter="all" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border transition ' +
+            (state.sponsorTemplateFilter === "all" ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">All Templates (' + totalTemplates + ')</button>' +
+            state.sponsorTemplates.map((t) =>
+              '<button type="button" data-tpl-filter="' + escapeHtml(t.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border transition ' +
+                (state.sponsorTemplateFilter === t.id ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
+                escapeHtml(t.name.replace("Sponsorship ", "")) +
+              '</button>'
+            ).join("");
+
+          const visibleTemplates = state.sponsorTemplates.filter((t) => state.sponsorTemplateFilter === "all" || t.id === state.sponsorTemplateFilter);
+          const tplCardsHtml = visibleTemplates.map((tpl) => {
+            const catsHtml = tpl.categories.map((cat) => {
+              let itemsList = cat.items.map((name, origIdx) => ({ name, origIdx }));
+              if (state.sponsorTemplateSort === "az") itemsList.sort((a, b) => a.name.localeCompare(b.name));
+              else if (state.sponsorTemplateSort === "za") itemsList.sort((a, b) => b.name.localeCompare(a.name));
+
+              const chipsHtml = itemsList.length === 0
+                ? '<span class="text-xs text-[var(--ink-muted)]">No items in this category yet.</span>'
+                : itemsList.map(({ name, origIdx }) =>
+                    '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium">' +
+                      '<span>' + escapeHtml(name) + '</span>' +
+                      '<button type="button" data-tpl-remove-item="' + escapeHtml(tpl.id) + '" data-tpl-cat="' + escapeHtml(cat.id) + '" data-tpl-idx="' + origIdx + '" aria-label="Remove template item" class="text-rose-600 hover:bg-rose-500/10 rounded px-1 font-bold cursor-pointer">×</button>' +
+                    '</span>'
+                  ).join("");
+
+              return (
+                '<div class="p-4 border-t border-[var(--surface-border)] space-y-2.5">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                    '<div class="text-xs font-bold">' + escapeHtml(cat.name) + ' <span class="font-normal text-[var(--ink-muted)]">(' + cat.items.length + ')</span></div>' +
+                  '</div>' +
+                  '<div class="flex flex-wrap gap-1.5">' + chipsHtml + '</div>' +
+                  '<form data-tpl-add-item-form="' + escapeHtml(tpl.id) + '" data-tpl-cat="' + escapeHtml(cat.id) + '" class="flex flex-wrap items-center gap-2 pt-1">' +
+                    '<input type="text" name="itemName" placeholder="Add deliverable to ' + escapeHtml(cat.name) + '..." class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                    '<button type="submit" class="btn-press px-3 py-1.5 rounded-xl brand-soft border text-xs font-semibold cursor-pointer">+ Add Item</button>' +
+                  '</form>' +
+                '</div>'
+              );
+            }).join("");
+
+            const tplItemTotal = tpl.categories.reduce((s, c) => s + c.items.length, 0);
+            return (
+              '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
+                '<div class="p-4 flex flex-wrap items-center justify-between gap-3">' +
+                  '<div class="min-w-0">' +
+                    '<div class="font-bold text-sm sm:text-base tracking-tight">' + escapeHtml(tpl.name) + '</div>' +
+                    '<div class="text-xs text-[var(--ink-muted)] mt-0.5">' + escapeHtml(tpl.description || "") + ' · ' + tpl.categories.length + ' groups · ' + tplItemTotal + ' items</div>' +
+                  '</div>' +
+                '</div>' +
+                catsHtml +
+                '<form data-tpl-add-cat-form="' + escapeHtml(tpl.id) + '" class="border-t border-[var(--surface-border)] bg-[var(--surface-muted)]/35 px-4 py-3 flex flex-wrap items-center gap-2">' +
+                  '<input type="text" name="catName" placeholder="Add new category group to ' + escapeHtml(tpl.name) + '..." class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                  '<button type="submit" class="btn-press px-3.5 py-1.5 rounded-xl brand-grad-bg text-xs font-semibold shadow-sm cursor-pointer">+ Add Category</button>' +
+                '</form>' +
+              '</div>'
+            );
+          }).join("");
+
+          bodyHtml =
+            '<div class="space-y-4">' +
+              '<div class="rounded-2xl border card-grad p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">' +
+                '<div class="flex flex-wrap items-center gap-1.5">' + filterPills + '</div>' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<select id="sponsor-tpl-sort" aria-label="Sort template items" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+                    '<option value="default"' + (state.sponsorTemplateSort === "default" ? " selected" : "") + '>Sort: Default Order</option>' +
+                    '<option value="az"' + (state.sponsorTemplateSort === "az" ? " selected" : "") + '>Sort: A–Z</option>' +
+                    '<option value="za"' + (state.sponsorTemplateSort === "za" ? " selected" : "") + '>Sort: Z–A</option>' +
+                  '</select>' +
+                  '<button type="button" id="reset-sponsor-templates-btn" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Reset Defaults</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="space-y-4">' + tplCardsHtml + '</div>' +
+            '</div>';
+        } else {
+          const q = (state.sponsorSearch || "").trim().toLowerCase();
+          const visibleSponsors = state.sponsors.filter((sp) => {
+            if (!q) return true;
+            const proj = sp.projectId ? getProject(sp.projectId) : null;
+            return sp.name.toLowerCase().includes(q) ||
+              (sp.tier || "").toLowerCase().includes(q) ||
+              (sp.notes || "").toLowerCase().includes(q) ||
+              (proj && proj.name.toLowerCase().includes(q)) ||
+              (sp.items || []).some((it) => it.label.toLowerCase().includes(q) || it.category.toLowerCase().includes(q));
+          });
+
+          const cardsHtml = visibleSponsors.length === 0
+            ? '<div class="rounded-2xl border card-grad p-8 text-center space-y-2">' +
+                '<div class="text-sm font-semibold">No sponsor packages found</div>' +
+                '<p class="text-xs text-[var(--ink-muted)]">Create a sponsor package from your fulfillment templates so departments and projects can select it.</p>' +
+              '</div>'
+            : visibleSponsors.map((sp) => {
+                const spStats = calcSponsorStats(sp);
+                const linkedProj = sp.projectId ? state.projects.find((p) => p.id === sp.projectId) : null;
+                const expanded = q ? true : state.expandedSponsorId === sp.id;
+                let items = (sp.items || []).slice();
+                if (state.sponsorChecklistSort === "az") items.sort((a, b) => a.label.localeCompare(b.label));
+                else if (state.sponsorChecklistSort === "za") items.sort((a, b) => b.label.localeCompare(a.label));
+                else if (state.sponsorChecklistSort === "status") items.sort((a, b) => (a.status || "").localeCompare(b.status || ""));
+
+                const rowsHtml = items.length === 0
+                  ? '<div class="px-4 py-4 text-xs text-[var(--ink-muted)]">No deliverables added to this sponsor package yet. Click Edit Requirements or add one below.</div>'
+                  : items.map((it) => {
+                      const statusOpts = SPONSOR_STATUSES.map((st) =>
+                        '<option value="' + escapeHtml(st) + '"' + (it.status === st ? " selected" : "") + '>' + escapeHtml(st) + '</option>'
+                      ).join("");
+                      const ownerOpts = staffNames.map((n) =>
+                        '<option value="' + escapeHtml(n) + '"' + (it.owner === n ? " selected" : "") + '>' + escapeHtml(n) + '</option>'
+                      ).join("");
+                      return (
+                        '<div class="px-4 py-3 border-t border-[var(--surface-border)] bg-[var(--surface-card)]/70 hover:bg-[var(--surface-muted)]/40 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
+                          '<div class="flex items-start gap-3 min-w-0 flex-1">' +
+                            '<input type="checkbox" data-sponsor-item-check="' + escapeHtml(sp.id) + '" data-item-id="' + escapeHtml(it.id) + '"' + (it.checked ? " checked" : "") + ' class="mt-0.5 w-4 h-4 accent-[var(--brand)] cursor-pointer shrink-0" />' +
+                            '<div class="min-w-0">' +
+                              '<div class="text-xs sm:text-sm font-semibold ' + (it.checked ? "line-through text-[var(--ink-muted)]" : "text-[var(--ink)]") + '">' + escapeHtml(it.label) + '</div>' +
+                              '<div class="text-[11px] text-[var(--ink-muted)] mt-0.5">' + escapeHtml(it.category || "Custom") + (it.templateName ? ' · ' + escapeHtml(it.templateName.replace("Sponsorship ", "")) : "") + '</div>' +
+                            '</div>' +
+                          '</div>' +
+                          '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                            '<select data-sponsor-item-status="' + escapeHtml(sp.id) + '" data-item-id="' + escapeHtml(it.id) + '" aria-label="Deliverable status" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + statusOpts + '</select>' +
+                            '<select data-sponsor-item-owner="' + escapeHtml(sp.id) + '" data-item-id="' + escapeHtml(it.id) + '" aria-label="Deliverable owner" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + ownerOpts + '</select>' +
+                            '<input type="date" data-sponsor-item-due="' + escapeHtml(sp.id) + '" data-item-id="' + escapeHtml(it.id) + '" value="' + escapeHtml(it.due || "") + '" aria-label="Deliverable due date" class="px-2 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                            '<button type="button" data-remove-sponsor-item="' + escapeHtml(sp.id) + '" data-item-id="' + escapeHtml(it.id) + '" aria-label="Remove deliverable" class="px-2 py-1 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-bold cursor-pointer">×</button>' +
+                          '</div>' +
+                        '</div>'
+                      );
+                    }).join("");
+
+                return (
+                  '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
+                    '<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+                      '<button type="button" data-toggle-sponsor-card="' + escapeHtml(sp.id) + '" aria-expanded="' + (expanded ? "true" : "false") + '" class="flex items-start gap-3 min-w-0 flex-1 text-left cursor-pointer">' +
+                        '<svg class="w-4 h-4 mt-1 text-[var(--ink-muted)] shrink-0 transition-transform duration-200 ' + (expanded ? "rotate-90" : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>' +
+                        '<div class="min-w-0 space-y-1">' +
+                          '<div class="flex items-center gap-2 flex-wrap">' +
+                            '<span class="font-bold text-sm sm:text-base">' + escapeHtml(sp.name) + '</span>' +
+                            '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold brand-grad-bg">' + escapeHtml(sp.tier) + '</span>' +
+                            (linkedProj
+                              ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium brand-soft border">' + escapeHtml(linkedProj.name) + '</span>'
+                              : '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">Available for any project</span>') +
+                          '</div>' +
+                          '<div class="text-xs text-[var(--ink-muted)]">Sponsorship Lead: <strong class="text-[var(--ink)]">' + escapeHtml(sp.owner || SPONSOR_LEAD_NAME) + '</strong> · ' + spStats.doneCount + '/' + spStats.total + ' deliverables complete (' + spStats.pct + '%)' + (sp.notes ? ' · ' + escapeHtml(sp.notes) : "") + '</div>' +
+                        '</div>' +
+                      '</button>' +
+                      '<div class="flex items-center gap-2 shrink-0">' +
+                        '<div class="hidden sm:flex items-center gap-2">' +
+                          '<div class="w-20 h-1.5 rounded-full bg-[var(--surface-muted)] overflow-hidden"><div class="h-full rounded-full brand-grad-bar" style="width:' + spStats.pct + '%;"></div></div>' +
+                          '<span class="text-xs font-bold tabular-nums w-9 text-right">' + spStats.pct + '%</span>' +
+                        '</div>' +
+                        '<button type="button" data-edit-sponsor="' + escapeHtml(sp.id) + '" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Edit Requirements</button>' +
+                        '<button type="button" data-delete-sponsor="' + escapeHtml(sp.id) + '" class="btn-press px-3 py-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer">Delete</button>' +
+                      '</div>' +
+                    '</div>' +
+                    (expanded
+                      ? rowsHtml +
+                        '<form data-sponsor-quick-add-form="' + escapeHtml(sp.id) + '" class="border-t border-[var(--surface-border)] bg-[var(--surface-muted)]/35 px-4 py-3 flex flex-wrap items-center gap-2">' +
+                          '<input type="text" name="label" placeholder="Add another deliverable to ' + escapeHtml(sp.name) + '..." class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                          '<button type="submit" class="btn-press px-3.5 py-1.5 rounded-xl brand-soft border text-xs font-semibold cursor-pointer">+ Add Deliverable</button>' +
+                        '</form>'
+                      : "") +
+                  '</div>'
+                );
+              }).join("");
+
+          bodyHtml =
+            '<div class="space-y-4">' +
+              '<div class="rounded-2xl border card-grad p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+                '<input id="sponsor-search-input" type="search" value="' + escapeHtml(state.sponsorSearch) + '" placeholder="Search sponsors, tiers, events, or deliverables..." class="w-full sm:w-80 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                '<select id="sponsor-checklist-sort" aria-label="Sort deliverables" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+                  '<option value="default"' + (state.sponsorChecklistSort === "default" ? " selected" : "") + '>Sort Checklist: Default</option>' +
+                  '<option value="az"' + (state.sponsorChecklistSort === "az" ? " selected" : "") + '>Sort Checklist: A–Z</option>' +
+                  '<option value="za"' + (state.sponsorChecklistSort === "za" ? " selected" : "") + '>Sort Checklist: Z–A</option>' +
+                  '<option value="status"' + (state.sponsorChecklistSort === "status" ? " selected" : "") + '>Sort Checklist: Status</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="space-y-4">' + cardsHtml + '</div>' +
+            '</div>';
+        }
+
+        return (
+          '<div class="space-y-5">' +
+            headerHtml +
+            kpiHtml +
+            subTabsHtml +
+            bodyHtml +
+          '</div>'
+        );
+      }
+
+      // ====================================
       // PORTAL 2: MANAGER VIEW (DEPARTMENT HEAD DASHBOARD)
       // ====================================
       function renderManagerPortal() {
         if (state.managerTab === "invite") {
           return renderInvitePage(false);
+        }
+        if (state.managerTab === "sponsorship") {
+          return renderSponsorshipView();
         }
         const dept = getDept(state.selectedDeptId);
         syncDeptMembers(dept);
@@ -2646,6 +3478,7 @@
           const filters = [
             { id: "open", label: "Active" },
             { id: "paused", label: "Paused (" + dStats.pausedTickets.length + ")" },
+            { id: "scheduled", label: "Scheduled (" + dStats.scheduledTickets.length + ")" },
             { id: "overdue", label: "Overdue" },
             { id: "done", label: "Completed" }
           ];
@@ -2658,8 +3491,9 @@
 
           const filteredRaw = dStats.deptTickets.filter((t) => {
             const overdue = isOverdue(t.due, t.status);
-            if (state.deptQueueFilter === "open" && (t.status === "Done" || t.status === "Paused")) return false;
+            if (state.deptQueueFilter === "open" && (t.status === "Done" || t.status === "Paused" || t.status === "Scheduled")) return false;
             if (state.deptQueueFilter === "paused" && t.status !== "Paused") return false;
+            if (state.deptQueueFilter === "scheduled" && t.status !== "Scheduled") return false;
             if (state.deptQueueFilter === "overdue" && !overdue) return false;
             if (state.deptQueueFilter === "done" && t.status !== "Done") return false;
             if (state.deptCategoryFilter !== "all" && t.requestType !== state.deptCategoryFilter) return false;
@@ -2691,6 +3525,7 @@
             ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No ' + escapeHtml(dept.name) + ' tickets match this filter.</div>'
             : filtered.map((t) => {
                 const proj = t.projectId ? getProject(t.projectId) : null;
+                const sponsor = t.sponsorId ? getSponsor(t.sponsorId) : null;
                 const overdue = isOverdue(t.due, t.status);
                 const rosterNames = dept.roster.map((m) => m.name);
                 if (t.assignee && !rosterNames.includes(t.assignee)) rosterNames.push(t.assignee);
@@ -2703,6 +3538,7 @@
                 if (t.requestType) metaParts.push(escapeHtml(t.requestType));
                 if (t.location) metaParts.push(escapeHtml(t.location));
                 if (proj) metaParts.push(escapeHtml(proj.name));
+                if (sponsor) metaParts.push('Sponsor: <strong class="text-[var(--ink)]">' + escapeHtml(sponsor.name) + '</strong>');
 
                 return (
                   '<div class="interactive-card rounded-2xl border card-grad p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">' +
@@ -2716,6 +3552,7 @@
                       '<div><button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="font-semibold text-sm text-left hover:text-[var(--brand)] hover:underline cursor-pointer">' + escapeHtml(t.title) + '</button></div>' +
                       (t.notes ? '<p class="text-xs text-[var(--ink-muted)]">' + escapeHtml(t.notes) + '</p>' : "") +
                       (t.status === "Paused" ? '<p class="text-xs text-amber-600 font-medium">Paused: ' + escapeHtml(t.pauseReason || "Waiting on vendor / additional info") + '</p>' : "") +
+                      (t.status === "Scheduled" ? '<p class="text-xs text-indigo-600 font-medium">Scheduled Pre-Ticket · Auto-opens on ' + escapeHtml(t.notifyDate || t.due) + '</p>' : "") +
                       renderFileChips(t.files) +
                       '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-muted)]">' +
                         '<span>Requested by: <strong class="text-[var(--ink)]">' + escapeHtml(t.requester) + '</strong></span>' +
@@ -2726,18 +3563,20 @@
 
                     '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
                       '<button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Details</button>' +
-                      '<select data-ticket-assignee="' + t.id + '" aria-label="Assign member" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
-                        assigneeOptions +
-                      '</select>' +
-                      ((t.status === "Not Started" || t.status === "Paused")
-                        ? '<button type="button" data-ticket-action="start" data-ticket-id="' + t.id + '" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + (t.status === "Paused" ? "Resume" : "Start Work") + '</button>'
-                        : "") +
-                      ((t.status === "Not Started" || t.status === "In Progress")
-                        ? '<button type="button" data-ticket-action="pause" data-ticket-id="' + t.id + '" class="px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 text-xs font-semibold cursor-pointer">Pause</button>'
-                        : "") +
-                      (t.status !== "Done"
-                        ? '<button type="button" data-ticket-action="done" data-ticket-id="' + t.id + '" class="brand-grad-bg px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Mark Complete</button>'
-                        : '<span class="text-xs text-emerald-600 font-medium px-2">Completed</span>') +
+                      (t.status === "Scheduled"
+                        ? '<button type="button" data-activate-scheduled-ticket="' + escapeHtml(t.id) + '" class="btn-press brand-grad-bg px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Open &amp; Notify Now</button>'
+                        : '<select data-ticket-assignee="' + t.id + '" aria-label="Assign member" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+                            assigneeOptions +
+                          '</select>' +
+                          ((t.status === "Not Started" || t.status === "Paused")
+                            ? '<button type="button" data-ticket-action="start" data-ticket-id="' + t.id + '" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + (t.status === "Paused" ? "Resume" : "Start Work") + '</button>'
+                            : "") +
+                          ((t.status === "Not Started" || t.status === "In Progress")
+                            ? '<button type="button" data-ticket-action="pause" data-ticket-id="' + t.id + '" class="px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 text-xs font-semibold cursor-pointer">Pause</button>'
+                            : "") +
+                          (t.status !== "Done"
+                            ? '<button type="button" data-ticket-action="done" data-ticket-id="' + t.id + '" class="brand-grad-bg px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Mark Complete</button>'
+                            : '<span class="text-xs text-emerald-600 font-medium px-2">Completed</span>')) +
                     '</div>' +
                   '</div>'
                 );
@@ -2986,8 +3825,12 @@
                       '</div>' +
                       '<div class="space-y-1">' +
                         '<h2 class="text-lg font-bold">' + escapeHtml(activeLedProj.name) + '</h2>' +
-                        '<p class="text-xs opacity-90 hero-sub">' + escapeHtml(activeLedProj.subtitle) + ' · Target: ' + escapeHtml(activeLedProj.targetDate) + '</p>' +
-                        '<div class="text-xs opacity-90 hero-sub">Lead: <strong>' + escapeHtml(activeLedProj.lead) + '</strong> · ' + stats.deptStats.length + ' Participating Departments</div>' +
+                        '<p class="text-xs opacity-90 hero-sub">' + escapeHtml(activeLedProj.subtitle) + ' · End Date: ' + escapeHtml(activeLedProj.endDate || activeLedProj.targetDate) + '</p>' +
+                        '<div class="text-xs opacity-90 hero-sub">Lead: <strong>' + escapeHtml(activeLedProj.lead) + '</strong> · ' + stats.deptStats.length + ' Participating Departments' +
+                          (Array.isArray(activeLedProj.sponsorIds) && activeLedProj.sponsorIds.length > 0
+                            ? ' · Sponsors: <strong>' + escapeHtml(activeLedProj.sponsorIds.map((sid) => { const sp = getSponsor(sid); return sp ? sp.name : ""; }).filter(Boolean).join(", ")) + '</strong>'
+                            : "") +
+                        '</div>' +
                       '</div>' +
                     '</div>' +
                   '</div>' +
@@ -2996,12 +3839,27 @@
                 '</div>';
             }
           } else {
-            const projFilterOptions = '<option value="all"' + (state.deptTaskProjectFilter === "all" ? " selected" : "") + '>All Projects</option>' +
-              state.projects.map((p) => '<option value="' + escapeHtml(p.id) + '"' + (state.deptTaskProjectFilter === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + '</option>').join("");
+            const scopedList = getProjectsByScope(state.managerProjectScope);
+            const projFilterOptions = '<option value="all"' + (state.deptTaskProjectFilter === "all" ? " selected" : "") + '>All Projects (' + scopedList.length + ')</option>' +
+              scopedList.map((p) => '<option value="' + escapeHtml(p.id) + '"' + (state.deptTaskProjectFilter === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + '</option>').join("");
 
             const visibleProjects = state.deptTaskProjectFilter === "all"
-              ? state.projects
-              : state.projects.filter((p) => p.id === state.deptTaskProjectFilter);
+              ? scopedList
+              : scopedList.filter((p) => p.id === state.deptTaskProjectFilter);
+
+            const mgrScopeBarHtml =
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                [
+                  { id: "active", label: "Active (" + getProjectsByScope("active").length + ")" },
+                  { id: "past", label: "Past Projects (" + getProjectsByScope("past").length + ")" },
+                  { id: "scheduled", label: "Scheduled (" + getProjectsByScope("scheduled").length + ")" }
+                ].map((sc) =>
+                  '<button type="button" data-mgr-proj-scope="' + sc.id + '" class="px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' +
+                    (state.managerProjectScope === sc.id ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
+                    escapeHtml(sc.label) +
+                  '</button>'
+                ).join("") +
+              '</div>';
 
             const projectGroups = visibleProjects.map((p) => {
               const pTasksRaw = p.tasks.filter((t) => t.deptId === dept.id);
@@ -3061,15 +3919,18 @@
 
             bodyHtml =
               '<div class="space-y-4">' +
-                '<div class="rounded-2xl border card-grad p-3.5 flex flex-wrap items-center gap-2 shadow-sm">' +
-                  '<select id="dept-task-proj-filter" aria-label="Filter by project" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + projFilterOptions + '</select>' +
-                  '<select id="dept-task-sort" aria-label="Sort project tasks" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
-                    '<option value="due"' + (state.deptTaskSort === "due" ? " selected" : "") + '>Sort: Due Date</option>' +
-                    '<option value="pct_asc"' + (state.deptTaskSort === "pct_asc" ? " selected" : "") + '>Sort: Lowest Progress</option>' +
-                    '<option value="pct_desc"' + (state.deptTaskSort === "pct_desc" ? " selected" : "") + '>Sort: Highest Progress</option>' +
-                  '</select>' +
+                '<div class="rounded-2xl border card-grad p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">' +
+                  mgrScopeBarHtml +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<select id="dept-task-proj-filter" aria-label="Filter by project" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + projFilterOptions + '</select>' +
+                    '<select id="dept-task-sort" aria-label="Sort project tasks" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+                      '<option value="due"' + (state.deptTaskSort === "due" ? " selected" : "") + '>Sort: Due Date</option>' +
+                      '<option value="pct_asc"' + (state.deptTaskSort === "pct_asc" ? " selected" : "") + '>Sort: Lowest Progress</option>' +
+                      '<option value="pct_desc"' + (state.deptTaskSort === "pct_desc" ? " selected" : "") + '>Sort: Highest Progress</option>' +
+                    '</select>' +
+                  '</div>' +
                 '</div>' +
-                '<div class="space-y-4">' + projectGroups + '</div>' +
+                '<div class="space-y-4">' + (projectGroups || '<div class="rounded-2xl border card-grad p-6 text-center text-xs text-[var(--ink-muted)]">No projects in this lifecycle view.</div>') + '</div>' +
               '</div>';
           }
 
@@ -3136,12 +3997,16 @@
           '</div>'
         );
       }
+
       // ====================================
       // PORTAL 3: ADMIN VIEW (FULL ORGANIZATION CONTROL)
       // ====================================
       function renderAdminPortal() {
         if (state.adminTab === "invite") {
           return renderInvitePage(true);
+        }
+        if (state.adminTab === "sponsorship") {
+          return renderSponsorshipView();
         }
         if (state.adminTab === "request_types") {
           const allDetails = state.departments.map((d) => ({
@@ -3280,8 +4145,13 @@
             '</div>'
           );
         }
-        const project = getProject(state.activeProjectId);
-        const stats = calcProjectStats(project);
+        const activeProjectsList = getProjectsByScope("active");
+        const pastProjectsList = getProjectsByScope("past");
+        const scheduledProjectsList = getProjectsByScope("scheduled");
+        const scopedProjects = getProjectsByScope(state.adminProjectScope);
+        const project = scopedProjects.find((p) => p.id === state.activeProjectId) || scopedProjects[0] || null;
+        if (project) state.activeProjectId = project.id;
+        const stats = project ? calcProjectStats(project) : { deptStats: [], overallPct: 0, overdueTasks: [], missingTasks: [] };
 
         if (state.adminTab === "hierarchy") {
           state.departments.forEach(syncDeptMembers);
@@ -3505,8 +4375,22 @@
           );
         }
 
-        const projectTabsHtml = state.projects.map((p) => {
-          const active = p.id === project.id;
+        const projectScopeBarHtml =
+          '<div class="flex flex-wrap items-center gap-1.5">' +
+            [
+              { id: "active", label: "Active Projects (" + activeProjectsList.length + ")" },
+              { id: "past", label: "Past Projects (" + pastProjectsList.length + ")" },
+              { id: "scheduled", label: "Scheduled Pre-Projects (" + scheduledProjectsList.length + ")" }
+            ].map((sc) =>
+              '<button type="button" data-admin-proj-scope="' + sc.id + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border transition ' +
+                (state.adminProjectScope === sc.id ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
+                escapeHtml(sc.label) +
+              '</button>'
+            ).join("") +
+          '</div>';
+
+        const projectTabsHtml = scopedProjects.map((p) => {
+          const active = project && p.id === project.id;
           return (
             '<button type="button" data-project-id="' + p.id + '" ' +
             'class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer border ' +
@@ -3517,29 +4401,47 @@
         }).join("");
 
         const projectTopBar = (showAddTask, showEditProject) =>
-          '<div class="flex flex-wrap items-center justify-between gap-3">' +
-            '<div class="flex flex-wrap items-center gap-2">' + projectTabsHtml + '</div>' +
-            '<div class="flex flex-wrap items-center gap-2">' +
-              '<button type="button" id="open-new-project-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer inline-flex items-center gap-1.5">' +
-                '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
-                'New Project' +
-              '</button>' +
-              (showEditProject
-                ? '<button type="button" id="open-edit-project-btn" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Edit Project</button>' +
-                  (state.projects.length > 1
-                    ? '<button type="button" id="delete-project-btn" class="px-3.5 py-2 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer">Delete Project</button>'
-                    : "")
-                : "") +
-              (showAddTask
-                ? '<button type="button" id="open-add-task-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold shadow-sm cursor-pointer inline-flex items-center gap-1.5">' +
-                    '+ Add Task to ' + escapeHtml(project.name) +
-                  '</button>'
-                : "") +
+          '<div class="space-y-2.5">' +
+            projectScopeBarHtml +
+            '<div class="flex flex-wrap items-center justify-between gap-3">' +
+              '<div class="flex flex-wrap items-center gap-2">' + projectTabsHtml + '</div>' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<button type="button" id="open-new-project-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer inline-flex items-center gap-1.5">' +
+                  '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+                  'New Project' +
+                '</button>' +
+                (showEditProject && project
+                  ? '<button type="button" id="open-edit-project-btn" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Edit Project</button>' +
+                    (state.projects.length > 1
+                      ? '<button type="button" id="delete-project-btn" class="px-3.5 py-2 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer">Delete Project</button>'
+                      : "")
+                  : "") +
+                (showAddTask && project
+                  ? '<button type="button" id="open-add-task-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold shadow-sm cursor-pointer inline-flex items-center gap-1.5">' +
+                      '+ Add Task to ' + escapeHtml(project.name) +
+                    '</button>'
+                  : "") +
+              '</div>' +
             '</div>' +
           '</div>';
 
+        if (!project && (state.adminTab === "rollup" || state.adminTab === "tree" || state.adminTab === "missing")) {
+          return (
+            '<div class="space-y-6">' +
+              projectTopBar(false, false) +
+              '<div class="rounded-2xl border card-grad p-8 text-center space-y-3">' +
+                '<div class="text-base font-bold">No projects in this view</div>' +
+                '<p class="text-xs text-[var(--ink-muted)] max-w-md mx-auto">Switch tabs above or create a new active or scheduled pre-project.</p>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
         if (state.adminTab === "rollup") {
-          const openLinkedTickets = state.tickets.filter((t) => t.projectId === project.id && t.status !== "Done").length;
+          const projLifecycle = getProjectLifecycle(project);
+          const linkedProjTickets = state.tickets.filter((t) => t.projectId === project.id);
+          const openLinkedTickets = linkedProjTickets.filter((t) => t.status !== "Done").length;
+          const projSponsors = (project.sponsorIds || []).map(getSponsor).filter(Boolean);
           const radius = 40;
           const circumference = 2 * Math.PI * radius;
           const offset = circumference - (stats.overallPct / 100) * circumference;
@@ -3567,9 +4469,67 @@
             '</button>'
           ).join("");
 
+          const sponsorsStripHtml = projSponsors.length === 0
+            ? ""
+            : '<div class="space-y-2.5">' +
+                '<div class="text-xs font-semibold text-[var(--ink-muted)] uppercase tracking-wider">Linked Sponsors (' + projSponsors.length + ')</div>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' +
+                  projSponsors.map((sp) => {
+                    const spSt = calcSponsorStats(sp);
+                    return (
+                      '<div class="rounded-xl border card-grad p-3.5 space-y-2">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                          '<span class="font-bold text-xs truncate">' + escapeHtml(sp.name) + '</span>' +
+                          '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold brand-soft border shrink-0">' + escapeHtml(sp.tier) + '</span>' +
+                        '</div>' +
+                        '<div class="text-[11px] text-[var(--ink-muted)]">Lead: <strong class="text-[var(--ink)]">' + escapeHtml(sp.owner || SPONSOR_LEAD_NAME) + '</strong> · ' + spSt.doneCount + '/' + spSt.total + ' deliverables (' + spSt.pct + '%)</div>' +
+                        '<button type="button" data-open-sponsorship="' + escapeHtml(sp.id) + '" class="btn-press text-[11px] font-semibold text-[var(--brand)] hover:underline cursor-pointer">Manage in Sponsorship →</button>' +
+                      '</div>'
+                    );
+                  }).join("") +
+                '</div>' +
+              '</div>';
+
+          const scheduledBannerHtml = projLifecycle === "scheduled"
+            ? '<div class="rounded-2xl border border-indigo-500/35 bg-indigo-500/10 p-4 flex flex-wrap items-center justify-between gap-3">' +
+                '<div class="text-xs text-indigo-700 space-y-0.5">' +
+                  '<div class="font-bold">Scheduled Pre-Project — Not Yet Active</div>' +
+                  '<div>Auto-opens &amp; emails participating departments on <strong class="tabular-nums">' + escapeHtml(project.notifyDate || (project.endDate || project.targetDate)) + '</strong>' + (project.leadTimeLabel ? ' (' + escapeHtml(project.leadTimeLabel) + ')' : "") + '.</div>' +
+                '</div>' +
+                '<button type="button" data-activate-scheduled-proj="' + escapeHtml(project.id) + '" class="btn-press brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer shrink-0">Launch &amp; Notify Departments Now</button>' +
+              '</div>'
+            : "";
+
+          const pastTicketsHtml = projLifecycle === "past"
+            ? '<div class="space-y-2.5">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                  '<div class="text-xs font-semibold text-[var(--ink-muted)] uppercase tracking-wider">Past Project Tickets (' + linkedProjTickets.length + ')</div>' +
+                  '<button type="button" data-view-past-project-tickets="' + escapeHtml(project.id) + '" class="btn-press text-xs font-semibold text-[var(--brand)] hover:underline cursor-pointer">Open All Tickets Filtered to ' + escapeHtml(project.name) + ' →</button>' +
+                '</div>' +
+                (linkedProjTickets.length === 0
+                  ? '<div class="rounded-xl border border-dashed border-[var(--surface-border)] p-4 text-xs text-[var(--ink-muted)]">No individual tickets were linked to this past project.</div>'
+                  : '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]/75 divide-y divide-[var(--surface-border)]">' +
+                      linkedProjTickets.map((tk) =>
+                        '<div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2">' +
+                          '<div class="min-w-0">' +
+                            '<div class="flex items-center gap-2 flex-wrap">' +
+                              renderStatusPill(tk.status) +
+                              '<span class="font-mono text-xs font-semibold">' + escapeHtml(tk.id) + '</span>' +
+                              '<button type="button" data-open-ticket="' + escapeHtml(tk.id) + '" class="text-xs sm:text-sm font-semibold hover:text-[var(--brand)] hover:underline cursor-pointer text-left">' + escapeHtml(tk.title) + '</button>' +
+                            '</div>' +
+                            '<div class="text-xs text-[var(--ink-muted)] mt-0.5">' + escapeHtml(getDept(tk.deptId).name) + ' · Assigned: ' + escapeHtml(tk.assignee) + ' · Due ' + escapeHtml(tk.due) + '</div>' +
+                          '</div>' +
+                          '<button type="button" data-open-ticket="' + escapeHtml(tk.id) + '" class="btn-press px-3 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-semibold cursor-pointer">View Ticket →</button>' +
+                        '</div>'
+                      ).join("") +
+                    '</div>') +
+              '</div>'
+            : "";
+
           return (
             '<div class="space-y-6">' +
               projectTopBar(false, true) +
+              scheduledBannerHtml +
               '<div class="rounded-2xl border card-grad p-5 shadow-sm space-y-5">' +
                 '<div class="rounded-2xl border card-hero-grad p-5 flex flex-col md:flex-row md:items-center justify-between gap-5">' +
                   '<div class="flex items-center gap-4">' +
@@ -3588,8 +4548,10 @@
                       '<div class="flex items-center gap-2 flex-wrap">' +
                         '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(project.name) + '</h1>' +
                         '<span class="text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Lead: ' + escapeHtml(project.lead) + '</span>' +
+                        (projLifecycle === "past" ? '<span class="text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Past Project</span>' : "") +
+                        (projLifecycle === "scheduled" ? '<span class="text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Scheduled Pre-Project</span>' : "") +
                       '</div>' +
-                      '<p class="text-xs opacity-90 hero-sub">' + escapeHtml(project.subtitle) + ' · Target Date: <span class="tabular-nums font-semibold">' + escapeHtml(project.targetDate) + '</span></p>' +
+                      '<p class="text-xs opacity-90 hero-sub">' + escapeHtml(project.subtitle) + ' · End Date: <span class="tabular-nums font-semibold">' + escapeHtml(project.endDate || project.targetDate) + '</span></p>' +
                       '<p class="text-xs opacity-85 hero-sub">Select any department below to view or update its tasks.</p>' +
                     '</div>' +
                   '</div>' +
@@ -3626,6 +4588,9 @@
                   '</div>' +
                   '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">' + deptStripHtml + '</div>' +
                 '</div>' +
+
+                sponsorsStripHtml +
+                pastTicketsHtml +
 
                 '<div class="pt-3 border-t border-[var(--surface-border)] flex flex-wrap items-center justify-end gap-2">' +
                   '<button type="button" data-go-admin-tab="missing" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Review Missing &amp; Overdue (' + stats.missingTasks.length + ') →</button>' +
@@ -3763,15 +4728,27 @@
         }
 
         if (state.adminTab === "tickets") {
-          const openCount = state.tickets.filter((t) => t.status !== "Done").length;
+          const openCount = state.tickets.filter((t) => t.status !== "Done" && t.status !== "Scheduled").length;
+          const scheduledTicketCount = state.tickets.filter((t) => t.status === "Scheduled").length;
           const deptFilterOpts = '<option value="all"' + (state.adminTicketDeptFilter === "all" ? " selected" : "") + '>All Departments</option>' +
             state.departments.map((d) => '<option value="' + escapeHtml(d.id) + '"' + (state.adminTicketDeptFilter === d.id ? " selected" : "") + '>' + escapeHtml(d.name) + '</option>').join("");
+
+          const projFilterOpts =
+            '<option value="all"' + (state.adminTicketProjectFilter === "all" ? " selected" : "") + '>All Projects &amp; Requests</option>' +
+            '<option value="__active__"' + (state.adminTicketProjectFilter === "__active__" ? " selected" : "") + '>Active Projects Only</option>' +
+            '<option value="__past__"' + (state.adminTicketProjectFilter === "__past__" ? " selected" : "") + '>Past Projects Only</option>' +
+            state.projects.map((p) => {
+              const lc = getProjectLifecycle(p);
+              const tag = lc === "past" ? " (Past)" : lc === "scheduled" ? " (Scheduled)" : "";
+              return '<option value="' + escapeHtml(p.id) + '"' + (state.adminTicketProjectFilter === p.id ? " selected" : "") + '>' + escapeHtml(p.name + tag) + '</option>';
+            }).join("");
 
           const statusPills = [
             { id: "all", label: "All (" + state.tickets.length + ")" },
             { id: "Not Started", label: "Not Started" },
             { id: "In Progress", label: "In Progress" },
             { id: "Paused", label: "Paused" },
+            { id: "Scheduled", label: "Scheduled (" + scheduledTicketCount + ")" },
             { id: "Done", label: "Completed" },
             { id: "overdue", label: "Overdue" }
           ].map((f) => {
@@ -3789,6 +4766,15 @@
           const filteredRaw = state.tickets.filter((t) => {
             const overdue = isOverdue(t.due, t.status);
             if (state.adminTicketDeptFilter !== "all" && t.deptId !== state.adminTicketDeptFilter) return false;
+            if (state.adminTicketProjectFilter === "__active__") {
+              const p = t.projectId ? state.projects.find((pr) => pr.id === t.projectId) : null;
+              if (!p || getProjectLifecycle(p) !== "active") return false;
+            } else if (state.adminTicketProjectFilter === "__past__") {
+              const p = t.projectId ? state.projects.find((pr) => pr.id === t.projectId) : null;
+              if (!p || getProjectLifecycle(p) !== "past") return false;
+            } else if (state.adminTicketProjectFilter !== "all") {
+              if (t.projectId !== state.adminTicketProjectFilter) return false;
+            }
             if (state.adminTicketStatusFilter === "overdue" && !overdue) return false;
             else if (state.adminTicketStatusFilter !== "all" && state.adminTicketStatusFilter !== "overdue" && t.status !== state.adminTicketStatusFilter) return false;
             if (q) {
@@ -3810,6 +4796,8 @@
                 const dept = getDept(t.deptId);
                 syncDeptMembers(dept);
                 const proj = t.projectId ? getProject(t.projectId) : null;
+                const projLc = proj ? getProjectLifecycle(proj) : "";
+                const sponsor = t.sponsorId ? getSponsor(t.sponsorId) : null;
                 const overdue = isOverdue(t.due, t.status);
                 const rosterNames = dept.roster.map((m) => m.name);
                 if (t.assignee && !rosterNames.includes(t.assignee)) rosterNames.push(t.assignee);
@@ -3824,7 +4812,8 @@
                 const metaParts = ['<span class="font-mono font-semibold text-[var(--ink)]">' + escapeHtml(t.id) + '</span>'];
                 if (t.requestType) metaParts.push(escapeHtml(t.requestType));
                 if (t.location) metaParts.push(escapeHtml(t.location));
-                if (proj) metaParts.push(escapeHtml(proj.name));
+                if (proj) metaParts.push(escapeHtml(proj.name) + (projLc === "past" ? " (Past)" : ""));
+                if (sponsor) metaParts.push('Sponsor: <strong class="text-[var(--ink)]">' + escapeHtml(sponsor.name) + '</strong>');
                 const msgCount = getVisibleTicketComments(t).length;
 
                 const ticketMoreMenu = renderMoreMenu(
@@ -3850,6 +4839,7 @@
                         '</div>' +
                         '<div><button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="font-semibold text-sm text-left hover:text-[var(--brand)] hover:underline cursor-pointer">' + escapeHtml(t.title) + '</button></div>' +
                         (t.notes ? '<p class="text-xs text-[var(--ink-muted)]">' + escapeHtml(t.notes) + '</p>' : "") +
+                        (t.status === "Scheduled" ? '<p class="text-xs text-indigo-600 font-medium">Scheduled Pre-Ticket · Auto-opens &amp; notifies on ' + escapeHtml(t.notifyDate || t.due) + (t.leadTimeLabel ? ' (' + escapeHtml(t.leadTimeLabel) + ')' : "") + '</p>' : "") +
                         renderFileChips(t.files) +
                         '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-muted)]">' +
                           '<span>Requested by: <strong class="text-[var(--ink)]">' + escapeHtml(t.requester) + '</strong></span>' +
@@ -3861,13 +4851,15 @@
                       '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
                         '<button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Details</button>' +
                         '<select data-admin-ticket-dept="' + t.id + '" aria-label="Route department" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + deptOpts + '</select>' +
-                        '<select data-ticket-assignee="' + t.id + '" aria-label="Assign member" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + assigneeOpts + '</select>' +
-                        ((t.status === "Not Started" || t.status === "Paused")
-                          ? '<button type="button" data-ticket-action="start" data-ticket-id="' + t.id + '" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + (t.status === "Paused" ? "Resume" : "Start") + '</button>'
-                          : "") +
-                        (t.status !== "Done"
-                          ? '<button type="button" data-ticket-action="done" data-ticket-id="' + t.id + '" class="btn-press brand-grad-bg px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Complete</button>'
-                          : "") +
+                        (t.status === "Scheduled"
+                          ? '<button type="button" data-activate-scheduled-ticket="' + escapeHtml(t.id) + '" class="btn-press brand-grad-bg px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Open &amp; Notify Now</button>'
+                          : '<select data-ticket-assignee="' + t.id + '" aria-label="Assign member" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + assigneeOpts + '</select>' +
+                            ((t.status === "Not Started" || t.status === "Paused")
+                              ? '<button type="button" data-ticket-action="start" data-ticket-id="' + t.id + '" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + (t.status === "Paused" ? "Resume" : "Start") + '</button>'
+                              : "") +
+                            (t.status !== "Done"
+                              ? '<button type="button" data-ticket-action="done" data-ticket-id="' + t.id + '" class="btn-press brand-grad-bg px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Complete</button>'
+                              : "")) +
                         ticketMoreMenu +
                       '</div>' +
                     '</div>' +
@@ -3880,7 +4872,7 @@
               '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
                 '<div>' +
                   '<h1 class="text-xl font-bold tracking-tight">All Organization Tickets</h1>' +
-                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">' + state.tickets.length + ' total · ' + openCount + ' open across all departments. Reassign departments, update owners, or edit any ticket.</p>' +
+                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">' + state.tickets.length + ' total · ' + openCount + ' open · ' + scheduledTicketCount + ' scheduled. Filter by department or active/past project.</p>' +
                 '</div>' +
               '</div>' +
               '<div class="rounded-2xl border card-grad p-3.5 shadow-sm space-y-3">' +
@@ -3890,6 +4882,7 @@
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--surface-border)]">' +
                   '<select id="admin-ticket-dept-filter" aria-label="Filter by department" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + deptFilterOpts + '</select>' +
+                  '<select id="admin-ticket-project-filter" aria-label="Filter by project" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + projFilterOpts + '</select>' +
                   '<select id="admin-ticket-sort" aria-label="Sort all tickets" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
                     '<option value="due"' + (state.adminTicketSort === "due" ? " selected" : "") + '>Sort: Due Date</option>' +
                     '<option value="priority"' + (state.adminTicketSort === "priority" ? " selected" : "") + '>Sort: Highest Priority</option>' +
@@ -4022,6 +5015,7 @@
               '<div class="flex flex-wrap items-center gap-2 self-start">' +
                 (unreadCount > 0 ? '<button type="button" id="mark-all-read-btn" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Mark All Read</button>' : "") +
                 (state.emailLog.length > 0 ? '<button type="button" id="clear-all-notifications-btn" class="btn-press px-3.5 py-2 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer">Clear All</button>' : "") +
+                '<button type="button" id="check-scheduled-btn" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Check Scheduled Auto-Opens</button>' +
                 '<button type="button" id="simulate-overdue-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Send Overdue Reminders</button>' +
               '</div>' +
             '</div>' +
@@ -4045,6 +5039,7 @@
         const dept = getDept(ticket.deptId);
         syncDeptMembers(dept);
         const proj = ticket.projectId ? getProject(ticket.projectId) : null;
+        const ticketSponsor = ticket.sponsorId ? getSponsor(ticket.sponsorId) : null;
         const overdue = isOverdue(ticket.due, ticket.status);
         const canManage = state.portal === "manager" || state.portal === "admin";
         const canRouteDept = state.portal === "admin";
@@ -4275,6 +5270,12 @@
                   (ticket.status === "Paused"
                     ? '<div class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-700 font-medium">Paused / Waiting: ' + escapeHtml(ticket.pauseReason || "Waiting on vendor / additional info") + '</div>'
                     : "") +
+                  (ticket.status === "Scheduled"
+                    ? '<div class="rounded-xl border border-indigo-500/35 bg-indigo-500/10 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-700">' +
+                        '<div><strong>Scheduled Pre-Ticket</strong> · Expected: <strong class="tabular-nums">' + escapeHtml(ticket.due) + '</strong> · Auto-opens &amp; notifies department on <strong class="tabular-nums">' + escapeHtml(ticket.notifyDate || ticket.due) + '</strong>' + (ticket.leadTimeLabel ? ' (' + escapeHtml(ticket.leadTimeLabel) + ')' : "") + '</div>' +
+                        '<button type="button" data-activate-scheduled-ticket="' + escapeHtml(ticket.id) + '" class="btn-press brand-grad-bg px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Open &amp; Notify Now</button>' +
+                      '</div>'
+                    : "") +
 
                   '<div class="space-y-1.5 pt-1">' +
                     '<div class="grid grid-cols-3 gap-2">' +
@@ -4341,6 +5342,7 @@
                       '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)]">Facility / Location</span><strong class="text-right">' + escapeHtml(ticket.location || "—") + '</strong></div>' +
                       '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)]">Needed By</span><strong class="tabular-nums text-right ' + (overdue ? "text-rose-600" : "") + '">' + escapeHtml(ticket.due) + (overdue ? " (Overdue)" : "") + '</strong></div>' +
                       '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)]">Related Project</span><strong class="text-right">' + escapeHtml(proj ? proj.name : "Everyday Request") + '</strong></div>' +
+                      (ticketSponsor ? '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)]">Sponsor</span><strong class="text-right">' + escapeHtml(ticketSponsor.name) + ' (' + escapeHtml(SPONSOR_LEAD_NAME) + ')</strong></div>' : "") +
                       '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)]">Created</span><strong class="text-right">' + escapeHtml(ticket.createdAt || "—") + '</strong></div>' +
                     '</div>' +
                   '</div>' +
@@ -4651,6 +5653,7 @@
           }
         );
       }
+
       function openNewProjectModal(defaultLead, defaultDeptId) {
         const leadOptions = Array.from(new Set(getAllStaffProfiles().map((s) => s.name).concat(state.departments.map((d) => d.head))));
         const draft = {
@@ -4658,6 +5661,10 @@
           subtitle: "",
           lead: defaultLead || "Robert Pechous",
           targetDate: "2027-06-18",
+          isScheduled: false,
+          leadTime: "21",
+          notifyDate: "",
+          sponsorIds: [],
           selectedDepts: {},
           errors: []
         };
@@ -4733,13 +5740,57 @@
             ? ""
             : '<div class="rounded-xl border border-rose-500/50 bg-rose-500/10 p-3 text-xs text-rose-600 font-medium">Please complete: ' + escapeHtml(draft.errors.join(", ")) + '</div>';
 
+          const npNotifyDate = draft.isScheduled ? computeNotifyDateForLead(draft.targetDate, draft.leadTime, draft.notifyDate) : "";
+          const npScheduleHtml = draft.isScheduled
+            ? '<div class="rounded-xl border border-indigo-500/35 bg-indigo-500/10 p-3 space-y-2">' +
+                '<div class="text-xs font-bold text-indigo-700">Auto-Open &amp; Notify Participating Departments</div>' +
+                '<div class="flex flex-wrap gap-1.5">' +
+                  PRE_LEAD_OPTIONS.filter((o) => o.id !== "7").map((o) =>
+                    '<button type="button" data-np-lead-time="' + o.id + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer ' +
+                      (draft.leadTime === o.id ? "brand-grad-bg border-transparent" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink)]") + '">' +
+                      escapeHtml(o.label) +
+                    '</button>'
+                  ).join("") +
+                '</div>' +
+                (draft.leadTime === "custom"
+                  ? '<input id="np-notify-date" type="date" value="' + escapeHtml(draft.notifyDate) + '" class="w-full sm:w-52 px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />'
+                  : "") +
+                '<div class="text-xs text-[var(--ink)]">Auto-opens &amp; sends emails on: <strong class="text-indigo-700 tabular-nums">' + escapeHtml(npNotifyDate || "Select an End Date") + '</strong></div>' +
+              '</div>'
+            : "";
+
+          const sponsorsBoxHtml = state.sponsors.length === 0
+            ? '<div class="text-xs text-[var(--ink-muted)]">No sponsors created yet. Manage sponsors in the Sponsorship tab anytime.</div>'
+            : '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+                state.sponsors.map((sp) => {
+                  const on = draft.sponsorIds.includes(sp.id);
+                  return (
+                    '<label class="flex items-start gap-2 rounded-xl border p-2.5 cursor-pointer transition ' +
+                      (on ? "brand-soft border-[var(--brand-border)]" : "border-[var(--surface-border)] bg-[var(--surface-muted)]/40") + '">' +
+                      '<input type="checkbox" data-np-sponsor="' + escapeHtml(sp.id) + '"' + (on ? " checked" : "") + ' class="mt-0.5 w-3.5 h-3.5 accent-[var(--brand)] shrink-0" />' +
+                      '<div class="min-w-0">' +
+                        '<div class="text-xs font-bold truncate">' + escapeHtml(sp.name) + '</div>' +
+                        '<div class="text-[11px] text-[var(--ink-muted)] truncate">' + escapeHtml(sp.tier) + ' · ' + (sp.items ? sp.items.length : 0) + ' deliverable(s)</div>' +
+                      '</div>' +
+                    '</label>'
+                  );
+                }).join("") +
+              '</div>';
+
           document.getElementById("modal-body").innerHTML =
             '<form id="new-project-form" novalidate class="space-y-4">' +
               '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border card-kpi-grad p-3">' +
-                '<div class="text-xs"><strong class="block">New Cross-Department Project</strong><span class="text-[var(--ink-muted)] kpi-muted">Bring in any departments and assign initial tasks.</span></div>' +
+                '<div class="text-xs"><strong class="block">New Cross-Department Project</strong><span class="text-[var(--ink-muted)] kpi-muted">Bring in departments, link optional sponsors, and set end date.</span></div>' +
                 '<button type="button" id="np-load-template" class="px-3 py-1.5 rounded-lg bg-[var(--surface-card)] text-[var(--ink)] border border-[var(--surface-border)] text-xs font-semibold cursor-pointer shrink-0">Use Event Template</button>' +
               '</div>' +
               errHtml +
+              '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/40 px-3 py-2 text-xs">' +
+                '<span class="font-semibold">Project Timing:</span>' +
+                '<div class="flex items-center gap-1 p-0.5 rounded-lg bg-[var(--surface-card)] border border-[var(--surface-border)]">' +
+                  '<button type="button" data-np-schedule-mode="now" class="px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ' + (!draft.isScheduled ? "brand-grad-bg shadow-sm" : "text-[var(--ink-muted)]") + '">Launch Now (Active)</button>' +
+                  '<button type="button" data-np-schedule-mode="later" class="px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer ' + (draft.isScheduled ? "brand-grad-bg shadow-sm" : "text-[var(--ink-muted)]") + '">Schedule Pre-Project</button>' +
+                '</div>' +
+              '</div>' +
               '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
                 '<div>' +
                   '<label class="block text-xs font-semibold mb-1">Project Name <span class="text-rose-600">*</span></label>' +
@@ -4756,9 +5807,16 @@
                   '<select id="np-lead" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' + leadSelectHtml + '</select>' +
                 '</div>' +
                 '<div>' +
-                  '<label class="block text-xs font-semibold mb-1">Target Date <span class="text-rose-600">*</span></label>' +
+                  '<label class="block text-xs font-semibold mb-1">Project End Date <span class="text-rose-600">*</span></label>' +
                   '<input id="np-date" type="date" value="' + escapeHtml(draft.targetDate) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
+                  '<div class="text-[11px] text-[var(--ink-muted)] mt-0.5">Moves to Past Projects automatically after this end date.</div>' +
                 '</div>' +
+              '</div>' +
+              npScheduleHtml +
+              '<div>' +
+                '<div class="text-xs font-semibold mb-1">Sponsors Applying to This Project (Optional)</div>' +
+                '<p class="text-[11px] text-[var(--ink-muted)] mb-1.5">Leave unchecked if this project has no sponsors. Manage sponsor templates with ' + escapeHtml(SPONSOR_LEAD_NAME) + ' in Sponsorship.</p>' +
+                sponsorsBoxHtml +
               '</div>' +
               '<div>' +
                 '<div class="text-xs font-semibold mb-1.5">1. Select Participating Departments <span class="text-rose-600">*</span></div>' +
@@ -4773,7 +5831,7 @@
               '</div>' +
               '<div class="flex justify-end gap-2 pt-2">' +
                 '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
-                '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">Create Project &amp; Notify Managers</button>' +
+                '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">' + (draft.isScheduled ? "Save Scheduled Pre-Project" : "Create Project & Notify Managers") + '</button>' +
               '</div>' +
             '</form>';
 
@@ -4801,7 +5859,31 @@
           document.getElementById("np-name").addEventListener("input", (e) => { draft.name = e.target.value; });
           document.getElementById("np-subtitle").addEventListener("input", (e) => { draft.subtitle = e.target.value; });
           document.getElementById("np-lead").addEventListener("change", (e) => { draft.lead = e.target.value; });
-          document.getElementById("np-date").addEventListener("change", (e) => { draft.targetDate = e.target.value; });
+          document.getElementById("np-date").addEventListener("change", (e) => { draft.targetDate = e.target.value; if (draft.isScheduled) renderModalContent(); });
+          document.querySelectorAll("[data-np-schedule-mode]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              draft.isScheduled = btn.getAttribute("data-np-schedule-mode") === "later";
+              renderModalContent();
+            });
+          });
+          document.querySelectorAll("[data-np-lead-time]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              draft.leadTime = btn.getAttribute("data-np-lead-time");
+              renderModalContent();
+            });
+          });
+          const npNotifyInput = document.getElementById("np-notify-date");
+          if (npNotifyInput) npNotifyInput.addEventListener("change", (e) => { draft.notifyDate = e.target.value; renderModalContent(); });
+          document.querySelectorAll("[data-np-sponsor]").forEach((chk) => {
+            chk.addEventListener("change", () => {
+              const sid = chk.getAttribute("data-np-sponsor");
+              if (chk.checked) {
+                if (!draft.sponsorIds.includes(sid)) draft.sponsorIds.push(sid);
+              } else {
+                draft.sponsorIds = draft.sponsorIds.filter((id) => id !== sid);
+              }
+            });
+          });
 
           document.querySelectorAll("[data-np-toggle-dept]").forEach((btn) => {
             btn.addEventListener("click", () => {
@@ -4856,8 +5938,10 @@
             const errs = [];
             if (!draft.name.trim()) errs.push("Project Name");
             if (!draft.lead) errs.push("Project Lead");
-            if (!draft.targetDate) errs.push("Target Date");
+            if (!draft.targetDate) errs.push("Project End Date");
             if (Object.keys(draft.selectedDepts).length === 0) errs.push("At least 1 Department");
+            const computedNotify = draft.isScheduled ? computeNotifyDateForLead(draft.targetDate, draft.leadTime, draft.notifyDate) : "";
+            if (draft.isScheduled && !computedNotify) errs.push("Notification Date");
             if (errs.length > 0) {
               draft.errors = errs;
               showToast("Missing Project Details", "Please fill in: " + errs.join(", "), "error");
@@ -4888,32 +5972,55 @@
               });
             });
 
-            state.projects.push({
+            const newProj = {
               id: projId,
               name: draft.name.trim(),
               subtitle: draft.subtitle.trim() || "Oak Brook Park District Cross-Department Project",
               lead: draft.lead,
               targetDate: draft.targetDate,
+              endDate: draft.targetDate,
+              isScheduled: !!draft.isScheduled,
+              notifyDate: computedNotify,
+              leadTimeLabel: draft.isScheduled ? getLeadTimeLabel(draft.leadTime) : "",
+              sponsorIds: draft.sponsorIds.slice(),
               tasks
+            };
+            state.projects.push(newProj);
+            newProj.sponsorIds.forEach((sid) => {
+              const sp = getSponsor(sid);
+              if (sp && !sp.projectId) sp.projectId = projId;
             });
+            persistSponsorshipData();
 
+            const lifecycle = getProjectLifecycle(newProj);
             if (state.portal === "manager") {
               state.managerTab = "projects";
-              state.managerProjectView = "led_projects";
-              state.managerLedProjectId = projId;
+              if (newProj.isScheduled) {
+                state.managerProjectScope = "scheduled";
+                state.managerProjectView = "dept_tasks";
+              } else {
+                state.managerProjectView = "led_projects";
+                state.managerLedProjectId = projId;
+              }
             } else {
+              state.adminProjectScope = lifecycle;
               state.activeProjectId = projId;
               state.mgrDeptFilter = "all";
               state.mgrStatusFilter = "all";
             }
 
-            pushEmailNotification(
-              "New Project Created",
-              notifiedHeads.join(", "),
-              "[New Project] " + draft.name.trim() + " — " + tasks.length + " tasks assigned",
-              "Project Lead " + draft.lead + " created the project across " + notifiedHeads.length + " department(s).",
-              draft.name.trim() + " Created"
-            );
+            if (newProj.isScheduled) {
+              showToast(newProj.name + " Scheduled", "Will auto-open and notify departments on " + computedNotify + ".");
+            } else {
+              if (newProj.sponsorIds.length > 0) notifiedHeads.push(SPONSOR_LEAD_NAME + " (Sponsorship)");
+              pushEmailNotification(
+                "New Project Created",
+                notifiedHeads.join(", "),
+                "[New Project] " + newProj.name + " — " + tasks.length + " tasks assigned",
+                "Project Lead " + draft.lead + " created the project across " + notifiedHeads.length + " team(s).",
+                newProj.name + " Created"
+              );
+            }
             closeModal();
             render();
           });
@@ -5364,6 +6471,21 @@
       function openEditProjectModal(projectId) {
         const project = getProject(projectId);
         const leadOptions = Array.from(new Set(getAllStaffProfiles().map((s) => s.name).concat(state.departments.map((d) => d.head))));
+        const epSponsorIds = Array.isArray(project.sponsorIds) ? project.sponsorIds : [];
+        const epSponsorsHtml = state.sponsors.length === 0
+          ? '<div class="text-xs text-[var(--ink-muted)]">No sponsors configured yet.</div>'
+          : '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+              state.sponsors.map((sp) => {
+                const checked = epSponsorIds.includes(sp.id);
+                return (
+                  '<label class="flex items-center gap-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/40 px-3 py-2 text-xs cursor-pointer">' +
+                    '<input type="checkbox" name="sponsorIds" value="' + escapeHtml(sp.id) + '"' + (checked ? " checked" : "") + ' class="w-3.5 h-3.5 accent-[var(--brand)] shrink-0" />' +
+                    '<span class="truncate font-medium">' + escapeHtml(sp.name + " (" + sp.tier + ")") + '</span>' +
+                  '</label>'
+                );
+              }).join("") +
+            '</div>';
+
         openModal(
           "Edit Project — " + project.name,
           '<form id="edit-project-form" class="space-y-4">' +
@@ -5383,9 +6505,19 @@
                 '</select>' +
               '</div>' +
               '<div>' +
-                '<label class="block text-xs font-medium mb-1">Target Date *</label>' +
-                '<input name="targetDate" type="date" required value="' + escapeHtml(project.targetDate) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
+                '<label class="block text-xs font-medium mb-1">Project End Date *</label>' +
+                '<input name="targetDate" type="date" required value="' + escapeHtml(project.endDate || project.targetDate) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
               '</div>' +
+            '</div>' +
+            (project.isScheduled
+              ? '<div>' +
+                  '<label class="block text-xs font-medium mb-1">Scheduled Notification Date</label>' +
+                  '<input name="notifyDate" type="date" value="' + escapeHtml(project.notifyDate || "") + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
+                '</div>'
+              : "") +
+            '<div>' +
+              '<div class="text-xs font-medium mb-1.5">Sponsors (Optional)</div>' +
+              epSponsorsHtml +
             '</div>' +
             '<div class="flex justify-end gap-2 pt-2">' +
               '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
@@ -5400,7 +6532,14 @@
               project.name = String(fd.get("name") || "").trim();
               project.subtitle = String(fd.get("subtitle") || "").trim();
               project.lead = String(fd.get("lead") || "");
-              project.targetDate = String(fd.get("targetDate") || project.targetDate);
+              const endVal = String(fd.get("targetDate") || project.targetDate);
+              project.targetDate = endVal;
+              project.endDate = endVal;
+              if (project.isScheduled && fd.get("notifyDate")) {
+                project.notifyDate = String(fd.get("notifyDate"));
+              }
+              project.sponsorIds = fd.getAll("sponsorIds").map(String);
+              state.adminProjectScope = getProjectLifecycle(project);
               showToast("Project Updated", project.name + " saved.");
               closeModal();
               render();
@@ -5670,7 +6809,544 @@
         );
       }
 
+      function openSponsorPackageModal(editSponsorId) {
+        const existing = editSponsorId ? getSponsor(editSponsorId) : null;
+        const selectedMap = new Map();
+        if (existing && Array.isArray(existing.items)) {
+          existing.items.forEach((it) => {
+            selectedMap.set((it.category + "::" + it.label).toLowerCase(), { ...it });
+          });
+        }
+        const draft = {
+          name: existing ? existing.name : "",
+          tier: existing ? existing.tier : SPONSOR_TIERS[1],
+          projectId: existing ? (existing.projectId || "") : "",
+          notes: existing ? (existing.notes || "") : "",
+          tplFilter: "all",
+          search: "",
+          sort: "default",
+          err: ""
+        };
+        const projectOpts = [{ id: "", name: "Standalone — Available to link on any Project, Event, or Ticket" }]
+          .concat(state.projects.filter((p) => getProjectLifecycle(p) !== "past"));
+
+        function renderSponsorModal() {
+          const tplPills = '<button type="button" data-spm-tpl="all" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer ' +
+            (draft.tplFilter === "all" ? "brand-grad-bg border-transparent" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)]") + '">All Templates</button>' +
+            state.sponsorTemplates.map((t) =>
+              '<button type="button" data-spm-tpl="' + escapeHtml(t.id) + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer ' +
+                (draft.tplFilter === t.id ? "brand-grad-bg border-transparent" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)]") + '">' +
+                escapeHtml(t.name.replace("Sponsorship ", "")) +
+              '</button>'
+            ).join("");
+
+          const q = draft.search.trim().toLowerCase();
+          const sectionsHtml = state.sponsorTemplates
+            .filter((t) => draft.tplFilter === "all" || t.id === draft.tplFilter)
+            .map((tpl) => {
+              const catsHtml = tpl.categories.map((cat) => {
+                let items = cat.items.filter((it) => !q || it.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q));
+                if (draft.sort === "az") items = items.slice().sort((a, b) => a.localeCompare(b));
+                else if (draft.sort === "za") items = items.slice().sort((a, b) => b.localeCompare(a));
+                else if (draft.sort === "checked") {
+                  items = items.slice().sort((a, b) => {
+                    const aOn = selectedMap.has((cat.name + "::" + a).toLowerCase()) ? 0 : 1;
+                    const bOn = selectedMap.has((cat.name + "::" + b).toLowerCase()) ? 0 : 1;
+                    return (aOn - bOn) || a.localeCompare(b);
+                  });
+                }
+                if (q && items.length === 0) return "";
+                const checkedCount = cat.items.filter((it) => selectedMap.has((cat.name + "::" + it).toLowerCase())).length;
+
+                return (
+                  '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]/70 p-3 space-y-2">' +
+                    '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                      '<div class="text-xs font-bold">' + escapeHtml(cat.name) + ' <span class="font-normal text-[var(--ink-muted)]">(' + checkedCount + '/' + cat.items.length + ' selected)</span></div>' +
+                      '<button type="button" data-spm-toggle-cat="' + escapeHtml(tpl.id) + '" data-spm-cat="' + escapeHtml(cat.id) + '" class="text-[11px] font-semibold px-2 py-0.5 rounded-lg brand-soft border cursor-pointer">' +
+                        (checkedCount === cat.items.length && cat.items.length > 0 ? "Clear Group" : "Select All") +
+                      '</button>' +
+                    '</div>' +
+                    '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">' +
+                      items.map((label) => {
+                        const key = (cat.name + "::" + label).toLowerCase();
+                        const on = selectedMap.has(key);
+                        return (
+                          '<label class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-[var(--surface-muted)]/60 cursor-pointer text-xs">' +
+                            '<input type="checkbox" data-spm-item-key="' + escapeHtml(key) + '" data-spm-tpl-name="' + escapeHtml(tpl.name) + '" data-spm-cat-name="' + escapeHtml(cat.name) + '" data-spm-label="' + escapeHtml(label) + '"' + (on ? " checked" : "") + ' class="w-3.5 h-3.5 accent-[var(--brand)] shrink-0" />' +
+                            '<span class="truncate">' + escapeHtml(label) + '</span>' +
+                          '</label>'
+                        );
+                      }).join("") +
+                    '</div>' +
+                    '<div class="flex items-center gap-1.5 pt-1">' +
+                      '<input type="text" data-spm-custom-input="' + escapeHtml(cat.id) + '" placeholder="Add custom item to ' + escapeHtml(cat.name) + '..." class="flex-1 px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                      '<button type="button" data-spm-add-custom="' + escapeHtml(tpl.id) + '" data-spm-cat="' + escapeHtml(cat.id) + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">+ Add</button>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).filter(Boolean).join("");
+
+              if (!catsHtml) return "";
+              return (
+                '<div class="space-y-2">' +
+                  '<div class="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">' + escapeHtml(tpl.name) + '</div>' +
+                  catsHtml +
+                '</div>'
+              );
+            }).filter(Boolean).join("");
+
+          document.getElementById("modal-body").innerHTML =
+            '<form id="sponsor-package-form" novalidate class="space-y-4">' +
+              (draft.err ? '<div class="rounded-xl border border-rose-500/50 bg-rose-500/10 p-2.5 text-xs text-rose-600 font-medium">' + escapeHtml(draft.err) + '</div>' : "") +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                '<div>' +
+                  '<label class="block text-xs font-semibold mb-1">Sponsor Name *</label>' +
+                  '<input id="spm-name" value="' + escapeHtml(draft.name) + '" placeholder="e.g., Endeavor Health or Local Business" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-xs font-semibold mb-1">Sponsorship Tier</label>' +
+                  '<select id="spm-tier" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                    SPONSOR_TIERS.map((t) => '<option value="' + escapeHtml(t) + '"' + (draft.tier === t ? " selected" : "") + '>' + escapeHtml(t) + '</option>').join("") +
+                  '</select>' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                '<div>' +
+                  '<label class="block text-xs font-semibold mb-1">Target Event / Project (Optional)</label>' +
+                  '<select id="spm-project" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                    projectOpts.map((p) => '<option value="' + escapeHtml(p.id) + '"' + (draft.projectId === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + '</option>').join("") +
+                  '</select>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-xs font-semibold mb-1">Sponsorship Owner</label>' +
+                  '<div class="px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 text-xs font-semibold">' + escapeHtml(SPONSOR_LEAD_NAME) + ' (Corporate &amp; Community Relations)</div>' +
+                '</div>' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-semibold mb-1">Sponsor Notes / Asset Instructions</label>' +
+                '<input id="spm-notes" value="' + escapeHtml(draft.notes) + '" placeholder="Logo colors, booth requirements, placement notes..." class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
+              '</div>' +
+              '<div class="pt-2 border-t border-[var(--surface-border)] space-y-2.5">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                  '<div class="text-xs font-bold">Select Deliverables from Templates <span class="ml-1 px-2 py-0.5 rounded-full brand-soft border text-[11px] tabular-nums">' + selectedMap.size + ' selected</span></div>' +
+                  '<select id="spm-sort" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+                    '<option value="default"' + (draft.sort === "default" ? " selected" : "") + '>Sort: Default</option>' +
+                    '<option value="az"' + (draft.sort === "az" ? " selected" : "") + '>Sort: A–Z</option>' +
+                    '<option value="za"' + (draft.sort === "za" ? " selected" : "") + '>Sort: Z–A</option>' +
+                    '<option value="checked"' + (draft.sort === "checked" ? " selected" : "") + '>Sort: Selected First</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-1.5">' + tplPills + '</div>' +
+                '<input id="spm-search" type="search" value="' + escapeHtml(draft.search) + '" placeholder="Filter deliverables (e.g., Banner, Flyer, Facebook, Cap)..." class="w-full px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
+                '<div class="max-h-72 overflow-y-auto space-y-3 pr-1">' + (sectionsHtml || '<div class="text-xs text-[var(--ink-muted)] p-3 text-center">No template items match your filter.</div>') + '</div>' +
+              '</div>' +
+              '<div class="flex justify-end gap-2 pt-2 border-t border-[var(--surface-border)]">' +
+                '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
+                '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">' + (existing ? "Save Sponsor Package" : "Create Sponsor Package") + '</button>' +
+              '</div>' +
+            '</form>';
+
+          bindSponsorModal();
+        }
+
+        function bindSponsorModal() {
+          document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+          document.getElementById("spm-name").addEventListener("input", (e) => { draft.name = e.target.value; });
+          document.getElementById("spm-tier").addEventListener("change", (e) => { draft.tier = e.target.value; });
+          document.getElementById("spm-project").addEventListener("change", (e) => { draft.projectId = e.target.value; });
+          document.getElementById("spm-notes").addEventListener("input", (e) => { draft.notes = e.target.value; });
+          document.getElementById("spm-sort").addEventListener("change", (e) => {
+            draft.sort = e.target.value;
+            renderSponsorModal();
+          });
+          document.getElementById("spm-search").addEventListener("input", (e) => {
+            draft.search = e.target.value;
+            const pos = e.target.selectionStart;
+            renderSponsorModal();
+            const ref = document.getElementById("spm-search");
+            if (ref) { ref.focus(); ref.setSelectionRange(pos, pos); }
+          });
+
+          document.querySelectorAll("[data-spm-tpl]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              draft.tplFilter = btn.getAttribute("data-spm-tpl");
+              renderSponsorModal();
+            });
+          });
+
+          document.querySelectorAll("[data-spm-item-key]").forEach((chk) => {
+            chk.addEventListener("change", () => {
+              const key = chk.getAttribute("data-spm-item-key");
+              if (chk.checked) {
+                const label = chk.getAttribute("data-spm-label");
+                const category = chk.getAttribute("data-spm-cat-name");
+                const templateName = chk.getAttribute("data-spm-tpl-name");
+                if (!selectedMap.has(key)) {
+                  selectedMap.set(key, {
+                    id: "spi-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+                    templateName,
+                    category,
+                    label,
+                    checked: false,
+                    status: "Not Started",
+                    owner: SPONSOR_LEAD_NAME,
+                    supportOwner: "Amanda Woods",
+                    due: (draft.projectId ? (getProject(draft.projectId).endDate || getProject(draft.projectId).targetDate) : "") || addDaysIso(TODAY, 14)
+                  });
+                }
+              } else {
+                selectedMap.delete(key);
+              }
+              renderSponsorModal();
+            });
+          });
+
+          document.querySelectorAll("[data-spm-toggle-cat]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const tpl = state.sponsorTemplates.find((t) => t.id === btn.getAttribute("data-spm-tpl") || t.id === btn.getAttribute("data-spm-toggle-cat"));
+              const cat = tpl && tpl.categories.find((c) => c.id === btn.getAttribute("data-spm-cat"));
+              if (!cat) return;
+              const allOn = cat.items.every((label) => selectedMap.has((cat.name + "::" + label).toLowerCase()));
+              cat.items.forEach((label) => {
+                const key = (cat.name + "::" + label).toLowerCase();
+                if (allOn) {
+                  selectedMap.delete(key);
+                } else if (!selectedMap.has(key)) {
+                  selectedMap.set(key, {
+                    id: "spi-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+                    templateName: tpl.name,
+                    category: cat.name,
+                    label,
+                    checked: false,
+                    status: "Not Started",
+                    owner: SPONSOR_LEAD_NAME,
+                    supportOwner: "Amanda Woods",
+                    due: (draft.projectId ? (getProject(draft.projectId).endDate || getProject(draft.projectId).targetDate) : "") || addDaysIso(TODAY, 14)
+                  });
+                }
+              });
+              renderSponsorModal();
+            });
+          });
+
+          document.querySelectorAll("[data-spm-add-custom]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const tplId = btn.getAttribute("data-spm-add-custom");
+              const catId = btn.getAttribute("data-spm-cat");
+              const inp = document.querySelector('[data-spm-custom-input="' + catId + '"]');
+              const val = String((inp && inp.value) || "").trim();
+              if (!val) return;
+              const tpl = state.sponsorTemplates.find((t) => t.id === tplId);
+              const cat = tpl && tpl.categories.find((c) => c.id === catId);
+              if (!cat) return;
+              if (!cat.items.some((x) => x.toLowerCase() === val.toLowerCase())) {
+                cat.items.push(val);
+                persistSponsorshipData();
+              }
+              const key = (cat.name + "::" + val).toLowerCase();
+              selectedMap.set(key, {
+                id: "spi-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+                templateName: tpl.name,
+                category: cat.name,
+                label: val,
+                checked: false,
+                status: "Not Started",
+                owner: SPONSOR_LEAD_NAME,
+                supportOwner: "Amanda Woods",
+                due: addDaysIso(TODAY, 14)
+              });
+              renderSponsorModal();
+            });
+          });
+
+          document.getElementById("sponsor-package-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (!draft.name.trim()) {
+              draft.err = "Enter a Sponsor Name.";
+              renderSponsorModal();
+              return;
+            }
+            const items = Array.from(selectedMap.values());
+            if (existing) {
+              const prevProjId = existing.projectId;
+              existing.name = draft.name.trim();
+              existing.tier = draft.tier;
+              existing.projectId = draft.projectId;
+              existing.notes = draft.notes.trim();
+              existing.items = items;
+              if (prevProjId && prevProjId !== existing.projectId) {
+                const oldP = state.projects.find((p) => p.id === prevProjId);
+                if (oldP && Array.isArray(oldP.sponsorIds)) oldP.sponsorIds = oldP.sponsorIds.filter((id) => id !== existing.id);
+              }
+              if (existing.projectId) {
+                const newP = getProject(existing.projectId);
+                if (newP) {
+                  if (!Array.isArray(newP.sponsorIds)) newP.sponsorIds = [];
+                  if (!newP.sponsorIds.includes(existing.id)) newP.sponsorIds.push(existing.id);
+                }
+              }
+              state.expandedSponsorId = existing.id;
+              persistSponsorshipData();
+              showToast("Sponsor Updated", existing.name + " saved with " + items.length + " deliverable(s).");
+            } else {
+              const newSp = {
+                id: "sp-" + Date.now(),
+                name: draft.name.trim(),
+                tier: draft.tier,
+                owner: SPONSOR_LEAD_NAME,
+                projectId: draft.projectId,
+                notes: draft.notes.trim(),
+                items
+              };
+              state.sponsors.unshift(newSp);
+              if (newSp.projectId) {
+                const p = getProject(newSp.projectId);
+                if (p) {
+                  if (!Array.isArray(p.sponsorIds)) p.sponsorIds = [];
+                  if (!p.sponsorIds.includes(newSp.id)) p.sponsorIds.push(newSp.id);
+                }
+              }
+              state.expandedSponsorId = newSp.id;
+              state.sponsorSubTab = "packages";
+              persistSponsorshipData();
+              pushEmailNotification(
+                "Sponsor Package Created",
+                SPONSOR_LEAD_NAME + " (Sponsorship Lead)",
+                "[Sponsor Created] " + newSp.name + " (" + newSp.tier + ")",
+                "Created with " + items.length + " deliverable(s). Available for projects, events, and tickets.",
+                newSp.name + " Saved"
+              );
+            }
+            closeModal();
+            render();
+          });
+        }
+
+        openModal(existing ? ("Edit Sponsor — " + existing.name) : "Create Sponsor Package", "", renderSponsorModal);
+      }
+
       function bindViewEvents() {
+        const createSponsorBtn = document.getElementById("create-sponsor-pkg-btn");
+        if (createSponsorBtn) createSponsorBtn.addEventListener("click", () => openSponsorPackageModal(null));
+
+        document.querySelectorAll("[data-sponsor-subtab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.sponsorSubTab = btn.getAttribute("data-sponsor-subtab");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-open-sponsorship]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const spId = btn.getAttribute("data-open-sponsorship");
+            if (spId) state.expandedSponsorId = spId;
+            state.sponsorSubTab = "packages";
+            if (state.portal === "manager") state.managerTab = "sponsorship";
+            else { state.portal = "admin"; state.adminTab = "sponsorship"; }
+            render();
+          });
+        });
+
+        const spSearchInput = document.getElementById("sponsor-search-input");
+        if (spSearchInput) {
+          spSearchInput.addEventListener("input", () => {
+            state.sponsorSearch = spSearchInput.value;
+            const pos = spSearchInput.selectionStart;
+            render();
+            const ref = document.getElementById("sponsor-search-input");
+            if (ref) { ref.focus(); ref.setSelectionRange(pos, pos); }
+          });
+        }
+
+        const spChecklistSort = document.getElementById("sponsor-checklist-sort");
+        if (spChecklistSort) {
+          spChecklistSort.addEventListener("change", () => {
+            state.sponsorChecklistSort = spChecklistSort.value;
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-toggle-sponsor-card]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-toggle-sponsor-card");
+            state.expandedSponsorId = state.expandedSponsorId === id ? "" : id;
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-edit-sponsor]").forEach((btn) => {
+          btn.addEventListener("click", () => openSponsorPackageModal(btn.getAttribute("data-edit-sponsor")));
+        });
+
+        document.querySelectorAll("[data-delete-sponsor]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const spId = btn.getAttribute("data-delete-sponsor");
+            const sp = getSponsor(spId);
+            state.sponsors = state.sponsors.filter((s) => s.id !== spId);
+            state.projects.forEach((p) => {
+              if (Array.isArray(p.sponsorIds)) p.sponsorIds = p.sponsorIds.filter((id) => id !== spId);
+            });
+            state.tickets.forEach((tk) => {
+              if (tk.sponsorId === spId) tk.sponsorId = null;
+            });
+            persistSponsorshipData();
+            showToast("Sponsor Removed", (sp ? sp.name : "Sponsor package") + " removed.");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-sponsor-item-check]").forEach((chk) => {
+          chk.addEventListener("change", () => {
+            const sp = getSponsor(chk.getAttribute("data-sponsor-item-check"));
+            const it = sp && sp.items.find((x) => x.id === chk.getAttribute("data-item-id"));
+            if (!it) return;
+            handleSponsorItemStatusChange(sp, it, chk.checked ? "Done" : "In Progress");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-sponsor-item-status]").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            const sp = getSponsor(sel.getAttribute("data-sponsor-item-status"));
+            const it = sp && sp.items.find((x) => x.id === sel.getAttribute("data-item-id"));
+            if (!it) return;
+            handleSponsorItemStatusChange(sp, it, sel.value);
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-sponsor-item-owner]").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            const sp = getSponsor(sel.getAttribute("data-sponsor-item-owner"));
+            const it = sp && sp.items.find((x) => x.id === sel.getAttribute("data-item-id"));
+            if (!it) return;
+            it.owner = sel.value;
+            persistSponsorshipData();
+            showToast("Deliverable Reassigned", it.label + " assigned to " + sel.value + ".");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-sponsor-item-due]").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const sp = getSponsor(inp.getAttribute("data-sponsor-item-due"));
+            const it = sp && sp.items.find((x) => x.id === inp.getAttribute("data-item-id"));
+            if (!it) return;
+            it.due = inp.value;
+            persistSponsorshipData();
+          });
+        });
+
+        document.querySelectorAll("[data-remove-sponsor-item]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const sp = getSponsor(btn.getAttribute("data-remove-sponsor-item"));
+            const itemId = btn.getAttribute("data-item-id");
+            if (!sp) return;
+            sp.items = sp.items.filter((x) => x.id !== itemId);
+            persistSponsorshipData();
+            showToast("Deliverable Removed", "Removed from " + sp.name + ".");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-sponsor-quick-add-form]").forEach((form) => {
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const sp = getSponsor(form.getAttribute("data-sponsor-quick-add-form"));
+            const inp = form.querySelector('input[name="label"]');
+            const label = String((inp && inp.value) || "").trim();
+            if (!sp || !label) return;
+            sp.items.push({
+              id: "spi-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+              templateName: "Custom Deliverable",
+              category: "Custom",
+              label,
+              checked: false,
+              status: "Not Started",
+              owner: SPONSOR_LEAD_NAME,
+              supportOwner: "Amanda Woods",
+              due: addDaysIso(TODAY, 14)
+            });
+            persistSponsorshipData();
+            showToast("Deliverable Added", "\"" + label + "\" added to " + sp.name + ".");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-tpl-filter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.sponsorTemplateFilter = btn.getAttribute("data-tpl-filter");
+            render();
+          });
+        });
+
+        const spTplSort = document.getElementById("sponsor-tpl-sort");
+        if (spTplSort) {
+          spTplSort.addEventListener("change", () => {
+            state.sponsorTemplateSort = spTplSort.value;
+            render();
+          });
+        }
+
+        const resetSpTplBtn = document.getElementById("reset-sponsor-templates-btn");
+        if (resetSpTplBtn) {
+          resetSpTplBtn.addEventListener("click", () => {
+            resetSponsorTemplates();
+            showToast("Templates Restored", "Restored default Monday.com sponsorship fulfillment templates.");
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-tpl-add-item-form]").forEach((form) => {
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const tpl = state.sponsorTemplates.find((t) => t.id === form.getAttribute("data-tpl-add-item-form"));
+            const cat = tpl && tpl.categories.find((c) => c.id === form.getAttribute("data-tpl-cat"));
+            const inp = form.querySelector('input[name="itemName"]');
+            const itemName = String((inp && inp.value) || "").trim();
+            if (!cat || !itemName) return;
+            if (cat.items.some((x) => x.toLowerCase() === itemName.toLowerCase())) {
+              showToast("Already Exists", "\"" + itemName + "\" is already in " + cat.name + ".", "error");
+              return;
+            }
+            cat.items.push(itemName);
+            persistSponsorshipData();
+            showToast("Template Item Added", "\"" + itemName + "\" added to " + cat.name + ".");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-tpl-remove-item]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tpl = state.sponsorTemplates.find((t) => t.id === btn.getAttribute("data-tpl-remove-item"));
+            const cat = tpl && tpl.categories.find((c) => c.id === btn.getAttribute("data-tpl-cat"));
+            const idx = parseInt(btn.getAttribute("data-tpl-idx"), 10);
+            if (!cat || Number.isNaN(idx)) return;
+            const removed = cat.items.splice(idx, 1)[0];
+            persistSponsorshipData();
+            showToast("Template Item Removed", "Removed \"" + removed + "\".");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-tpl-add-cat-form]").forEach((form) => {
+          form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const tpl = state.sponsorTemplates.find((t) => t.id === form.getAttribute("data-tpl-add-cat-form"));
+            const inp = form.querySelector('input[name="catName"]');
+            const catName = String((inp && inp.value) || "").trim();
+            if (!tpl || !catName) return;
+            if (tpl.categories.some((c) => c.name.toLowerCase() === catName.toLowerCase())) {
+              showToast("Category Exists", "\"" + catName + "\" already exists.", "error");
+              return;
+            }
+            tpl.categories.push({ id: "cat-" + Date.now(), name: catName, items: [] });
+            persistSponsorshipData();
+            showToast("Category Added", "\"" + catName + "\" added to " + tpl.name + ".");
+            render();
+          });
+        });
+
         const staffSelect = document.getElementById("staff-user-select");
         if (staffSelect) {
           staffSelect.addEventListener("change", (e) => {
@@ -5929,6 +7605,43 @@
         if (draftProjectEl) {
           draftProjectEl.addEventListener("change", () => {
             state.draftProjectId = draftProjectEl.value;
+            if (state.draftProjectId) {
+              const p = getProject(state.draftProjectId);
+              if (p && Array.isArray(p.sponsorIds) && p.sponsorIds.length === 1 && !state.draftSponsorId) {
+                state.draftSponsorId = p.sponsorIds[0];
+              }
+            }
+            render();
+          });
+        }
+        const draftSponsorEl = document.getElementById("draft-sponsor");
+        if (draftSponsorEl) {
+          draftSponsorEl.addEventListener("change", () => {
+            state.draftSponsorId = draftSponsorEl.value;
+          });
+        }
+        document.querySelectorAll("[data-draft-schedule-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.draftIsScheduled = btn.getAttribute("data-draft-schedule-mode") === "later";
+            if (!state.draftIsScheduled) {
+              delete state.formErrors.notifyDate;
+            }
+            render();
+          });
+        });
+        document.querySelectorAll("[data-draft-lead-time]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.draftLeadTime = btn.getAttribute("data-draft-lead-time");
+            delete state.formErrors.notifyDate;
+            render();
+          });
+        });
+        const draftNotifyDateEl = document.getElementById("draft-notify-date");
+        if (draftNotifyDateEl) {
+          draftNotifyDateEl.addEventListener("change", () => {
+            state.draftNotifyDate = draftNotifyDateEl.value;
+            delete state.formErrors.notifyDate;
+            render();
           });
         }
 
@@ -5966,6 +7679,12 @@
             if (!state.draftNotes.trim()) errors.notes = "Description / Details";
             if (!state.draftDue) errors.due = "Needed By Date";
             if (!state.draftPriority) errors.priority = "Priority";
+            const isScheduled = !!state.draftIsScheduled;
+            const notifyDate = isScheduled ? computeNotifyDateForLead(state.draftDue, state.draftLeadTime, state.draftNotifyDate) : "";
+            if (isScheduled) {
+              if (!notifyDate) errors.notifyDate = "Select when the pre-ticket should auto-open & email.";
+              else if (state.draftDue && notifyDate > state.draftDue) errors.notifyDate = "Notification date must be on or before the Expected Date Needed.";
+            }
 
             if (Object.keys(errors).length > 0) {
               state.formErrors = errors;
@@ -5976,7 +7695,8 @@
                 errors.title && "draft-title",
                 errors.notes && "draft-notes",
                 errors.due && "draft-due",
-                errors.priority && "draft-priority"
+                errors.priority && "draft-priority",
+                errors.notifyDate && "draft-notify-date"
               ].filter(Boolean);
               if (focusOrder.length > 0) {
                 const el = document.getElementById(focusOrder[0]);
@@ -5991,14 +7711,16 @@
             const requestType = customType || state.draftRequestType;
             const location = state.draftLocation;
             const projectId = state.draftProjectId || null;
+            const sponsorId = state.draftSponsorId || null;
             const due = state.draftDue;
             const priority = state.draftPriority;
             const dept = getDept(state.ticketDraftDeptId);
             const assignee = dept.head;
             const reqNum = "REQ-" + (112 + state.tickets.length);
+            const leadTimeLabel = isScheduled ? getLeadTimeLabel(state.draftLeadTime) : "";
 
             let taskId = null;
-            if (projectId) {
+            if (projectId && !isScheduled) {
               const proj = getProject(projectId);
               taskId = "t-" + Date.now();
               proj.tasks.push({
@@ -6022,11 +7744,15 @@
               location,
               projectId,
               taskId,
+              sponsorId,
               deptId: dept.id,
               requester: state.currentStaff,
               assignee,
               due,
-              status: "Not Started",
+              status: isScheduled ? "Scheduled" : "Not Started",
+              isScheduled,
+              notifyDate,
+              leadTimeLabel,
               priority,
               files: state.draftFiles.slice(),
               createdAt: "Just now",
@@ -6037,12 +7763,14 @@
                   time: formatShortNow(),
                   actor: state.currentStaff,
                   type: "opened",
-                  text: "Opened ticket and routed to " + dept.name + " (assigned to " + assignee + ")"
+                  text: isScheduled
+                    ? ("Scheduled pre-ticket to auto-open on " + notifyDate + " (" + leadTimeLabel + ") and notify " + dept.name)
+                    : ("Opened ticket and routed to " + dept.name + " (assigned to " + assignee + ")")
                 }
               ]
             });
 
-            state.lastSubmittedBanner = { reqId: reqNum, deptId: dept.id, deptName: dept.name, assignee, head: dept.head };
+            state.lastSubmittedBanner = { reqId: reqNum, deptId: dept.id, deptName: dept.name, assignee, head: dept.head, isScheduled, notifyDate };
             state.ticketDraftDeptId = "";
             state.draftRequestType = "";
             state.draftCustomRequestType = "";
@@ -6050,21 +7778,31 @@
             state.draftTitle = "";
             state.draftNotes = "";
             state.draftProjectId = "";
+            state.draftSponsorId = "";
             state.draftDue = "";
             state.draftPriority = "";
+            state.draftIsScheduled = false;
+            state.draftLeadTime = "14";
+            state.draftNotifyDate = "";
             state.draftFiles = [];
             state.formErrors = {};
-            state.teamStatusFilter = "all";
+            state.teamStatusFilter = isScheduled ? "Scheduled" : "all";
             state.teamDeptFilter = "all";
             state.teamTab = "opened";
 
-            pushEmailNotification(
-              "Ticket Opened",
-              dept.head + " (" + dept.name + ")",
-              "[New Ticket] " + reqNum + ": " + title,
-              "Submitted by " + state.currentStaff + " (" + requestType + " @ " + location + "). Assigned to " + dept.name + ".",
-              reqNum + " Submitted"
-            );
+            if (isScheduled) {
+              showToast(reqNum + " Scheduled", "Will auto-open and email " + dept.name + " on " + notifyDate + ".");
+            } else {
+              const sp = sponsorId ? getSponsor(sponsorId) : null;
+              const recipients = dept.head + " (" + dept.name + ")" + (sp ? ", " + SPONSOR_LEAD_NAME + " (Sponsorship)" : "");
+              pushEmailNotification(
+                "Ticket Opened",
+                recipients,
+                "[New Ticket] " + reqNum + ": " + title,
+                "Submitted by " + state.currentStaff + " (" + requestType + " @ " + location + "). Assigned to " + dept.name + ".",
+                reqNum + " Submitted"
+              );
+            }
             render();
           });
         }
@@ -6097,6 +7835,7 @@
             render();
           });
         }
+
         const openInvitePageFor = (portalName, deptId) => {
           state.portal = portalName;
           if (portalName === "manager") state.managerTab = "invite";
@@ -6713,6 +8452,66 @@
         if (adminTicketDeptFilter) {
           adminTicketDeptFilter.addEventListener("change", () => {
             state.adminTicketDeptFilter = adminTicketDeptFilter.value;
+            render();
+          });
+        }
+
+        const adminTicketProjFilter = document.getElementById("admin-ticket-project-filter");
+        if (adminTicketProjFilter) {
+          adminTicketProjFilter.addEventListener("change", () => {
+            state.adminTicketProjectFilter = adminTicketProjFilter.value;
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-admin-proj-scope]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.adminProjectScope = btn.getAttribute("data-admin-proj-scope");
+            const nextList = getProjectsByScope(state.adminProjectScope);
+            if (nextList.length > 0) state.activeProjectId = nextList[0].id;
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-mgr-proj-scope]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.managerProjectScope = btn.getAttribute("data-mgr-proj-scope");
+            state.deptTaskProjectFilter = "all";
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-view-past-project-tickets]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.adminTab = "tickets";
+            state.adminTicketProjectFilter = btn.getAttribute("data-view-past-project-tickets");
+            state.adminTicketStatusFilter = "all";
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-activate-scheduled-ticket]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tk = state.tickets.find((x) => x.id === btn.getAttribute("data-activate-scheduled-ticket"));
+            if (!tk) return;
+            activateScheduledTicket(tk);
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-activate-scheduled-proj]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const proj = state.projects.find((p) => p.id === btn.getAttribute("data-activate-scheduled-proj"));
+            if (!proj) return;
+            activateScheduledProject(proj);
+            render();
+          });
+        });
+
+        const checkScheduledBtn = document.getElementById("check-scheduled-btn");
+        if (checkScheduledBtn) {
+          checkScheduledBtn.addEventListener("click", () => {
+            runScheduledAutoOpenSweep(false);
             render();
           });
         }
@@ -7492,6 +9291,9 @@
       }
 
       state.departments.forEach(syncDeptMembers);
+      const spInit = loadSponsorshipData();
+      state.sponsorTemplates = spInit.templates;
+      state.sponsors = spInit.sponsors;
       state.userPrefsMap = loadAllSavedPrefs();
       state.deptRequestTypesMap = loadSavedRequestTypes();
       const lastUser = loadLastUser();
@@ -7499,6 +9301,7 @@
         state.currentStaff = lastUser;
       }
       loadUserPrefsIntoState(state.currentStaff);
+      runScheduledAutoOpenSweep(true);
       render();
       updateHeaderHeight();
       handleWindowScroll();
