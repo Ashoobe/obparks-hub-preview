@@ -322,7 +322,7 @@
             <!-- Rendered by JS -->
           </nav>
 
-          <div id="sidebar-context-card" class="rounded-2xl border card-grad p-3.5 space-y-2 shadow-sm">
+          <div id="sidebar-context-card" class="rounded-2xl border card-grad p-3.5 space-y-3 shadow-sm">
             <!-- Rendered by JS -->
           </div>
         </div>
@@ -1498,7 +1498,6 @@
         if (state.portal === "manager") return "Lead Manager";
         return "Admin";
       }
-
       function getVisibleTicketComments(tk) {
         ensureTicketCollections(tk);
         if (state.portal === "team") {
@@ -1798,7 +1797,6 @@
             },
             {
               id: "new",
-
               label: "Open New Ticket",
               badge: "+",
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>'
@@ -1806,14 +1804,30 @@
           ];
 
           const profileOpts = allProfiles.map((s) =>
-            '<option value="' + escapeHtml(s.name) + '"' + (state.currentStaff === s.name ? " selected" : "") + '>' + escapeHtml(s.name + " · " + s.deptName) + '</option>'
+            '<option value="' + escapeHtml(s.name) + '"' + (state.currentStaff === s.name ? " selected" : "") + '>' + escapeHtml(s.name + " — " + s.deptName) + '</option>'
           ).join("");
+          const staffName = activeProfile ? activeProfile.name : (state.currentStaff || "Staff Member");
+          const staffInitials = String(staffName || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "OB";
+          const staffRole = activeProfile ? (activeProfile.role || "Team") : "Staff Portal";
           contextHtml =
-            '<label for="staff-user-select" class="text-xs font-semibold block">Signed in as</label>' +
-            '<select id="staff-user-select" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + profileOpts + '</select>' +
+            '<div class="flex items-center gap-2.5">' +
+              '<div class="w-9 h-9 rounded-xl brand-grad-bg text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-sm">' + escapeHtml(staffInitials) + '</div>' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="text-sm font-bold text-[var(--ink)] truncate">' + escapeHtml(staffName) + '</div>' +
+                '<div class="text-xs text-[var(--ink-muted)] truncate">' + escapeHtml(staffRole) + '</div>' +
+              '</div>' +
+            '</div>' +
             (activeProfile
-              ? '<div class="text-xs text-[var(--ink-muted)] leading-snug">Department: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.deptName) + '</strong> · Access: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.role) + '</strong> · Manager: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.managerName) + '</strong></div>'
-              : '<p class="text-xs text-[var(--ink-muted)] leading-snug">Submit requests to any department and check status updates here.</p>');
+              ? '<div class="pt-2.5 border-t border-[var(--surface-border)] space-y-1.5 text-xs">' +
+                  '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(activeProfile.deptName) + '</span></div>' +
+                  '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Reports to</span><span class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(activeProfile.managerName) + '</span></div>' +
+                  '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Access</span><span class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(activeProfile.role) + '</span></div>' +
+                '</div>'
+              : '<p class="pt-2.5 border-t border-[var(--surface-border)] text-xs text-[var(--ink-muted)] leading-snug">Submit requests to any department and check status updates here.</p>') +
+            '<div class="pt-2 border-t border-[var(--surface-border)] space-y-1">' +
+              '<label for="staff-user-select" class="text-[11px] font-medium text-[var(--ink-muted)] block">Switch Staff</label>' +
+              '<select id="staff-user-select" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium text-left cursor-pointer truncate">' + profileOpts + '</select>' +
+            '</div>';
         } else if (state.portal === "manager") {
           const dept = getDept(state.selectedDeptId);
           syncDeptMembers(dept);
@@ -1856,22 +1870,29 @@
           ];
 
           const { flatList } = buildDeptHierarchyTree();
-          const mgrOpts = flatList.map(({ dept: d, depth }) => {
-            const prefix = depth > 0 ? "\u00A0\u00A0".repeat(depth) + "↳ " : "";
-            return '<option value="' + escapeHtml(d.id) + '"' + (d.id === dept.id ? " selected" : "") + '>' + escapeHtml(prefix + d.head + " · " + d.name) + '</option>';
-          }).join("");
+          const mgrOpts = flatList.map(({ dept: d }) =>
+            '<option value="' + escapeHtml(d.id) + '"' + (d.id === dept.id ? " selected" : "") + '>' + escapeHtml(d.head + " — " + d.name) + '</option>'
+          ).join("");
           const headMember = dept.roster.find((m) => m.isHead) || dept.roster[0];
           const headReportsTo = (headMember && headMember.reportsTo) || state.org.executiveName;
+          const headRoleLabel = (headMember && headMember.accessLevel) || "Lead Manager";
+          const headInitials = String(dept.head || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "OB";
           contextHtml =
-            '<div class="flex items-center justify-between gap-2">' +
-              '<label for="manager-dept-select" class="text-xs font-semibold">Signed in Manager</label>' +
-              '<span class="text-xs px-2 py-0.5 rounded-full brand-soft border font-medium">Lead Manager</span>' +
+            '<div class="flex items-center gap-2.5">' +
+              '<div class="w-9 h-9 rounded-xl brand-grad-bg text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-sm">' + escapeHtml(headInitials) + '</div>' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="text-sm font-bold text-[var(--ink)] truncate">' + escapeHtml(dept.head) + '</div>' +
+                '<div class="text-xs text-[var(--ink-muted)] truncate">' + escapeHtml(headRoleLabel) + '</div>' +
+              '</div>' +
             '</div>' +
-            '<select id="manager-dept-select" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + mgrOpts + '</select>' +
-            '<div class="text-xs text-[var(--ink-muted)] leading-snug">' +
-              'Lead: <strong class="text-[var(--ink)]">' + escapeHtml(dept.head) + '</strong><br/>' +
-              'Reports to: <strong class="text-[var(--ink)]">' + escapeHtml(headReportsTo) + '</strong><br/>' +
-              'Department: <strong class="text-[var(--ink)]">' + escapeHtml(dept.name) + '</strong> · ' + dept.roster.length + ' team member' + (dept.roster.length === 1 ? "" : "s") +
+            '<div class="pt-2.5 border-t border-[var(--surface-border)] space-y-1.5 text-xs">' +
+              '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(dept.name) + '</span></div>' +
+              '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Reports to</span><span class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(headReportsTo) + '</span></div>' +
+              '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Team size</span><span class="font-semibold text-[var(--ink)] text-right">' + dept.roster.length + ' member' + (dept.roster.length === 1 ? "" : "s") + '</span></div>' +
+            '</div>' +
+            '<div class="pt-2 border-t border-[var(--surface-border)] space-y-1">' +
+              '<label for="manager-dept-select" class="text-[11px] font-medium text-[var(--ink-muted)] block">Switch Manager</label>' +
+              '<select id="manager-dept-select" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium text-left cursor-pointer truncate">' + mgrOpts + '</select>' +
             '</div>';
         } else {
           const activeProj = getProject(state.activeProjectId);
@@ -1929,13 +1950,19 @@
             }
           ];
 
+          const execInitials = String(state.org.executiveName || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "OB";
           contextHtml =
-            '<div class="flex items-center justify-between gap-2">' +
-              '<div class="text-xs font-semibold">Organization Admin</div>' +
-              '<span class="text-xs px-2 py-0.5 rounded-full brand-soft border font-medium">Full Access</span>' +
+            '<div class="flex items-center gap-2.5">' +
+              '<div class="w-9 h-9 rounded-xl brand-grad-bg text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-sm">' + escapeHtml(execInitials) + '</div>' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="text-sm font-bold text-[var(--ink)] truncate">' + escapeHtml(state.org.executiveName) + '</div>' +
+                '<div class="text-xs text-[var(--ink-muted)] truncate">Organization Admin</div>' +
+              '</div>' +
             '</div>' +
-            '<div class="text-xs font-medium text-[var(--ink)]">' + escapeHtml(state.org.executiveName) + ' · ' + escapeHtml(state.org.executiveTitle) + '</div>' +
-            '<p class="text-xs text-[var(--ink-muted)] leading-snug">Full access to manage teams, projects, and tickets.</p>';
+            '<div class="pt-2.5 border-t border-[var(--surface-border)] space-y-1.5 text-xs">' +
+              '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Title</span><span class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(state.org.executiveTitle) + '</span></div>' +
+              '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Access</span><span class="font-semibold text-[var(--ink)] text-right">Full Access</span></div>' +
+            '</div>';
         }
 
         document.getElementById("nav-tabs").innerHTML = navItems.map((item) => {
@@ -3109,7 +3136,6 @@
           '</div>'
         );
       }
-
       // ====================================
       // PORTAL 3: ADMIN VIEW (FULL ORGANIZATION CONTROL)
       // ====================================
@@ -3163,7 +3189,6 @@
                   const historyBadge = item.fromHistoryOnly
                     ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-600">Learned from past ticket</span>'
                     : "";
-
                   const actionsHtml = item.fromHistoryOnly
                     ? '<button type="button" data-save-history-reqtype-dept="' + escapeHtml(dept.id) + '" data-save-history-reqtype-name="' + escapeHtml(item.name) + '" class="btn-press px-3 py-1 rounded-lg brand-soft border text-xs font-semibold cursor-pointer">Save to Dept</button>'
                     : '<button type="button" data-rename-reqtype-dept="' + escapeHtml(dept.id) + '" data-rename-reqtype-name="' + escapeHtml(item.name) + '" class="btn-press px-3 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Rename</button>' +
@@ -4626,7 +4651,6 @@
           }
         );
       }
-
       function openNewProjectModal(defaultLead, defaultDeptId) {
         const leadOptions = Array.from(new Set(getAllStaffProfiles().map((s) => s.name).concat(state.departments.map((d) => d.head))));
         const draft = {
@@ -5979,7 +6003,6 @@
               taskId = "t-" + Date.now();
               proj.tasks.push({
                 id: taskId,
-
                 deptId: dept.id,
                 title,
                 assignee,
@@ -6074,7 +6097,6 @@
             render();
           });
         }
-
         const openInvitePageFor = (portalName, deptId) => {
           state.portal = portalName;
           if (portalName === "manager") state.managerTab = "invite";
