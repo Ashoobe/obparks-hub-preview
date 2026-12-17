@@ -588,12 +588,30 @@
             tier: "Community Partner",
             owner: SPONSOR_LEAD_NAME,
             projectId: "",
+            upcomingEvent: "",
+            expectedDate: "",
             notes: "Youth & family event community sponsor (available to link on seasonal recreation events & trails).",
             items: [
               { id: "spi-301", templateName: "Sponsorship Marketing Collateral — Logo Presence", category: "Print Collateral", label: "Map", checked: true, status: "Done", owner: "Holly O'Brien", supportOwner: "Rachel Jones", due: "2026-10-18" },
               { id: "spi-302", templateName: "Sponsorship Marketing Collateral — Logo Presence", category: "Event Extras", label: "A-Frame", checked: true, status: "Installed/Displayed", owner: "Rachel Jones", supportOwner: "Jake Stachowiak", due: "2026-10-20" },
               { id: "spi-303", templateName: "Sponsorship — Rec Team", category: "Recreation Outreach", label: "Camp - Weekly Email", checked: false, status: "Not Started", owner: "Claire Kent", supportOwner: "Rachel Jones", due: "2027-03-15" },
               { id: "spi-304", templateName: "Sponsorship — Rec Team", category: "Recreation Outreach", label: "Preschool - Seesaw Outreach", checked: false, status: "Not Started", owner: "Claire Kent", supportOwner: "Rachel Jones", due: "2027-03-18" }
+            ]
+          },
+          {
+            id: "sp-4",
+            name: "Oak Brook Orthopaedics",
+            tier: "Gold Sponsor",
+            owner: SPONSOR_LEAD_NAME,
+            projectId: "",
+            upcomingEvent: "Summer Concert Series 2027",
+            expectedDate: "2027-06-15",
+            notes: "Pre-created package for the upcoming 2027 Summer Concert Series — ready to link when the project, event, or tickets are created.",
+            items: [
+              { id: "spi-401", templateName: "Sponsorship Marketing Collateral — Logo Presence", category: "Digital Collateral", label: "Website Event Page", checked: false, status: "Not Started", owner: "Rachel Jones", supportOwner: "Hlay Aliotte", due: "2027-05-15" },
+              { id: "spi-402", templateName: "Sponsorship Marketing Collateral — Logo Presence", category: "Banners", label: "Banner - Jorie 10x5ft (120x60in)", checked: false, status: "Not Started", owner: "Holly O'Brien", supportOwner: "Rachel Jones", due: "2027-05-25" },
+              { id: "spi-403", templateName: "Sponsorship Marketing Collateral — Logo Presence", category: "Event Extras", label: "Park Signage", checked: false, status: "Not Started", owner: "Rachel Jones", supportOwner: "Jake Stachowiak", due: "2027-06-10" },
+              { id: "spi-404", templateName: "Sponsorship — Rec Team", category: "Recreation Outreach", label: "Day of Shout Outs", checked: false, status: "Not Started", owner: "Brian DeWolf", supportOwner: "Rachel Jones", due: "2027-06-12" }
             ]
           }
         ];
@@ -873,6 +891,7 @@
         sponsorTemplates: [],
         sponsors: [],
         sponsorSubTab: "packages", // "packages" | "templates"
+        sponsorPackagesFilter: "all", // "all" | "ready" | "linked"
         sponsorTemplateFilter: "all",
         sponsorTemplateSort: "default",
         sponsorSearch: "",
@@ -1714,6 +1733,31 @@
 
       function getSponsor(sponsorId) {
         return (state.sponsors || []).find((s) => s.id === sponsorId) || null;
+      }
+
+      function getSponsorLinks(sponsorId) {
+        const sp = getSponsor(sponsorId);
+        const linkedProjects = [];
+        const seenProjIds = new Set();
+        if (sp && sp.projectId) {
+          const directProj = (state.projects || []).find((p) => p.id === sp.projectId) || null;
+          if (directProj) {
+            linkedProjects.push(directProj);
+            seenProjIds.add(directProj.id);
+          }
+        }
+        (state.projects || []).forEach((p) => {
+          if (!seenProjIds.has(p.id) && Array.isArray(p.sponsorIds) && p.sponsorIds.includes(sponsorId)) {
+            linkedProjects.push(p);
+            seenProjIds.add(p.id);
+          }
+        });
+        const linkedTickets = (state.tickets || []).filter((t) => t.sponsorId === sponsorId);
+        return {
+          projects: linkedProjects,
+          tickets: linkedTickets,
+          isPreCreated: linkedProjects.length === 0 && linkedTickets.length === 0
+        };
       }
 
       function calcSponsorStats(sp) {
@@ -2606,13 +2650,19 @@
             activeProjects.map((p) => '<option value="' + p.id + '"' + (state.draftProjectId === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + ' (Ends ' + escapeHtml(p.endDate || p.targetDate) + ')</option>').join("");
 
           const selectedDraftProj = state.draftProjectId ? getProject(state.draftProjectId) : null;
-          const sponsorOptions = '<option value=""' + (state.draftSponsorId === "" ? " selected" : "") + '>None (Not Sponsor-Related)</option>' +
-            state.sponsors.map((sp) => {
-              const linkedToProj = sp.projectId === state.draftProjectId || (selectedDraftProj && Array.isArray(selectedDraftProj.sponsorIds) && selectedDraftProj.sponsorIds.includes(sp.id));
-              return '<option value="' + escapeHtml(sp.id) + '"' + (state.draftSponsorId === sp.id ? " selected" : "") + '>' +
-                escapeHtml(sp.name + " (" + sp.tier + ")" + (linkedToProj ? " — Linked to selected project" : "")) +
-              '</option>';
-            }).join("");
+          const isLinkedToDraftProj = (sp) => sp.projectId === state.draftProjectId || (selectedDraftProj && Array.isArray(selectedDraftProj.sponsorIds) && selectedDraftProj.sponsorIds.includes(sp.id));
+          const fmtTicketSponsorOpt = (sp, suffix) =>
+            '<option value="' + escapeHtml(sp.id) + '"' + (state.draftSponsorId === sp.id ? " selected" : "") + '>' +
+              escapeHtml(sp.name + " (" + sp.tier + ")" + (suffix ? " — " + suffix : "")) +
+            '</option>';
+          const projLinkedSponsors = state.sponsors.filter(isLinkedToDraftProj);
+          const preCreatedSponsors = state.sponsors.filter((sp) => !isLinkedToDraftProj(sp) && getSponsorLinks(sp.id).isPreCreated);
+          const otherSponsors = state.sponsors.filter((sp) => !isLinkedToDraftProj(sp) && !getSponsorLinks(sp.id).isPreCreated);
+          const sponsorOptions =
+            '<option value=""' + (state.draftSponsorId === "" ? " selected" : "") + '>None (Not Sponsor-Related)</option>' +
+            (projLinkedSponsors.length ? '<optgroup label="Linked to Selected Project">' + projLinkedSponsors.map((sp) => fmtTicketSponsorOpt(sp, "Linked to project")).join("") + '</optgroup>' : "") +
+            (preCreatedSponsors.length ? '<optgroup label="Pre-Created / Ready to Link">' + preCreatedSponsors.map((sp) => fmtTicketSponsorOpt(sp, sp.upcomingEvent ? "For " + sp.upcomingEvent : "Ready to link")).join("") + '</optgroup>' : "") +
+            (otherSponsors.length ? '<optgroup label="Other Sponsor Packages">' + otherSponsors.map((sp) => fmtTicketSponsorOpt(sp, sp.upcomingEvent ? "For " + sp.upcomingEvent : "")).join("") + '</optgroup>' : "");
 
           const computedNotifyDate = state.draftIsScheduled
             ? computeNotifyDateForLead(state.draftDue, state.draftLeadTime, state.draftNotifyDate)
@@ -3314,24 +3364,30 @@
             '</div>';
         } else {
           const q = (state.sponsorSearch || "").trim().toLowerCase();
+          const readyCount = state.sponsors.filter((sp) => getSponsorLinks(sp.id).isPreCreated).length;
+          const linkedCount = state.sponsors.length - readyCount;
+          const pkgFilter = state.sponsorPackagesFilter || "all";
           const visibleSponsors = state.sponsors.filter((sp) => {
+            const links = getSponsorLinks(sp.id);
+            if (pkgFilter === "ready" && !links.isPreCreated) return false;
+            if (pkgFilter === "linked" && links.isPreCreated) return false;
             if (!q) return true;
-            const proj = sp.projectId ? getProject(sp.projectId) : null;
             return sp.name.toLowerCase().includes(q) ||
               (sp.tier || "").toLowerCase().includes(q) ||
               (sp.notes || "").toLowerCase().includes(q) ||
-              (proj && proj.name.toLowerCase().includes(q)) ||
+              (sp.upcomingEvent || "").toLowerCase().includes(q) ||
+              links.projects.some((p) => p.name.toLowerCase().includes(q)) ||
               (sp.items || []).some((it) => it.label.toLowerCase().includes(q) || it.category.toLowerCase().includes(q));
           });
 
           const cardsHtml = visibleSponsors.length === 0
             ? '<div class="rounded-2xl border card-grad p-8 text-center space-y-2">' +
-                '<div class="text-sm font-semibold">No sponsor packages found</div>' +
-                '<p class="text-xs text-[var(--ink-muted)]">Create a sponsor package from your fulfillment templates so departments and projects can select it.</p>' +
+                '<div class="text-sm font-semibold">No sponsor packages match this filter</div>' +
+                '<p class="text-xs text-[var(--ink-muted)]">Pre-create a sponsor package from your fulfillment templates so departments can select it when creating projects, events, or tickets.</p>' +
               '</div>'
             : visibleSponsors.map((sp) => {
                 const spStats = calcSponsorStats(sp);
-                const linkedProj = sp.projectId ? state.projects.find((p) => p.id === sp.projectId) : null;
+                const spLinks = getSponsorLinks(sp.id);
                 const expanded = q ? true : state.expandedSponsorId === sp.id;
                 let items = (sp.items || []).slice();
                 if (state.sponsorChecklistSort === "az") items.sort((a, b) => a.label.localeCompare(b.label));
@@ -3375,9 +3431,17 @@
                           '<div class="flex items-center gap-2 flex-wrap">' +
                             '<span class="font-bold text-sm sm:text-base">' + escapeHtml(sp.name) + '</span>' +
                             '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold brand-grad-bg">' + escapeHtml(sp.tier) + '</span>' +
-                            (linkedProj
-                              ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium brand-soft border">' + escapeHtml(linkedProj.name) + '</span>'
-                              : '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">Available for any project</span>') +
+                            (spLinks.projects.length
+                              ? spLinks.projects.map((p) => '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium brand-soft border">Linked: ' + escapeHtml(p.name) + '</span>').join("")
+                              : "") +
+                            (spLinks.tickets.length
+                              ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-muted)] border border-[var(--surface-border)]">' + spLinks.tickets.length + ' ticket' + (spLinks.tickets.length === 1 ? '' : 's') + '</span>'
+                              : "") +
+                            (spLinks.isPreCreated
+                              ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 border border-emerald-500/35">' +
+                                  escapeHtml(sp.upcomingEvent ? ("Pre-Created for: " + sp.upcomingEvent + (sp.expectedDate ? " (" + sp.expectedDate + ")" : "") + " · Ready to Link") : "Pre-Created · Ready to Link") +
+                                '</span>'
+                              : "") +
                           '</div>' +
                           '<div class="text-xs text-[var(--ink-muted)]">Sponsorship Lead: <strong class="text-[var(--ink)]">' + escapeHtml(sp.owner || SPONSOR_LEAD_NAME) + '</strong> · ' + spStats.doneCount + '/' + spStats.total + ' deliverables complete (' + spStats.pct + '%)' + (sp.notes ? ' · ' + escapeHtml(sp.notes) : "") + '</div>' +
                         '</div>' +
@@ -3404,14 +3468,21 @@
 
           bodyHtml =
             '<div class="space-y-4">' +
-              '<div class="rounded-2xl border card-grad p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
-                '<input id="sponsor-search-input" type="search" value="' + escapeHtml(state.sponsorSearch) + '" placeholder="Search sponsors, tiers, events, or deliverables..." class="w-full sm:w-80 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
-                '<select id="sponsor-checklist-sort" aria-label="Sort deliverables" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
-                  '<option value="default"' + (state.sponsorChecklistSort === "default" ? " selected" : "") + '>Sort Checklist: Default</option>' +
-                  '<option value="az"' + (state.sponsorChecklistSort === "az" ? " selected" : "") + '>Sort Checklist: A–Z</option>' +
-                  '<option value="za"' + (state.sponsorChecklistSort === "za" ? " selected" : "") + '>Sort Checklist: Z–A</option>' +
-                  '<option value="status"' + (state.sponsorChecklistSort === "status" ? " selected" : "") + '>Sort Checklist: Status</option>' +
-                '</select>' +
+              '<div class="rounded-2xl border card-grad p-3.5 flex flex-col gap-2.5">' +
+                '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+                  '<input id="sponsor-search-input" type="search" value="' + escapeHtml(state.sponsorSearch) + '" placeholder="Search sponsors, tiers, upcoming events, or deliverables..." class="w-full sm:w-80 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                  '<select id="sponsor-checklist-sort" aria-label="Sort deliverables" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+                    '<option value="default"' + (state.sponsorChecklistSort === "default" ? " selected" : "") + '>Sort Checklist: Default</option>' +
+                    '<option value="az"' + (state.sponsorChecklistSort === "az" ? " selected" : "") + '>Sort Checklist: A–Z</option>' +
+                    '<option value="za"' + (state.sponsorChecklistSort === "za" ? " selected" : "") + '>Sort Checklist: Z–A</option>' +
+                    '<option value="status"' + (state.sponsorChecklistSort === "status" ? " selected" : "") + '>Sort Checklist: Status</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-1.5">' +
+                  '<button type="button" data-sponsor-pkg-filter="all" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ' + (pkgFilter === "all" ? "brand-grad-bg border-transparent shadow-sm" : "bg-[var(--surface-card)] border-[var(--surface-border)] hover:bg-[var(--surface-muted)]") + '">All (' + state.sponsors.length + ')</button>' +
+                  '<button type="button" data-sponsor-pkg-filter="ready" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ' + (pkgFilter === "ready" ? "brand-grad-bg border-transparent shadow-sm" : "bg-[var(--surface-card)] border-[var(--surface-border)] hover:bg-[var(--surface-muted)]") + '">Pre-Created · Ready to Link (' + readyCount + ')</button>' +
+                  '<button type="button" data-sponsor-pkg-filter="linked" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ' + (pkgFilter === "linked" ? "brand-grad-bg border-transparent shadow-sm" : "bg-[var(--surface-card)] border-[var(--surface-border)] hover:bg-[var(--surface-muted)]") + '">Linked (' + linkedCount + ')</button>' +
+                '</div>' +
               '</div>' +
               '<div class="space-y-4">' + cardsHtml + '</div>' +
             '</div>';
@@ -4726,7 +4797,6 @@
             '</div>'
           );
         }
-
         if (state.adminTab === "tickets") {
           const openCount = state.tickets.filter((t) => t.status !== "Done" && t.status !== "Scheduled").length;
           const scheduledTicketCount = state.tickets.filter((t) => t.status === "Scheduled").length;
@@ -5654,6 +5724,67 @@
         );
       }
 
+      function renderProjectSponsorPickerHtml(prefix, selectedIds) {
+        const picked = Array.isArray(selectedIds) ? selectedIds : [];
+        const sortedSponsors = state.sponsors.slice().sort((a, b) => a.name.localeCompare(b.name));
+        const available = sortedSponsors.filter((sp) => !picked.includes(sp.id));
+        const preCreatedAvail = available.filter((sp) => getSponsorLinks(sp.id).isPreCreated);
+        const activeAvail = available.filter((sp) => !getSponsorLinks(sp.id).isPreCreated);
+
+        let placeholder = "None — select a sponsor (optional)...";
+        let disabledAttr = "";
+        if (state.sponsors.length === 0) {
+          placeholder = "No sponsors created yet (manage in Sponsorship)";
+          disabledAttr = " disabled";
+        } else if (available.length === 0) {
+          placeholder = "All available sponsors selected (" + picked.length + ")";
+          disabledAttr = " disabled";
+        } else if (picked.length > 0) {
+          placeholder = "+ Add another sponsor (" + available.length + " available)...";
+        }
+
+        const fmtProjSponsorOpt = (sp) => {
+          const links = getSponsorLinks(sp.id);
+          const tag = links.isPreCreated
+            ? (sp.upcomingEvent ? " · For: " + sp.upcomingEvent : " · Ready to link")
+            : (links.projects.length ? " · Linked: " + links.projects.map((p) => p.name).join(", ") : "");
+          return '<option value="' + escapeHtml(sp.id) + '">' +
+            escapeHtml(sp.name + " — " + sp.tier + tag + " (" + (sp.items ? sp.items.length : 0) + " deliverables)") +
+          '</option>';
+        };
+
+        const optionsHtml =
+          '<option value="">' + escapeHtml(placeholder) + '</option>' +
+          (preCreatedAvail.length ? '<optgroup label="Pre-Created / Ready to Link">' + preCreatedAvail.map(fmtProjSponsorOpt).join("") + '</optgroup>' : "") +
+          (activeAvail.length ? '<optgroup label="Linked &amp; Active Sponsors">' + activeAvail.map(fmtProjSponsorOpt).join("") + '</optgroup>' : "");
+
+        const chipsHtml = picked.length === 0
+          ? ""
+          : '<div id="' + prefix + '-sponsor-chips" class="flex flex-wrap items-center gap-1.5 mt-2">' +
+              picked.map((sid) => {
+                const sp = getSponsor(sid);
+                if (!sp) return "";
+                return (
+                  '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold brand-soft border border-[var(--brand-border)]">' +
+                    '<span>' + escapeHtml(sp.name) + '</span>' +
+                    '<span class="text-[11px] opacity-75">· ' + escapeHtml(sp.tier) + '</span>' +
+                    '<button type="button" data-remove-' + prefix + '-sponsor="' + escapeHtml(sp.id) + '" aria-label="Remove ' + escapeHtml(sp.name) + '" class="ml-0.5 text-rose-600 hover:text-rose-700 font-bold cursor-pointer leading-none">×</button>' +
+                  '</span>'
+                );
+              }).join("") +
+              (picked.length >= 2
+                ? '<button type="button" id="' + prefix + '-clear-sponsors" class="text-[11px] font-semibold text-[var(--ink-muted)] hover:text-rose-600 underline cursor-pointer ml-1">Clear all</button>'
+                : "") +
+            '</div>';
+
+        return (
+          '<select id="' + prefix + '-sponsor-select"' + disabledAttr + ' class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs cursor-pointer disabled:opacity-60">' +
+            optionsHtml +
+          '</select>' +
+          chipsHtml
+        );
+      }
+
       function openNewProjectModal(defaultLead, defaultDeptId) {
         const leadOptions = Array.from(new Set(getAllStaffProfiles().map((s) => s.name).concat(state.departments.map((d) => d.head))));
         const draft = {
@@ -5759,23 +5890,7 @@
               '</div>'
             : "";
 
-          const sponsorsBoxHtml = state.sponsors.length === 0
-            ? '<div class="text-xs text-[var(--ink-muted)]">No sponsors created yet. Manage sponsors in the Sponsorship tab anytime.</div>'
-            : '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
-                state.sponsors.map((sp) => {
-                  const on = draft.sponsorIds.includes(sp.id);
-                  return (
-                    '<label class="flex items-start gap-2 rounded-xl border p-2.5 cursor-pointer transition ' +
-                      (on ? "brand-soft border-[var(--brand-border)]" : "border-[var(--surface-border)] bg-[var(--surface-muted)]/40") + '">' +
-                      '<input type="checkbox" data-np-sponsor="' + escapeHtml(sp.id) + '"' + (on ? " checked" : "") + ' class="mt-0.5 w-3.5 h-3.5 accent-[var(--brand)] shrink-0" />' +
-                      '<div class="min-w-0">' +
-                        '<div class="text-xs font-bold truncate">' + escapeHtml(sp.name) + '</div>' +
-                        '<div class="text-[11px] text-[var(--ink-muted)] truncate">' + escapeHtml(sp.tier) + ' · ' + (sp.items ? sp.items.length : 0) + ' deliverable(s)</div>' +
-                      '</div>' +
-                    '</label>'
-                  );
-                }).join("") +
-              '</div>';
+          const sponsorsBoxHtml = renderProjectSponsorPickerHtml("np", draft.sponsorIds);
 
           document.getElementById("modal-body").innerHTML =
             '<form id="new-project-form" novalidate class="space-y-4">' +
@@ -5815,7 +5930,7 @@
               npScheduleHtml +
               '<div>' +
                 '<div class="text-xs font-semibold mb-1">Sponsors Applying to This Project (Optional)</div>' +
-                '<p class="text-[11px] text-[var(--ink-muted)] mb-1.5">Leave unchecked if this project has no sponsors. Manage sponsor templates with ' + escapeHtml(SPONSOR_LEAD_NAME) + ' in Sponsorship.</p>' +
+                '<p class="text-[11px] text-[var(--ink-muted)] mb-1.5">Select one or more sponsors from the list, or leave blank if none apply. Manage sponsor templates with ' + escapeHtml(SPONSOR_LEAD_NAME) + ' in Sponsorship.</p>' +
                 sponsorsBoxHtml +
               '</div>' +
               '<div>' +
@@ -5874,16 +5989,30 @@
           });
           const npNotifyInput = document.getElementById("np-notify-date");
           if (npNotifyInput) npNotifyInput.addEventListener("change", (e) => { draft.notifyDate = e.target.value; renderModalContent(); });
-          document.querySelectorAll("[data-np-sponsor]").forEach((chk) => {
-            chk.addEventListener("change", () => {
-              const sid = chk.getAttribute("data-np-sponsor");
-              if (chk.checked) {
-                if (!draft.sponsorIds.includes(sid)) draft.sponsorIds.push(sid);
-              } else {
-                draft.sponsorIds = draft.sponsorIds.filter((id) => id !== sid);
+          const npSponsorSel = document.getElementById("np-sponsor-select");
+          if (npSponsorSel) {
+            npSponsorSel.addEventListener("change", (e) => {
+              const sid = e.target.value;
+              if (sid && !draft.sponsorIds.includes(sid)) {
+                draft.sponsorIds.push(sid);
+                renderModalContent();
               }
             });
+          }
+          document.querySelectorAll("[data-remove-np-sponsor]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const sid = btn.getAttribute("data-remove-np-sponsor");
+              draft.sponsorIds = draft.sponsorIds.filter((id) => id !== sid);
+              renderModalContent();
+            });
           });
+          const npClearSponsorsBtn = document.getElementById("np-clear-sponsors");
+          if (npClearSponsorsBtn) {
+            npClearSponsorsBtn.addEventListener("click", () => {
+              draft.sponsorIds = [];
+              renderModalContent();
+            });
+          }
 
           document.querySelectorAll("[data-np-toggle-dept]").forEach((btn) => {
             btn.addEventListener("click", () => {
@@ -6471,20 +6600,7 @@
       function openEditProjectModal(projectId) {
         const project = getProject(projectId);
         const leadOptions = Array.from(new Set(getAllStaffProfiles().map((s) => s.name).concat(state.departments.map((d) => d.head))));
-        const epSponsorIds = Array.isArray(project.sponsorIds) ? project.sponsorIds : [];
-        const epSponsorsHtml = state.sponsors.length === 0
-          ? '<div class="text-xs text-[var(--ink-muted)]">No sponsors configured yet.</div>'
-          : '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
-              state.sponsors.map((sp) => {
-                const checked = epSponsorIds.includes(sp.id);
-                return (
-                  '<label class="flex items-center gap-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/40 px-3 py-2 text-xs cursor-pointer">' +
-                    '<input type="checkbox" name="sponsorIds" value="' + escapeHtml(sp.id) + '"' + (checked ? " checked" : "") + ' class="w-3.5 h-3.5 accent-[var(--brand)] shrink-0" />' +
-                    '<span class="truncate font-medium">' + escapeHtml(sp.name + " (" + sp.tier + ")") + '</span>' +
-                  '</label>'
-                );
-              }).join("") +
-            '</div>';
+        let epSponsorIds = Array.isArray(project.sponsorIds) ? project.sponsorIds.slice() : [];
 
         openModal(
           "Edit Project — " + project.name,
@@ -6516,8 +6632,8 @@
                 '</div>'
               : "") +
             '<div>' +
-              '<div class="text-xs font-medium mb-1.5">Sponsors (Optional)</div>' +
-              epSponsorsHtml +
+              '<label for="ep-sponsor-select" class="block text-xs font-medium mb-1">Sponsors (Optional)</label>' +
+              '<div id="ep-sponsor-picker-wrap">' + renderProjectSponsorPickerHtml("ep", epSponsorIds) + '</div>' +
             '</div>' +
             '<div class="flex justify-end gap-2 pt-2">' +
               '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
@@ -6526,6 +6642,38 @@
           '</form>',
           () => {
             document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+            function bindEditSponsorPicker() {
+              const wrap = document.getElementById("ep-sponsor-picker-wrap");
+              if (!wrap) return;
+              const sel = document.getElementById("ep-sponsor-select");
+              if (sel) {
+                sel.addEventListener("change", (ev) => {
+                  const sid = ev.target.value;
+                  if (sid && !epSponsorIds.includes(sid)) {
+                    epSponsorIds.push(sid);
+                    wrap.innerHTML = renderProjectSponsorPickerHtml("ep", epSponsorIds);
+                    bindEditSponsorPicker();
+                  }
+                });
+              }
+              wrap.querySelectorAll("[data-remove-ep-sponsor]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                  const sid = btn.getAttribute("data-remove-ep-sponsor");
+                  epSponsorIds = epSponsorIds.filter((id) => id !== sid);
+                  wrap.innerHTML = renderProjectSponsorPickerHtml("ep", epSponsorIds);
+                  bindEditSponsorPicker();
+                });
+              });
+              const clr = document.getElementById("ep-clear-sponsors");
+              if (clr) {
+                clr.addEventListener("click", () => {
+                  epSponsorIds = [];
+                  wrap.innerHTML = renderProjectSponsorPickerHtml("ep", epSponsorIds);
+                  bindEditSponsorPicker();
+                });
+              }
+            }
+            bindEditSponsorPicker();
             document.getElementById("edit-project-form").addEventListener("submit", (e) => {
               e.preventDefault();
               const fd = new FormData(e.target);
@@ -6538,7 +6686,17 @@
               if (project.isScheduled && fd.get("notifyDate")) {
                 project.notifyDate = String(fd.get("notifyDate"));
               }
-              project.sponsorIds = fd.getAll("sponsorIds").map(String);
+              project.sponsorIds = epSponsorIds.slice();
+              state.sponsors.forEach((sp) => {
+                if (sp.projectId === project.id && !project.sponsorIds.includes(sp.id)) {
+                  sp.projectId = "";
+                }
+              });
+              project.sponsorIds.forEach((sid) => {
+                const sp = getSponsor(sid);
+                if (sp && !sp.projectId) sp.projectId = project.id;
+              });
+              persistSponsorshipData();
               state.adminProjectScope = getProjectLifecycle(project);
               showToast("Project Updated", project.name + " saved.");
               closeModal();
@@ -6690,6 +6848,20 @@
               '<label class="block text-xs font-medium mb-1">Request Type</label>' +
               '<select id="etk-reqtype" name="requestType" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' + buildReqTypeOpts(tk.deptId, tk.requestType) + '</select>' +
             '</div>' +
+            '<div class="sm:col-span-2">' +
+              '<label class="block text-xs font-medium mb-1">Sponsor Package (Optional)</label>' +
+              '<select id="etk-sponsor" name="sponsorId" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                (function () {
+                  const sorted = (state.sponsors || []).slice().sort((a, b) => a.name.localeCompare(b.name));
+                  const pre = sorted.filter((sp) => getSponsorLinks(sp.id).isPreCreated);
+                  const act = sorted.filter((sp) => !getSponsorLinks(sp.id).isPreCreated);
+                  const opt = (sp, suffix) => '<option value="' + escapeHtml(sp.id) + '"' + ((tk.sponsorId || "") === sp.id ? " selected" : "") + '>' + escapeHtml(sp.name + " (" + sp.tier + ")" + (suffix ? " — " + suffix : "")) + '</option>';
+                  return '<option value=""' + (!(tk.sponsorId || "") ? " selected" : "") + '>None (Not Sponsor-Related)</option>' +
+                    (pre.length ? '<optgroup label="Pre-Created / Ready to Link">' + pre.map((sp) => opt(sp, sp.upcomingEvent ? "For " + sp.upcomingEvent : "Ready to link")).join("") + '</optgroup>' : "") +
+                    (act.length ? '<optgroup label="Linked &amp; Active Sponsors">' + act.map((sp) => opt(sp, sp.upcomingEvent ? "For " + sp.upcomingEvent : "")).join("") + '</optgroup>' : "");
+                })() +
+              '</select>' +
+            '</div>' +
             '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
               '<div>' +
                 '<label class="block text-xs font-medium mb-1">Facility / Location</label>' +
@@ -6743,6 +6915,7 @@
               tk.assignee = String(fd.get("assignee") || "");
               tk.requestType = String(fd.get("requestType") || tk.requestType);
               tk.location = String(fd.get("location") || tk.location);
+              tk.sponsorId = String(fd.get("sponsorId") || "");
               tk.due = String(fd.get("due") || tk.due);
               tk.priority = String(fd.get("priority") || tk.priority);
               tk.status = String(fd.get("status") || tk.status);
@@ -6821,13 +6994,15 @@
           name: existing ? existing.name : "",
           tier: existing ? existing.tier : SPONSOR_TIERS[1],
           projectId: existing ? (existing.projectId || "") : "",
+          upcomingEvent: existing ? (existing.upcomingEvent || "") : "",
+          expectedDate: existing ? (existing.expectedDate || "") : "",
           notes: existing ? (existing.notes || "") : "",
           tplFilter: "all",
           search: "",
           sort: "default",
           err: ""
         };
-        const projectOpts = [{ id: "", name: "Standalone — Available to link on any Project, Event, or Ticket" }]
+        const projectOpts = [{ id: "", name: "Pre-Create Only — Not Linked Yet (Ready to Link Later)" }]
           .concat(state.projects.filter((p) => getProjectLifecycle(p) !== "past"));
 
         function renderSponsorModal() {
@@ -6912,7 +7087,7 @@
               '</div>' +
               '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
                 '<div>' +
-                  '<label class="block text-xs font-semibold mb-1">Target Event / Project (Optional)</label>' +
+                  '<label class="block text-xs font-semibold mb-1">Link to Existing Project / Event (Optional)</label>' +
                   '<select id="spm-project" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
                     projectOpts.map((p) => '<option value="' + escapeHtml(p.id) + '"' + (draft.projectId === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + '</option>').join("") +
                   '</select>' +
@@ -6920,6 +7095,16 @@
                 '<div>' +
                   '<label class="block text-xs font-semibold mb-1">Sponsorship Owner</label>' +
                   '<div class="px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 text-xs font-semibold">' + escapeHtml(SPONSOR_LEAD_NAME) + ' (Corporate &amp; Community Relations)</div>' +
+                '</div>' +
+              '</div>' +
+              '<div id="spm-precreate-row" class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3" style="display:' + (draft.projectId ? "none" : "grid") + ';">' +
+                '<div>' +
+                  '<label class="block text-xs font-semibold mb-1">Upcoming Event / Project Name (If Not Created Yet)</label>' +
+                  '<input id="spm-upcoming-event" value="' + escapeHtml(draft.upcomingEvent) + '" placeholder="e.g., Summer Concert Series 2027, Winter Fest..." class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="block text-xs font-semibold mb-1">Expected Event / Target Date (Optional)</label>' +
+                  '<input id="spm-expected-date" type="date" value="' + escapeHtml(draft.expectedDate) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
                 '</div>' +
               '</div>' +
               '<div>' +
@@ -6953,7 +7138,13 @@
           document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
           document.getElementById("spm-name").addEventListener("input", (e) => { draft.name = e.target.value; });
           document.getElementById("spm-tier").addEventListener("change", (e) => { draft.tier = e.target.value; });
-          document.getElementById("spm-project").addEventListener("change", (e) => { draft.projectId = e.target.value; });
+          document.getElementById("spm-project").addEventListener("change", (e) => {
+            draft.projectId = e.target.value;
+            const preRow = document.getElementById("spm-precreate-row");
+            if (preRow) preRow.style.display = draft.projectId ? "none" : "grid";
+          });
+          document.getElementById("spm-upcoming-event").addEventListener("input", (e) => { draft.upcomingEvent = e.target.value; });
+          document.getElementById("spm-expected-date").addEventListener("change", (e) => { draft.expectedDate = e.target.value; });
           document.getElementById("spm-notes").addEventListener("input", (e) => { draft.notes = e.target.value; });
           document.getElementById("spm-sort").addEventListener("change", (e) => {
             draft.sort = e.target.value;
@@ -6991,7 +7182,7 @@
                     status: "Not Started",
                     owner: SPONSOR_LEAD_NAME,
                     supportOwner: "Amanda Woods",
-                    due: (draft.projectId ? (getProject(draft.projectId).endDate || getProject(draft.projectId).targetDate) : "") || addDaysIso(TODAY, 14)
+                    due: (draft.projectId ? (getProject(draft.projectId).endDate || getProject(draft.projectId).targetDate) : draft.expectedDate) || addDaysIso(TODAY, 14)
                   });
                 }
               } else {
@@ -7021,7 +7212,7 @@
                     status: "Not Started",
                     owner: SPONSOR_LEAD_NAME,
                     supportOwner: "Amanda Woods",
-                    due: (draft.projectId ? (getProject(draft.projectId).endDate || getProject(draft.projectId).targetDate) : "") || addDaysIso(TODAY, 14)
+                    due: (draft.projectId ? (getProject(draft.projectId).endDate || getProject(draft.projectId).targetDate) : draft.expectedDate) || addDaysIso(TODAY, 14)
                   });
                 }
               });
@@ -7053,7 +7244,7 @@
                 status: "Not Started",
                 owner: SPONSOR_LEAD_NAME,
                 supportOwner: "Amanda Woods",
-                due: addDaysIso(TODAY, 14)
+                due: (draft.projectId ? (getProject(draft.projectId).endDate || getProject(draft.projectId).targetDate) : draft.expectedDate) || addDaysIso(TODAY, 14)
               });
               renderSponsorModal();
             });
@@ -7072,6 +7263,8 @@
               existing.name = draft.name.trim();
               existing.tier = draft.tier;
               existing.projectId = draft.projectId;
+              existing.upcomingEvent = draft.projectId ? "" : draft.upcomingEvent.trim();
+              existing.expectedDate = draft.projectId ? "" : draft.expectedDate;
               existing.notes = draft.notes.trim();
               existing.items = items;
               if (prevProjId && prevProjId !== existing.projectId) {
@@ -7095,6 +7288,8 @@
                 tier: draft.tier,
                 owner: SPONSOR_LEAD_NAME,
                 projectId: draft.projectId,
+                upcomingEvent: draft.projectId ? "" : draft.upcomingEvent.trim(),
+                expectedDate: draft.projectId ? "" : draft.expectedDate,
                 notes: draft.notes.trim(),
                 items
               };
@@ -7113,7 +7308,10 @@
                 "Sponsor Package Created",
                 SPONSOR_LEAD_NAME + " (Sponsorship Lead)",
                 "[Sponsor Created] " + newSp.name + " (" + newSp.tier + ")",
-                "Created with " + items.length + " deliverable(s). Available for projects, events, and tickets.",
+                (newSp.projectId
+                  ? ("Linked to " + ((getProject(newSp.projectId) && getProject(newSp.projectId).name) || "project"))
+                  : (newSp.upcomingEvent ? ("Pre-created for upcoming event: " + newSp.upcomingEvent) : "Pre-created standalone package")) +
+                  " with " + items.length + " deliverable(s). Available to select on projects, events, and tickets.",
                 newSp.name + " Saved"
               );
             }
@@ -7132,6 +7330,12 @@
         document.querySelectorAll("[data-sponsor-subtab]").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.sponsorSubTab = btn.getAttribute("data-sponsor-subtab");
+            render();
+          });
+        });
+        document.querySelectorAll("[data-sponsor-pkg-filter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.sponsorPackagesFilter = btn.getAttribute("data-sponsor-pkg-filter") || "all";
             render();
           });
         });
