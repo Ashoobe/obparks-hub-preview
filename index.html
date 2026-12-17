@@ -603,6 +603,13 @@
         hasUnsavedSettings: false,
         userPrefsMap: {},
         deptRequestTypesMap: {},
+        activeTicketId: null,
+        ticketCommentDraft: "",
+        ticketCommentInternal: false,
+        ticketCommentFilter: "all", // "all" | "public" | "internal"
+        ticketCommentFiles: [],
+        ticketPauseComposerOpen: false,
+        ticketPauseReasonDraft: "",
 
         teamTab: "opened", // "opened" | "new"
         teamStatusFilter: "all", // "all" | "Not Started" | "In Progress" | "Paused" | "Done" | "overdue"
@@ -875,17 +882,112 @@
         ],
 
         tickets: [
-          { id: "REQ-111", title: "Install replacement key fob reader at CPW office door", notes: "Staff key fobs intermittently fail on east entrance reader.", requestType: "Key Fob / Door Access", location: "Central Park West (CPW)", projectId: null, taskId: null, deptId: "dept-it", requester: "Brian DeWolf", assignee: "Hlay Aliotte", due: "2026-12-20", status: "Paused", pauseReason: "Waiting on vendor replacement reader", priority: "High", files: [{ name: "cpw-door-reader.jpg", size: "940 KB" }], createdAt: "Dec 13, 11:20 AM" },
-          { id: "REQ-104", title: "Set up registration Wi-Fi & QR check-in scanners", notes: "Need 2 mobile hotspots and 4 handheld scanners near Central Park Pavilion.", requestType: "Printer / Network Issue", location: "Central Park / Pavilion", projectId: "proj-pink5k", taskId: "t-1", deptId: "dept-it", requester: "Robert Pechous", assignee: "Hlay Aliotte", due: "2026-12-12", status: "In Progress", priority: "High", files: [{ name: "pavilion-wifi-map.pdf", size: "410 KB" }], createdAt: "Dec 10, 9:15 AM" },
-          { id: "REQ-105", title: "Replace lobby check-in iPad battery & setup", notes: "Family Recreation Center front desk iPad shuts off below 40%.", requestType: "PC / Computer Issue", location: "Family Recreation Center (FRC)", projectId: null, taskId: null, deptId: "dept-it", requester: "Brian DeWolf", assignee: "Hlay Aliotte", due: "2026-12-16", status: "Not Started", priority: "Medium", files: [{ name: "lobby-ipad-photo.jpg", size: "1.2 MB" }], createdAt: "Dec 14, 2:30 PM" },
-          { id: "REQ-109", title: "Design flyer for Youth Winter Basketball camp", notes: "PDF + Instagram square graphic for Recreation front desk.", requestType: "Marketing Collateral / Flyer", location: "Family Recreation Center (FRC)", projectId: null, taskId: null, deptId: "dept-mkt", requester: "Brian DeWolf", assignee: "Holly O'Brien", due: "2026-12-18", status: "In Progress", priority: "Low", files: [{ name: "basketball-camp-info.docx", size: "245 KB" }], createdAt: "Dec 14, 9:00 AM" },
-          { id: "REQ-110", title: "Fix gym scoreboard power outlet", notes: "Outlet near south bleacher trips breaker when plugged in.", requestType: "Electrical / HVAC", location: "Family Recreation Center (FRC)", projectId: null, taskId: null, deptId: "dept-fac", requester: "Brian DeWolf", assignee: "Valerie Louthan", due: "2026-12-13", status: "Not Started", priority: "High", files: [{ name: "gym-outlet.png", size: "890 KB" }], createdAt: "Dec 11, 3:45 PM" },
-          { id: "REQ-103", title: "Set up staff Wi-Fi login for seasonal coaches", notes: "Need temporary guest credentials for 8 winter coaches.", requestType: "Email / Staff Accounts", location: "Website / Remote", projectId: null, taskId: null, deptId: "dept-it", requester: "Brian DeWolf", assignee: "Hlay Aliotte", due: "2026-12-10", status: "Done", priority: "Medium", files: [{ name: "coach-roster.xlsx", size: "64 KB" }], createdAt: "Dec 06, 1:15 PM" },
-          { id: "REQ-106", title: "Reserve Central Park course barricades & mile markers", notes: "24 barricades along Central Park loop trail.", requestType: "Event Barricades & Fencing", location: "Central Park / Pavilion", projectId: "proj-pink5k", taskId: "t-5", deptId: "dept-parks", requester: "Robert Pechous", assignee: "Jake Stachowiak", due: "2026-12-13", status: "Not Started", priority: "High", files: [], createdAt: "Dec 11, 11:00 AM" },
-          { id: "REQ-107", title: "Prepare vendor payment & permit fee checks", notes: "Sound vendor + village permit checks needed before Friday.", requestType: "Vendor Payment & Invoices", location: "Family Recreation Center (FRC)", projectId: "proj-pink5k", taskId: "t-11", deptId: "dept-fin", requester: "Jake Stachowiak", assignee: "Nicole Lawler", due: "2026-12-14", status: "In Progress", priority: "High", files: [{ name: "vendor-invoices.pdf", size: "620 KB" }], createdAt: "Dec 12, 4:10 PM" },
-          { id: "REQ-108", title: "Publish PINK 5K sponsor page on obparks.org", notes: "Include gold/silver sponsor logos and registration button.", requestType: "Website / Social Media", location: "Website / Remote", projectId: "proj-pink5k", taskId: "t-6", deptId: "dept-mkt", requester: "Robert Pechous", assignee: "Amanda Woods", due: "2026-12-17", status: "Done", priority: "High", files: [], createdAt: "Dec 09, 10:05 AM" },
-          { id: "REQ-102", title: "Update Open Gym & Pickleball schedule on obparks.org", notes: "Updated seasonal open gym hours and intranet schedule tab.", requestType: "Website / Intranet Update", location: "Website / Remote", projectId: null, taskId: null, deptId: "dept-it", requester: "Valerie Louthan", assignee: "Hlay Aliotte", due: "2026-12-08", status: "Done", priority: "Medium", files: [], createdAt: "Dec 04, 10:15 AM" },
-          { id: "REQ-101", title: "Replace Aqua Exercise microphone headset", notes: "Provided replacement waterproof headset and tested poolside receiver.", requestType: "Cameras / AV & Equipment", location: "Splash Island / Aquatics", projectId: null, taskId: null, deptId: "dept-it", requester: "Michelle Konrad", assignee: "Hlay Aliotte", due: "2026-12-05", status: "Done", priority: "Medium", files: [], createdAt: "Dec 02, 2:10 PM" }
+          {
+            id: "REQ-111", title: "Install replacement key fob reader at CPW office door", notes: "Staff key fobs intermittently fail on east entrance reader.", requestType: "Key Fob / Door Access", location: "Central Park West (CPW)", projectId: null, taskId: null, deptId: "dept-it", requester: "Brian DeWolf", assignee: "Hlay Aliotte", due: "2026-12-20", status: "Paused", pauseReason: "Waiting on vendor replacement reader", priority: "High", files: [{ name: "cpw-door-reader.jpg", size: "940 KB" }], createdAt: "Dec 13, 11:20 AM",
+            comments: [
+              { id: "cm-111-1", author: "Brian DeWolf", role: "Requester", time: "Dec 13, 11:25 AM", text: "Happens mostly around 7:30 AM when Recreation staff open the east entrance.", internal: false, files: [] },
+              { id: "cm-111-2", author: "Hlay Aliotte", role: "Lead Manager", time: "Dec 13, 2:10 PM", text: "Tested the controller on-site—reader coil is intermittent. Ordered a replacement HID reader; paused until delivery arrives.", internal: false, files: [] },
+              { id: "cm-111-3", author: "Hlay Aliotte", role: "Lead Manager", time: "Dec 13, 2:15 PM", text: "PO #4418 submitted to vendor; expected delivery Dec 19. Temporary spare fob left with Front Desk.", internal: true, files: [] }
+            ],
+            activity: [
+              { id: "act-111-3", time: "Dec 13, 2:10 PM", actor: "Hlay Aliotte", type: "paused", text: "Paused ticket: Waiting on vendor replacement reader" },
+              { id: "act-111-2", time: "Dec 13, 1:45 PM", actor: "Hlay Aliotte", type: "status", text: "Moved status to In Progress" },
+              { id: "act-111-1", time: "Dec 13, 11:20 AM", actor: "Brian DeWolf", type: "opened", text: "Opened ticket and routed to Information Technology (assigned to Hlay Aliotte)" }
+            ]
+          },
+          {
+            id: "REQ-104", title: "Set up registration Wi-Fi & QR check-in scanners", notes: "Need 2 mobile hotspots and 4 handheld scanners near Central Park Pavilion.", requestType: "Printer / Network Issue", location: "Central Park / Pavilion", projectId: "proj-pink5k", taskId: "t-1", deptId: "dept-it", requester: "Robert Pechous", assignee: "Hlay Aliotte", due: "2026-12-12", status: "In Progress", priority: "High", files: [{ name: "pavilion-wifi-map.pdf", size: "410 KB" }], createdAt: "Dec 10, 9:15 AM",
+            comments: [
+              { id: "cm-104-1", author: "Hlay Aliotte", role: "Lead Manager", time: "Dec 11, 10:30 AM", text: "Staged 4 handheld QR scanners and 2 Verizon mobile hotspots in the IT lab. Testing check-in sync tonight.", internal: false, files: [] }
+            ],
+            activity: [
+              { id: "act-104-2", time: "Dec 10, 1:15 PM", actor: "Hlay Aliotte", type: "status", text: "Moved status to In Progress" },
+              { id: "act-104-1", time: "Dec 10, 9:15 AM", actor: "Robert Pechous", type: "opened", text: "Opened ticket and routed to Information Technology (assigned to Hlay Aliotte)" }
+            ]
+          },
+          {
+            id: "REQ-105", title: "Replace lobby check-in iPad battery & setup", notes: "Family Recreation Center front desk iPad shuts off below 40%.", requestType: "PC / Computer Issue", location: "Family Recreation Center (FRC)", projectId: null, taskId: null, deptId: "dept-it", requester: "Brian DeWolf", assignee: "Hlay Aliotte", due: "2026-12-16", status: "Not Started", priority: "Medium", files: [{ name: "lobby-ipad-photo.jpg", size: "1.2 MB" }], createdAt: "Dec 14, 2:30 PM",
+            comments: [
+              { id: "cm-105-1", author: "Brian DeWolf", role: "Requester", time: "Dec 14, 2:35 PM", text: "We have Saturday basketball check-ins starting at 8:00 AM, so any time Thursday or Friday works best.", internal: false, files: [] },
+              { id: "cm-105-2", author: "Hlay Aliotte", role: "Lead Manager", time: "Dec 14, 3:05 PM", text: "Check battery health log in MDM before scheduling swap unit.", internal: true, files: [] }
+            ],
+            activity: [
+              { id: "act-105-1", time: "Dec 14, 2:30 PM", actor: "Brian DeWolf", type: "opened", text: "Opened ticket and routed to Information Technology (assigned to Hlay Aliotte)" }
+            ]
+          },
+          {
+            id: "REQ-109", title: "Design flyer for Youth Winter Basketball camp", notes: "PDF + Instagram square graphic for Recreation front desk.", requestType: "Marketing Collateral / Flyer", location: "Family Recreation Center (FRC)", projectId: null, taskId: null, deptId: "dept-mkt", requester: "Brian DeWolf", assignee: "Holly O'Brien", due: "2026-12-18", status: "In Progress", priority: "Low", files: [{ name: "basketball-camp-info.docx", size: "245 KB" }], createdAt: "Dec 14, 9:00 AM",
+            comments: [
+              { id: "cm-109-1", author: "Holly O'Brien", role: "Team", time: "Dec 14, 1:20 PM", text: "First layout draft is ready using the winter athletics colors. Sending proof for review tomorrow morning.", internal: false, files: [] }
+            ],
+            activity: [
+              { id: "act-109-3", time: "Dec 14, 11:00 AM", actor: "Amanda Woods", type: "status", text: "Moved status to In Progress" },
+              { id: "act-109-2", time: "Dec 14, 9:15 AM", actor: "Amanda Woods", type: "assigned", text: "Assigned ticket to Holly O'Brien" },
+              { id: "act-109-1", time: "Dec 14, 9:00 AM", actor: "Brian DeWolf", type: "opened", text: "Opened ticket and routed to Marketing & Communications" }
+            ]
+          },
+          {
+            id: "REQ-110", title: "Fix gym scoreboard power outlet", notes: "Outlet near south bleacher trips breaker when plugged in.", requestType: "Electrical / HVAC", location: "Family Recreation Center (FRC)", projectId: null, taskId: null, deptId: "dept-fac", requester: "Brian DeWolf", assignee: "Valerie Louthan", due: "2026-12-13", status: "Not Started", priority: "High", files: [{ name: "gym-outlet.png", size: "890 KB" }], createdAt: "Dec 11, 3:45 PM",
+            comments: [],
+            activity: [
+              { id: "act-110-1", time: "Dec 11, 3:45 PM", actor: "Brian DeWolf", type: "opened", text: "Opened ticket and routed to Facilities (assigned to Valerie Louthan)" }
+            ]
+          },
+          {
+            id: "REQ-103", title: "Set up staff Wi-Fi login for seasonal coaches", notes: "Need temporary guest credentials for 8 winter coaches.", requestType: "Email / Staff Accounts", location: "Website / Remote", projectId: null, taskId: null, deptId: "dept-it", requester: "Brian DeWolf", assignee: "Hlay Aliotte", due: "2026-12-10", status: "Done", priority: "Medium", files: [{ name: "coach-roster.xlsx", size: "64 KB" }], createdAt: "Dec 06, 1:15 PM",
+            comments: [
+              { id: "cm-103-1", author: "Hlay Aliotte", role: "Lead Manager", time: "Dec 08, 3:15 PM", text: "Created temporary coach guest credentials for all 8 coaches on the roster and sent login sheet to Brian.", internal: false, files: [] },
+              { id: "cm-103-2", author: "Brian DeWolf", role: "Requester", time: "Dec 08, 4:00 PM", text: "Confirmed all coaches were able to log in at FRC—thank you!", internal: false, files: [] }
+            ],
+            activity: [
+              { id: "act-103-3", time: "Dec 08, 3:15 PM", actor: "Hlay Aliotte", type: "completed", text: "Marked ticket Completed" },
+              { id: "act-103-2", time: "Dec 07, 9:30 AM", actor: "Hlay Aliotte", type: "status", text: "Moved status to In Progress" },
+              { id: "act-103-1", time: "Dec 06, 1:15 PM", actor: "Brian DeWolf", type: "opened", text: "Opened ticket and routed to Information Technology (assigned to Hlay Aliotte)" }
+            ]
+          },
+          {
+            id: "REQ-106", title: "Reserve Central Park course barricades & mile markers", notes: "24 barricades along Central Park loop trail.", requestType: "Event Barricades & Fencing", location: "Central Park / Pavilion", projectId: "proj-pink5k", taskId: "t-5", deptId: "dept-parks", requester: "Robert Pechous", assignee: "Jake Stachowiak", due: "2026-12-13", status: "Not Started", priority: "High", files: [], createdAt: "Dec 11, 11:00 AM",
+            comments: [],
+            activity: [
+              { id: "act-106-1", time: "Dec 11, 11:00 AM", actor: "Robert Pechous", type: "opened", text: "Opened ticket and routed to Parks & Maintenance (assigned to Jake Stachowiak)" }
+            ]
+          },
+          {
+            id: "REQ-107", title: "Prepare vendor payment & permit fee checks", notes: "Sound vendor + village permit checks needed before Friday.", requestType: "Vendor Payment & Invoices", location: "Family Recreation Center (FRC)", projectId: "proj-pink5k", taskId: "t-11", deptId: "dept-fin", requester: "Jake Stachowiak", assignee: "Nicole Lawler", due: "2026-12-14", status: "In Progress", priority: "High", files: [{ name: "vendor-invoices.pdf", size: "620 KB" }], createdAt: "Dec 12, 4:10 PM",
+            comments: [
+              { id: "cm-107-1", author: "Nicole Lawler", role: "Manager", time: "Dec 14, 4:15 PM", text: "Village permit check is printed and signed; finishing sound vendor check batch tomorrow morning.", internal: false, files: [] }
+            ],
+            activity: [
+              { id: "act-107-2", time: "Dec 14, 4:12 PM", actor: "Nicole Lawler", type: "status", text: "Moved status to In Progress" },
+              { id: "act-107-1", time: "Dec 12, 4:10 PM", actor: "Jake Stachowiak", type: "opened", text: "Opened ticket and routed to Finance & Human Resources (assigned to Nicole Lawler)" }
+            ]
+          },
+          {
+            id: "REQ-108", title: "Publish PINK 5K sponsor page on obparks.org", notes: "Include gold/silver sponsor logos and registration button.", requestType: "Website / Social Media", location: "Website / Remote", projectId: "proj-pink5k", taskId: "t-6", deptId: "dept-mkt", requester: "Robert Pechous", assignee: "Amanda Woods", due: "2026-12-17", status: "Done", priority: "High", files: [], createdAt: "Dec 09, 10:05 AM",
+            comments: [
+              { id: "cm-108-1", author: "Amanda Woods", role: "Lead Manager", time: "Dec 11, 10:20 AM", text: "Sponsor page and registration button are live on obparks.org.", internal: false, files: [] }
+            ],
+            activity: [
+              { id: "act-108-2", time: "Dec 11, 10:20 AM", actor: "Amanda Woods", type: "completed", text: "Marked ticket Completed" },
+              { id: "act-108-1", time: "Dec 09, 10:05 AM", actor: "Robert Pechous", type: "opened", text: "Opened ticket and routed to Marketing & Communications (assigned to Amanda Woods)" }
+            ]
+          },
+          {
+            id: "REQ-102", title: "Update Open Gym & Pickleball schedule on obparks.org", notes: "Updated seasonal open gym hours and intranet schedule tab.", requestType: "Website / Intranet Update", location: "Website / Remote", projectId: null, taskId: null, deptId: "dept-it", requester: "Valerie Louthan", assignee: "Hlay Aliotte", due: "2026-12-08", status: "Done", priority: "Medium", files: [], createdAt: "Dec 04, 10:15 AM",
+            comments: [],
+            activity: [
+              { id: "act-102-2", time: "Dec 05, 11:40 AM", actor: "Hlay Aliotte", type: "completed", text: "Marked ticket Completed" },
+              { id: "act-102-1", time: "Dec 04, 10:15 AM", actor: "Valerie Louthan", type: "opened", text: "Opened ticket and routed to Information Technology (assigned to Hlay Aliotte)" }
+            ]
+          },
+          {
+            id: "REQ-101", title: "Replace Aqua Exercise microphone headset", notes: "Provided replacement waterproof headset and tested poolside receiver.", requestType: "Cameras / AV & Equipment", location: "Splash Island / Aquatics", projectId: null, taskId: null, deptId: "dept-it", requester: "Michelle Konrad", assignee: "Hlay Aliotte", due: "2026-12-05", status: "Done", priority: "Medium", files: [], createdAt: "Dec 02, 2:10 PM",
+            comments: [],
+            activity: [
+              { id: "act-101-2", time: "Dec 03, 10:05 AM", actor: "Hlay Aliotte", type: "completed", text: "Marked ticket Completed" },
+              { id: "act-101-1", time: "Dec 02, 2:10 PM", actor: "Michelle Konrad", type: "opened", text: "Opened ticket and routed to Information Technology (assigned to Hlay Aliotte)" }
+            ]
+          }
         ],
 
         emailLog: [
@@ -1095,7 +1197,6 @@
         }
         return opts;
       }
-
       function getOrgLeadOptions(excludeName) {
         const seen = new Set();
         const opts = [{
@@ -1291,15 +1392,134 @@
         });
       }
 
+      function formatFileSize(bytes) {
+        return bytes >= 1048576
+          ? (bytes / 1048576).toFixed(1) + " MB"
+          : Math.max(1, Math.round(bytes / 1024)) + " KB";
+      }
+
+      function transitionTicketStatus(tk, action, pauseReason) {
+        if (!tk) return;
+        const dept = getDept(tk.deptId);
+        const actor = getActiveActorName();
+        if (action === "start" || action === "reopen") {
+          const wasPaused = tk.status === "Paused";
+          const wasDone = tk.status === "Done";
+          tk.pauseReason = "";
+          tk.status = "In Progress";
+          syncTaskFromTicket(tk);
+          addTicketActivity(
+            tk,
+            actor,
+            "status",
+            wasDone ? "Reopened ticket (moved to In Progress)" : wasPaused ? "Resumed ticket (moved to In Progress)" : "Started work (moved to In Progress)"
+          );
+          pushEmailNotification(
+            wasDone ? "Ticket Reopened" : "Ticket In Progress",
+            tk.requester + " (Requester)",
+            "[" + (wasDone ? "Reopened" : "In Progress") + "] " + tk.id + ": " + tk.title,
+            actor + " (" + (state.portal === "team" ? "Requester" : dept.name) + ") " + (wasDone ? "reopened this request." : wasPaused ? "resumed work on your request." : "started working on your request."),
+            tk.id + (wasDone ? " Reopened" : wasPaused ? " Resumed" : " Started")
+          );
+        } else if (action === "pause") {
+          const cleanReason = String(pauseReason || "").trim() || "Waiting on vendor / additional info";
+          tk.status = "Paused";
+          tk.pauseReason = cleanReason;
+          syncTaskFromTicket(tk);
+          addTicketActivity(tk, actor, "paused", "Paused ticket: " + cleanReason);
+          pushEmailNotification(
+            "Ticket Paused",
+            tk.requester + " (Requester)",
+            "[Paused] " + tk.id + ": " + tk.title,
+            actor + " (" + dept.name + ") paused this ticket: " + cleanReason + ".",
+            tk.id + " Paused"
+          );
+        } else if (action === "done") {
+          tk.pauseReason = "";
+          tk.status = "Done";
+          syncTaskFromTicket(tk);
+          addTicketActivity(tk, actor, "completed", "Marked ticket Completed");
+          pushEmailNotification(
+            "Ticket Completed",
+            tk.requester + " (Requester), " + dept.head + " (" + dept.name + " Head)",
+            "[Done] " + tk.id + ": " + tk.title,
+            "Completed by " + (tk.assignee || actor) + ". Project progress updated.",
+            tk.id + " Completed"
+          );
+        }
+      }
+
       // Bidirectional sync helpers between Tasks and Tickets
+      function formatShortNow() {
+        return "Just now (" + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ")";
+      }
+
+      function ensureTicketCollections(tk) {
+        if (!tk) return;
+        if (!Array.isArray(tk.comments)) tk.comments = [];
+        if (!Array.isArray(tk.files)) tk.files = [];
+        if (!Array.isArray(tk.activity)) tk.activity = [];
+        if (tk.activity.length === 0) {
+          const dept = getDept(tk.deptId);
+          tk.activity.push({
+            id: "act-" + tk.id + "-init",
+            time: tk.createdAt || "Created",
+            actor: tk.requester || "Staff",
+            type: "opened",
+            text: "Opened ticket and routed to " + dept.name + (tk.assignee ? " (assigned to " + tk.assignee + ")" : "")
+          });
+        }
+      }
+
+      function addTicketActivity(tk, actor, type, text) {
+        if (!tk) return;
+        ensureTicketCollections(tk);
+        tk.activity.unshift({
+          id: "act-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+          time: formatShortNow(),
+          actor: actor || getActiveActorName(),
+          type: type || "status",
+          text
+        });
+      }
+
+      function getActiveActorName() {
+        if (state.portal === "team") return state.currentStaff;
+        if (state.portal === "manager") return getDept(state.selectedDeptId).head;
+        return state.org.executiveName;
+      }
+
+      function getActiveActorRole() {
+        if (state.portal === "team") return "Requester";
+        if (state.portal === "manager") return "Lead Manager";
+        return "Admin";
+      }
+
+      function getVisibleTicketComments(tk) {
+        ensureTicketCollections(tk);
+        if (state.portal === "team") {
+          return tk.comments.filter((c) => !c.internal);
+        }
+        return tk.comments;
+      }
+
       function syncTicketFromTask(task) {
         const linked = state.tickets.find((tk) => tk.taskId === task.id);
         if (!linked) return;
+        const prevStatus = linked.status;
         if (task.status === "Done") linked.status = "Done";
         else if (task.status === "In Progress") {
           if (linked.status !== "Paused") linked.status = "In Progress";
         } else {
           linked.status = "Not Started";
+        }
+        if (linked.status !== prevStatus) {
+          addTicketActivity(
+            linked,
+            task.assignee || getDept(linked.deptId).head,
+            linked.status === "Done" ? "completed" : "status",
+            "Updated via linked project task to " + (linked.status === "Done" ? "Completed" : linked.status)
+          );
         }
       }
 
@@ -1577,6 +1797,7 @@
             '<label for="staff-user-select" class="text-xs font-semibold block">Signed in as</label>' +
             '<select id="staff-user-select" class="w-full px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + profileOpts + '</select>' +
             (activeProfile
+
               ? '<div class="text-xs text-[var(--ink-muted)] leading-snug">Department: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.deptName) + '</strong> · Access: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.role) + '</strong> · Manager: <strong class="text-[var(--ink)]">' + escapeHtml(activeProfile.managerName) + '</strong></div>'
               : '<p class="text-xs text-[var(--ink-muted)] leading-snug">Submit requests to any department and check status updates here.</p>');
         } else if (state.portal === "manager") {
@@ -1979,7 +2200,10 @@
                 '<div class="text-xs font-bold">' + escapeHtml(state.lastSubmittedBanner.reqId) + ' sent to ' + escapeHtml(state.lastSubmittedBanner.deptName) + '!</div>' +
                 '<div class="text-xs kpi-muted">Email notification sent to ' + escapeHtml(state.lastSubmittedBanner.assignee) + ' &amp; ' + escapeHtml(state.lastSubmittedBanner.head) + '.</div>' +
               '</div>' +
-              '<button type="button" data-jump-dept="' + state.lastSubmittedBanner.deptId + '" class="brand-grad-bg px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 cursor-pointer">Open ' + escapeHtml(state.lastSubmittedBanner.deptName) + ' Dashboard →</button>' +
+              '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                '<button type="button" data-open-ticket="' + escapeHtml(state.lastSubmittedBanner.reqId) + '" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">View Ticket Details</button>' +
+                '<button type="button" data-jump-dept="' + state.lastSubmittedBanner.deptId + '" class="brand-grad-bg px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">Open ' + escapeHtml(state.lastSubmittedBanner.deptName) + ' Dashboard →</button>' +
+              '</div>' +
             '</div>'
           : "";
 
@@ -2022,6 +2246,8 @@
               const proj = t.projectId ? getProject(t.projectId) : null;
               const overdue = isOverdue(t.due, t.status);
               const step = t.status === "Done" ? 3 : (t.status === "In Progress" || t.status === "Paused") ? 2 : 1;
+              const publicMsgCount = getVisibleTicketComments(t).length;
+              const attachCount = Array.isArray(t.files) ? t.files.length : 0;
 
               const metaParts = [
                 '<span class="font-mono font-semibold text-[var(--ink)]">' + escapeHtml(t.id) + '</span>',
@@ -2043,7 +2269,7 @@
                   '</div>' +
 
                   '<div>' +
-                    '<div class="font-semibold text-sm">' + escapeHtml(t.title) + '</div>' +
+                    '<button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="font-semibold text-sm text-left hover:text-[var(--brand)] hover:underline cursor-pointer">' + escapeHtml(t.title) + '</button>' +
                     (t.notes ? '<p class="text-xs text-[var(--ink-muted)] mt-0.5">' + escapeHtml(t.notes) + '</p>' : "") +
                     (t.status === "Paused" ? '<p class="text-xs text-amber-600 font-medium mt-1">Waiting: ' + escapeHtml(t.pauseReason || "Paused by department") + '</p>' : "") +
                   '</div>' +
@@ -2057,8 +2283,15 @@
                   '</div>' +
 
                   '<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">' +
-                    '<span>Assigned: <strong class="text-[var(--ink)]">' + escapeHtml(t.assignee) + '</strong></span>' +
-                    '<span class="tabular-nums ' + (overdue ? "text-rose-600 font-semibold" : "") + '">Due ' + escapeHtml(t.due) + '</span>' +
+                    '<div class="flex flex-wrap items-center gap-x-3 gap-y-1">' +
+                      '<span>Assigned: <strong class="text-[var(--ink)]">' + escapeHtml(t.assignee) + '</strong></span>' +
+                      '<span>' + publicMsgCount + ' message' + (publicMsgCount === 1 ? "" : "s") + '</span>' +
+                      (attachCount > 0 ? '<span>' + attachCount + ' file' + (attachCount === 1 ? "" : "s") + '</span>' : "") +
+                    '</div>' +
+                    '<div class="flex items-center gap-3">' +
+                      '<span class="tabular-nums ' + (overdue ? "text-rose-600 font-semibold" : "") + '">Due ' + escapeHtml(t.due) + '</span>' +
+                      '<button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="btn-press px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[var(--ink)] text-xs font-semibold cursor-pointer">View Details →</button>' +
+                    '</div>' +
                   '</div>' +
                 '</div>'
               );
@@ -2422,6 +2655,7 @@
                 const assigneeOptions = rosterNames.map((m) =>
                   '<option value="' + escapeHtml(m) + '"' + (t.assignee === m ? " selected" : "") + '>' + escapeHtml(m) + '</option>'
                 ).join("");
+                const msgCount = getVisibleTicketComments(t).length;
 
                 const metaParts = ['<span class="font-mono font-semibold text-[var(--ink)]">' + escapeHtml(t.id) + '</span>'];
                 if (t.requestType) metaParts.push(escapeHtml(t.requestType));
@@ -2437,17 +2671,19 @@
                         '<span class="text-xs text-[var(--ink-muted)]">' + metaParts.join(' · ') + '</span>' +
                         renderPriorityDot(t.priority) +
                       '</div>' +
-                      '<div class="font-semibold text-sm">' + escapeHtml(t.title) + '</div>' +
+                      '<div><button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="font-semibold text-sm text-left hover:text-[var(--brand)] hover:underline cursor-pointer">' + escapeHtml(t.title) + '</button></div>' +
                       (t.notes ? '<p class="text-xs text-[var(--ink-muted)]">' + escapeHtml(t.notes) + '</p>' : "") +
                       (t.status === "Paused" ? '<p class="text-xs text-amber-600 font-medium">Paused: ' + escapeHtml(t.pauseReason || "Waiting on vendor / additional info") + '</p>' : "") +
                       renderFileChips(t.files) +
                       '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-muted)]">' +
                         '<span>Requested by: <strong class="text-[var(--ink)]">' + escapeHtml(t.requester) + '</strong></span>' +
+                        '<span>' + msgCount + ' message' + (msgCount === 1 ? "" : "s") + '</span>' +
                         '<span class="tabular-nums ' + (overdue ? "text-rose-600 font-semibold" : "") + '">Due ' + escapeHtml(t.due) + '</span>' +
                       '</div>' +
                     '</div>' +
 
                     '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                      '<button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Details</button>' +
                       '<select data-ticket-assignee="' + t.id + '" aria-label="Assign member" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
                         assigneeOptions +
                       '</select>' +
@@ -2912,6 +3148,7 @@
                   const historyBadge = item.fromHistoryOnly
                     ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-600">Learned from past ticket</span>'
                     : "";
+
                   const actionsHtml = item.fromHistoryOnly
                     ? '<button type="button" data-save-history-reqtype-dept="' + escapeHtml(dept.id) + '" data-save-history-reqtype-name="' + escapeHtml(item.name) + '" class="btn-press px-3 py-1 rounded-lg brand-soft border text-xs font-semibold cursor-pointer">Save to Dept</button>'
                     : '<button type="button" data-rename-reqtype-dept="' + escapeHtml(dept.id) + '" data-rename-reqtype-name="' + escapeHtml(item.name) + '" class="btn-press px-3 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Rename</button>' +
@@ -3548,9 +3785,11 @@
                 if (t.requestType) metaParts.push(escapeHtml(t.requestType));
                 if (t.location) metaParts.push(escapeHtml(t.location));
                 if (proj) metaParts.push(escapeHtml(proj.name));
+                const msgCount = getVisibleTicketComments(t).length;
 
                 const ticketMoreMenu = renderMoreMenu(
                   "adm-tk-" + t.id,
+                  '<button type="button" data-open-ticket="' + escapeHtml(t.id) + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer">View Details</button>' +
                   ((t.status === "Not Started" || t.status === "In Progress")
                     ? '<button type="button" data-ticket-action="pause" data-ticket-id="' + t.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-amber-700 hover:bg-amber-500/10 cursor-pointer">Pause Ticket</button>'
                     : "") +
@@ -3569,16 +3808,18 @@
                           '<span class="text-xs text-[var(--ink-muted)]">' + metaParts.join(' · ') + '</span>' +
                           renderPriorityDot(t.priority) +
                         '</div>' +
-                        '<div class="font-semibold text-sm">' + escapeHtml(t.title) + '</div>' +
+                        '<div><button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="font-semibold text-sm text-left hover:text-[var(--brand)] hover:underline cursor-pointer">' + escapeHtml(t.title) + '</button></div>' +
                         (t.notes ? '<p class="text-xs text-[var(--ink-muted)]">' + escapeHtml(t.notes) + '</p>' : "") +
                         renderFileChips(t.files) +
                         '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-muted)]">' +
                           '<span>Requested by: <strong class="text-[var(--ink)]">' + escapeHtml(t.requester) + '</strong></span>' +
+                          '<span>' + msgCount + ' message' + (msgCount === 1 ? "" : "s") + '</span>' +
                           '<span class="tabular-nums ' + (overdue ? "text-rose-600 font-semibold" : "") + '">Due ' + escapeHtml(t.due) + '</span>' +
                         '</div>' +
                       '</div>' +
 
                       '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                        '<button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Details</button>' +
                         '<select data-admin-ticket-dept="' + t.id + '" aria-label="Route department" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + deptOpts + '</select>' +
                         '<select data-ticket-assignee="' + t.id + '" aria-label="Assign member" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + assigneeOpts + '</select>' +
                         ((t.status === "Not Started" || t.status === "Paused")
@@ -3742,6 +3983,325 @@
       }
 
       // ====================================
+      // TICKET DETAIL VIEW (ALL PORTALS)
+      // ====================================
+      function renderTicketDetailView(ticket) {
+        ensureTicketCollections(ticket);
+        const dept = getDept(ticket.deptId);
+        syncDeptMembers(dept);
+        const proj = ticket.projectId ? getProject(ticket.projectId) : null;
+        const overdue = isOverdue(ticket.due, ticket.status);
+        const canManage = state.portal === "manager" || state.portal === "admin";
+        const canRouteDept = state.portal === "admin";
+        const step = ticket.status === "Done" ? 3 : (ticket.status === "In Progress" || ticket.status === "Paused") ? 2 : 1;
+
+        const portalLabel = state.portal === "team" ? "Staff Portal" : state.portal === "manager" ? "Manager View" : "Admin View";
+        const backLabel = state.portal === "team"
+          ? "← Back to My Tickets"
+          : state.portal === "manager"
+            ? ("← Back to " + dept.name + " Tickets")
+            : "← Back to All Tickets";
+
+        const rightActionsHtml = !canManage
+          ? '<div class="flex flex-wrap items-center gap-2">' +
+              renderStatusPill(ticket.status) +
+              (ticket.status === "Done"
+                ? '<button type="button" data-detail-ticket-action="reopen" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Reopen Request</button>'
+                : "") +
+            '</div>'
+          : '<div class="flex flex-wrap items-center gap-2">' +
+              ((ticket.status === "Not Started" || ticket.status === "Paused")
+                ? '<button type="button" data-detail-ticket-action="start" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + (ticket.status === "Paused" ? "Resume" : "Start Work") + '</button>'
+                : "") +
+              ((ticket.status === "Not Started" || ticket.status === "In Progress")
+                ? '<button type="button" id="toggle-pause-composer-btn" class="btn-press px-3.5 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 text-xs font-semibold cursor-pointer">Pause</button>'
+                : "") +
+              (ticket.status !== "Done"
+                ? '<button type="button" data-detail-ticket-action="done" class="btn-press brand-grad-bg px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Mark Complete</button>'
+                : '<button type="button" data-detail-ticket-action="reopen" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Reopen</button>') +
+              (canRouteDept
+                ? '<button type="button" data-edit-ticket="' + escapeHtml(ticket.id) + '" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Edit Ticket</button>' +
+                  '<button type="button" data-delete-ticket="' + escapeHtml(ticket.id) + '" class="btn-press px-3.5 py-2 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer">Delete</button>'
+                : "") +
+            '</div>';
+
+        const pausePresets = [
+          "Waiting on vendor",
+          "Need more info from requester",
+          "Waiting on approval",
+          "Scheduled for next maintenance window"
+        ];
+        const pauseComposerHtml = (canManage && state.ticketPauseComposerOpen)
+          ? '<div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 space-y-3">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="text-xs font-bold text-amber-700">Pause Ticket — What is it waiting on?</div>' +
+                '<button type="button" id="cancel-pause-btn" class="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer">Cancel</button>' +
+              '</div>' +
+              '<div class="flex flex-wrap gap-1.5">' +
+                pausePresets.map((preset) =>
+                  '<button type="button" data-pause-preset="' + escapeHtml(preset) + '" class="px-2.5 py-1 rounded-lg border border-amber-500/30 bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium cursor-pointer">' + escapeHtml(preset) + '</button>'
+                ).join("") +
+              '</div>' +
+              '<div class="flex flex-col sm:flex-row gap-2">' +
+                '<input id="detail-pause-reason-input" type="text" value="' + escapeHtml(state.ticketPauseReasonDraft) + '" placeholder="Enter pause reason..." class="flex-1 px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                '<button type="button" id="confirm-pause-btn" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer shrink-0">Confirm Pause</button>' +
+              '</div>' +
+            '</div>'
+          : "";
+
+        const step2Label = ticket.status === "Paused" ? "2. Paused / Waiting" : "2. In Progress";
+        const filesListHtml = ticket.files.length === 0
+          ? '<div class="rounded-xl border border-dashed border-[var(--surface-border)] px-4 py-5 text-center text-xs text-[var(--ink-muted)]">No attachments yet. Add photos, PDFs, or spreadsheets anytime.</div>'
+          : '<div class="divide-y divide-[var(--surface-border)] rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]/70 overflow-hidden">' +
+              ticket.files.map((f, idx) =>
+                '<div class="px-3.5 py-2.5 flex items-center justify-between gap-3">' +
+                  '<div class="flex items-center gap-2.5 min-w-0">' +
+                    '<div class="w-8 h-8 rounded-lg brand-soft border flex items-center justify-center shrink-0">' +
+                      '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>' +
+                    '</div>' +
+                    '<div class="min-w-0">' +
+                      '<div class="text-xs font-semibold truncate">' + escapeHtml(f.name) + '</div>' +
+                      '<div class="text-[11px] text-[var(--ink-muted)]">' + escapeHtml(f.size) + (f.uploadedBy ? " · Added by " + escapeHtml(f.uploadedBy) : "") + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  ((canManage || f.uploadedBy === state.currentStaff)
+                    ? '<button type="button" data-remove-ticket-file="' + idx + '" class="px-2.5 py-1 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer shrink-0">Remove</button>'
+                    : "") +
+                '</div>'
+              ).join("") +
+            '</div>';
+
+        const visibleAll = getVisibleTicketComments(ticket);
+        const publicCount = visibleAll.filter((c) => !c.internal).length;
+        const internalCount = visibleAll.filter((c) => c.internal).length;
+        const activeCommentFilter = canManage ? state.ticketCommentFilter : "public";
+        const shownComments = activeCommentFilter === "all"
+          ? visibleAll
+          : activeCommentFilter === "internal"
+            ? visibleAll.filter((c) => c.internal)
+            : visibleAll.filter((c) => !c.internal);
+
+        const commentFilterHtml = canManage
+          ? '<div class="flex flex-wrap items-center gap-1.5">' +
+              [
+                { id: "all", label: "All (" + visibleAll.length + ")" },
+                { id: "public", label: "Public (" + publicCount + ")" },
+                { id: "internal", label: "Internal Notes (" + internalCount + ")" }
+              ].map((f) => {
+                const active = state.ticketCommentFilter === f.id;
+                return (
+                  '<button type="button" data-comment-filter="' + f.id + '" ' +
+                  'class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer border transition ' +
+                  (active ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
+                    escapeHtml(f.label) +
+                  '</button>'
+                );
+              }).join("") +
+            '</div>'
+          : "";
+
+        const commentsHtml = shownComments.length === 0
+          ? '<div class="rounded-xl border border-dashed border-[var(--surface-border)] px-4 py-6 text-center text-xs text-[var(--ink-muted)]">' +
+              (activeCommentFilter === "internal" ? "No internal team notes yet." : "No messages yet. Start the conversation below.") +
+            '</div>'
+          : '<div class="space-y-3">' +
+              shownComments.map((c) =>
+                '<div class="rounded-xl border p-3.5 space-y-2 ' + (c.internal ? "border-amber-500/40 bg-amber-500/10" : "border-[var(--surface-border)] bg-[var(--surface-card)]/85") + '">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                    '<div class="flex items-center gap-2.5 min-w-0">' +
+                      '<div class="w-8 h-8 rounded-full brand-soft border flex items-center justify-center font-bold text-xs shrink-0">' + escapeHtml(getInitials(c.author)) + '</div>' +
+                      '<div class="flex items-center gap-2 flex-wrap">' +
+                        '<span class="text-xs font-bold">' + escapeHtml(c.author) + '</span>' +
+                        '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">' + escapeHtml(c.role || "Staff") + '</span>' +
+                        (c.internal ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-700">Internal Note (Staff cannot see)</span>' : "") +
+                      '</div>' +
+                    '</div>' +
+                    '<span class="text-xs text-[var(--ink-muted)] tabular-nums">' + escapeHtml(c.time) + '</span>' +
+                  '</div>' +
+                  (c.text ? '<p class="text-xs sm:text-sm leading-relaxed whitespace-pre-line">' + escapeHtml(c.text) + '</p>' : "") +
+                  renderFileChips(c.files) +
+                '</div>'
+              ).join("") +
+            '</div>';
+
+        const isInternalMode = canManage && state.ticketCommentInternal;
+        const visibilityToggleHtml = canManage
+          ? '<div class="flex flex-wrap items-center gap-1.5">' +
+              '<button type="button" data-comment-visibility="public" class="px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' +
+                (!isInternalMode ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">Public Reply (Emails Requester)</button>' +
+              '<button type="button" data-comment-visibility="internal" class="px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' +
+                (isInternalMode ? "bg-amber-600 text-white border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">Internal Team Note</button>' +
+            '</div>'
+          : "";
+
+        const draftCommentFilesHtml = state.ticketCommentFiles.length === 0
+          ? ""
+          : '<div class="flex flex-wrap gap-1.5">' +
+              state.ticketCommentFiles.map((f, idx) =>
+                '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' +
+                  '<span class="truncate max-w-[160px] font-medium">' + escapeHtml(f.name) + '</span>' +
+                  '<span class="text-[var(--ink-muted)]">(' + escapeHtml(f.size) + ')</span>' +
+                  '<button type="button" data-remove-comment-file="' + idx + '" aria-label="Remove file" class="text-rose-600 font-bold pl-1 cursor-pointer">×</button>' +
+                '</span>'
+              ).join("") +
+            '</div>';
+
+        const rosterNames = dept.roster.map((m) => m.name);
+        if (ticket.assignee && !rosterNames.includes(ticket.assignee)) rosterNames.push(ticket.assignee);
+
+        const deptDetailControl = canRouteDept
+          ? '<select id="detail-dept-select" class="w-full px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+              state.departments.map((d) => '<option value="' + escapeHtml(d.id) + '"' + (d.id === ticket.deptId ? " selected" : "") + '>' + escapeHtml(d.name) + '</option>').join("") +
+            '</select>'
+          : '<div class="text-xs font-semibold">' + escapeHtml(dept.name) + '</div>';
+
+        const assigneeDetailControl = canManage
+          ? '<select id="detail-assignee-select" class="w-full px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+              rosterNames.map((n) => '<option value="' + escapeHtml(n) + '"' + (ticket.assignee === n ? " selected" : "") + '>' + escapeHtml(n) + '</option>').join("") +
+            '</select>'
+          : '<div class="text-xs font-semibold">' + escapeHtml(ticket.assignee) + '</div>';
+
+        const priorityDetailControl = canManage
+          ? '<select id="detail-priority-select" class="w-full px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+              ["Critical", "High", "Medium", "Low"].map((p) => '<option value="' + p + '"' + (ticket.priority === p ? " selected" : "") + '>' + p + '</option>').join("") +
+            '</select>'
+          : '<div>' + renderPriorityDot(ticket.priority) + '</div>';
+
+        const dotClassForType = (type) => {
+          if (type === "completed") return "bg-emerald-500";
+          if (type === "paused") return "bg-amber-500";
+          if (type === "status") return "bg-sky-500";
+          if (type === "file") return "bg-slate-400";
+          return "brand-grad-bg";
+        };
+
+        const timelineHtml = '<div class="relative pl-5 space-y-4 border-l-2 border-[var(--surface-border)] ml-2">' +
+          ticket.activity.map((act) =>
+            '<div class="relative">' +
+              '<span class="absolute -left-[27px] top-1 w-3 h-3 rounded-full ring-4 ring-[var(--surface-card)] ' + dotClassForType(act.type) + '"></span>' +
+              '<div class="text-xs font-semibold leading-snug">' + escapeHtml(act.text) + '</div>' +
+              '<div class="text-[11px] text-[var(--ink-muted)] mt-0.5">' + escapeHtml(act.actor) + ' · ' + escapeHtml(act.time) + '</div>' +
+            '</div>'
+          ).join("") +
+        '</div>';
+
+        return (
+          '<div class="space-y-5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-3">' +
+              '<div class="flex flex-wrap items-center gap-2.5">' +
+                '<button type="button" id="ticket-detail-back-btn" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + escapeHtml(backLabel) + '</button>' +
+                '<span class="text-xs text-[var(--ink-muted)]">' + escapeHtml(portalLabel) + ' / <strong class="font-mono text-[var(--ink)]">' + escapeHtml(ticket.id) + '</strong></span>' +
+              '</div>' +
+              rightActionsHtml +
+            '</div>' +
+
+            pauseComposerHtml +
+
+            '<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">' +
+              '<div class="lg:col-span-8 space-y-5">' +
+                '<div class="rounded-2xl border p-5 space-y-4 shadow-sm ' + (overdue ? "card-overdue-grad" : "card-grad") + '">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                    '<div class="flex flex-wrap items-center gap-2">' +
+                      renderStatusPill(ticket.status) +
+                      (overdue ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
+                      '<span class="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-[var(--surface-muted)] border border-[var(--surface-border)]">' + escapeHtml(ticket.id) + '</span>' +
+                      (ticket.requestType ? '<span class="text-xs px-2.5 py-0.5 rounded-full brand-soft border font-medium">' + escapeHtml(ticket.requestType) + '</span>' : "") +
+                      (ticket.location ? '<span class="text-xs text-[var(--ink-muted)]">' + escapeHtml(ticket.location) + '</span>' : "") +
+                      (proj ? '<span class="text-xs px-2 py-0.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] font-medium">' + escapeHtml(proj.name) + '</span>' : "") +
+                    '</div>' +
+                    renderPriorityDot(ticket.priority) +
+                  '</div>' +
+
+                  '<div class="space-y-1.5">' +
+                    '<h1 class="text-lg sm:text-xl font-bold tracking-tight">' + escapeHtml(ticket.title) + '</h1>' +
+                    '<p class="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">' + escapeHtml(ticket.notes || "No additional details provided.") + '</p>' +
+                  '</div>' +
+
+                  (ticket.status === "Paused"
+                    ? '<div class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-700 font-medium">Paused / Waiting: ' + escapeHtml(ticket.pauseReason || "Waiting on vendor / additional info") + '</div>'
+                    : "") +
+
+                  '<div class="space-y-1.5 pt-1">' +
+                    '<div class="grid grid-cols-3 gap-2">' +
+                      '<div class="h-2 rounded-full ' + (step >= 1 ? "brand-grad-bar" : "bg-[var(--surface-muted)]") + '"></div>' +
+                      '<div class="h-2 rounded-full ' + (step >= 2 ? "brand-grad-bar" : "bg-[var(--surface-muted)]") + '"></div>' +
+                      '<div class="h-2 rounded-full ' + (step >= 3 ? "brand-grad-bar" : "bg-[var(--surface-muted)]") + '"></div>' +
+                    '</div>' +
+                    '<div class="grid grid-cols-3 gap-2 text-[11px] font-medium">' +
+                      '<div class="' + (step >= 1 ? "text-[var(--ink)] font-semibold" : "text-[var(--ink-muted)]") + '">1. Submitted</div>' +
+                      '<div class="text-center ' + (step >= 2 ? "text-[var(--ink)] font-semibold" : "text-[var(--ink-muted)]") + '">' + escapeHtml(step2Label) + '</div>' +
+                      '<div class="text-right ' + (step >= 3 ? "text-emerald-600 font-semibold" : "text-[var(--ink-muted)]") + '">3. Completed</div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="rounded-2xl border card-grad p-5 space-y-3 shadow-sm">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                    '<h2 class="text-sm font-bold">Attachments (' + ticket.files.length + ')</h2>' +
+                    '<label for="detail-file-upload" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' +
+                      '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>' +
+                      '+ Add Files' +
+                    '</label>' +
+                    '<input id="detail-file-upload" type="file" multiple class="hidden" />' +
+                  '</div>' +
+                  filesListHtml +
+                '</div>' +
+
+                '<div class="rounded-2xl border card-grad p-5 space-y-4 shadow-sm">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                    '<h2 class="text-sm font-bold">Messages &amp; Updates (' + visibleAll.length + ')</h2>' +
+                    commentFilterHtml +
+                  '</div>' +
+                  commentsHtml +
+                  '<form id="ticket-comment-form" class="pt-3 border-t border-[var(--surface-border)] space-y-3">' +
+                    '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                      '<div class="text-xs text-[var(--ink-muted)]">Posting as <strong class="text-[var(--ink)]">' + escapeHtml(getActiveActorName()) + '</strong> (' + escapeHtml(getActiveActorRole()) + ')</div>' +
+                      visibilityToggleHtml +
+                    '</div>' +
+                    '<textarea id="ticket-comment-input" rows="3" placeholder="' + (isInternalMode ? "Write an internal note visible only to managers and admins..." : "Write a reply or status update...") + '" ' +
+                      'class="w-full px-3 py-2.5 rounded-xl border text-xs sm:text-sm bg-[var(--surface-card)] ' + (isInternalMode ? "border-amber-500/50 ring-1 ring-amber-500/30" : "border-[var(--surface-border)]") + '">' + escapeHtml(state.ticketCommentDraft) + '</textarea>' +
+                    draftCommentFilesHtml +
+                    '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                      '<label for="comment-file-input" class="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' +
+                        '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>' +
+                        'Attach Files' +
+                      '</label>' +
+                      '<input id="comment-file-input" type="file" multiple class="hidden" />' +
+                      '<button type="submit" class="btn-press px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer ' + (isInternalMode ? "bg-amber-600 hover:bg-amber-700 text-white" : "brand-grad-bg") + '">' + (isInternalMode ? "Save Internal Note" : "Send Reply") + '</button>' +
+                    '</div>' +
+                  '</form>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="lg:col-span-4 space-y-5">' +
+                '<div class="rounded-2xl border card-grad p-5 space-y-3.5 shadow-sm">' +
+                  '<h2 class="text-sm font-bold">Ticket Details</h2>' +
+                  '<div class="space-y-3 text-xs">' +
+                    '<div><div class="text-[var(--ink-muted)] mb-1">Department</div>' + deptDetailControl + '</div>' +
+                    '<div><div class="text-[var(--ink-muted)] mb-1">Assigned To</div>' + assigneeDetailControl + '</div>' +
+                    '<div><div class="text-[var(--ink-muted)] mb-1">Priority</div>' + priorityDetailControl + '</div>' +
+                    '<div class="pt-2 border-t border-[var(--surface-border)] space-y-2.5">' +
+                      '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)]">Requested By</span><strong class="text-right">' + escapeHtml(ticket.requester) + '</strong></div>' +
+                      '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)]">Request Type</span><strong class="text-right">' + escapeHtml(ticket.requestType || "General") + '</strong></div>' +
+                      '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)]">Facility / Location</span><strong class="text-right">' + escapeHtml(ticket.location || "—") + '</strong></div>' +
+                      '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)]">Needed By</span><strong class="tabular-nums text-right ' + (overdue ? "text-rose-600" : "") + '">' + escapeHtml(ticket.due) + (overdue ? " (Overdue)" : "") + '</strong></div>' +
+                      '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)]">Related Project</span><strong class="text-right">' + escapeHtml(proj ? proj.name : "Everyday Request") + '</strong></div>' +
+                      '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)]">Created</span><strong class="text-right">' + escapeHtml(ticket.createdAt || "—") + '</strong></div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="rounded-2xl border card-grad p-5 space-y-4 shadow-sm">' +
+                  '<h2 class="text-sm font-bold">Status Timeline</h2>' +
+                  timelineHtml +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // ====================================
       // PERSONAL USER SETTINGS PAGE
       // ====================================
       function renderSettingsPage() {
@@ -3868,6 +4428,7 @@
 
       function getCurrentRouteKey() {
         if (state.showSettings) return "settings";
+        if (state.activeTicketId) return "ticket:" + state.portal + ":" + state.activeTicketId;
         const sub = state.portal === "team" ? state.teamTab : state.portal === "manager" ? state.managerTab : state.adminTab;
         return state.portal + ":" + sub;
       }
@@ -3876,6 +4437,11 @@
         closeAllActionMenus();
         const menuRoot = document.getElementById("action-menu-root");
         if (menuRoot) menuRoot.innerHTML = "";
+        const activeTicket = state.activeTicketId ? state.tickets.find((x) => x.id === state.activeTicketId) : null;
+        if (state.activeTicketId && !activeTicket) {
+          state.activeTicketId = null;
+          state.ticketPauseComposerOpen = false;
+        }
         applyTheme();
         renderHeaderControls();
         renderSidebar();
@@ -3886,6 +4452,8 @@
 
         if (state.showSettings) {
           container.innerHTML = renderSettingsPage();
+        } else if (activeTicket) {
+          container.innerHTML = renderTicketDetailView(activeTicket);
         } else if (state.portal === "team") {
           container.innerHTML = renderTeamPortal();
         } else if (state.portal === "manager") {
@@ -3931,6 +4499,7 @@
       function openAddTaskModal(fixedDeptId, fixedProjectId) {
         const defaultProjId = fixedProjectId || (state.portal === "manager" && state.managerProjectView === "led_projects" && state.managerLedProjectId) || state.activeProjectId;
         const project = getProject(defaultProjId);
+
         const initDeptId = fixedDeptId || state.departments[0].id;
         const deptOptions = state.departments.map((d) =>
           '<option value="' + d.id + '"' + (initDeptId === d.id ? " selected" : "") + '>' + escapeHtml(d.name) + ' (Manager: ' + escapeHtml(d.head) + ')</option>'
@@ -4973,6 +5542,9 @@
             document.getElementById("edit-ticket-form").addEventListener("submit", (e) => {
               e.preventDefault();
               const fd = new FormData(e.target);
+              const prevDeptId = tk.deptId;
+              const prevAssignee = tk.assignee;
+              const prevStatus = tk.status;
               tk.title = String(fd.get("title") || "").trim();
               tk.notes = String(fd.get("notes") || "").trim();
               tk.deptId = String(fd.get("deptId"));
@@ -4983,6 +5555,16 @@
               tk.priority = String(fd.get("priority") || tk.priority);
               tk.status = String(fd.get("status") || tk.status);
               if (tk.status !== "Paused") tk.pauseReason = "";
+              const changes = [];
+              if (tk.deptId !== prevDeptId) changes.push("department to " + getDept(tk.deptId).name);
+              if (tk.assignee !== prevAssignee) changes.push("assignee to " + tk.assignee);
+              if (tk.status !== prevStatus) changes.push("status to " + (tk.status === "Done" ? "Completed" : tk.status));
+              addTicketActivity(
+                tk,
+                getActiveActorName(),
+                tk.status === "Done" ? "completed" : tk.status === "Paused" ? "paused" : "status",
+                changes.length > 0 ? ("Updated " + changes.join(", ")) : "Edited ticket details"
+              );
               syncTaskFromTicket(tk);
               showToast("Ticket Updated", tk.id + " saved.");
               closeModal();
@@ -5043,6 +5625,8 @@
             persistLastUser(state.currentStaff);
             loadUserPrefsIntoState(state.currentStaff);
             state.lastSubmittedBanner = null;
+            state.activeTicketId = null;
+            state.ticketPauseComposerOpen = false;
             state.teamStatusFilter = "all";
             render();
           });
@@ -5366,6 +5950,7 @@
               taskId = "t-" + Date.now();
               proj.tasks.push({
                 id: taskId,
+
                 deptId: dept.id,
                 title,
                 assignee,
@@ -5392,7 +5977,17 @@
               status: "Not Started",
               priority,
               files: state.draftFiles.slice(),
-              createdAt: "Just now"
+              createdAt: "Just now",
+              comments: [],
+              activity: [
+                {
+                  id: "act-" + Date.now(),
+                  time: formatShortNow(),
+                  actor: state.currentStaff,
+                  type: "opened",
+                  text: "Opened ticket and routed to " + dept.name + " (assigned to " + assignee + ")"
+                }
+              ]
             });
 
             state.lastSubmittedBanner = { reqId: reqNum, deptId: dept.id, deptName: dept.name, assignee, head: dept.head };
@@ -5427,6 +6022,8 @@
             state.portal = "manager";
             state.selectedDeptId = btn.getAttribute("data-jump-dept");
             state.managerTab = "tickets";
+            state.activeTicketId = null;
+            state.ticketPauseComposerOpen = false;
             state.deptCategoryFilter = "all";
             state.managerLedProjectId = "";
             render();
@@ -5437,6 +6034,8 @@
         if (managerDeptSelect) {
           managerDeptSelect.addEventListener("change", (e) => {
             state.selectedDeptId = e.target.value;
+            state.activeTicketId = null;
+            state.ticketPauseComposerOpen = false;
             state.deptCategoryFilter = "all";
             state.managerLedProjectId = "";
             state.inviteDraft.deptId = e.target.value;
@@ -6104,6 +6703,7 @@
                 found.task.assignee = newDept.head;
               }
             }
+            addTicketActivity(tk, getActiveActorName(), "assigned", "Routed ticket to " + newDept.name + " (assigned to " + newDept.head + ")");
             pushEmailNotification(
               "Ticket Routed",
               newDept.head + " (" + newDept.name + " Manager)",
@@ -6123,6 +6723,10 @@
           btn.addEventListener("click", () => {
             const id = btn.getAttribute("data-delete-ticket");
             state.tickets = state.tickets.filter((tk) => tk.id !== id);
+            if (state.activeTicketId === id) {
+              state.activeTicketId = null;
+              state.ticketPauseComposerOpen = false;
+            }
             showToast("Ticket Deleted", id + " removed.");
             render();
           });
@@ -6195,6 +6799,7 @@
             if (!tk) return;
             tk.assignee = sel.value;
             syncTaskFromTicket(tk);
+            addTicketActivity(tk, getActiveActorName(), "assigned", "Assigned ticket to " + tk.assignee);
             showToast("Ticket Reassigned", tk.id + " assigned to " + tk.assignee);
             render();
           });
@@ -6205,45 +6810,252 @@
             const action = btn.getAttribute("data-ticket-action");
             const tk = state.tickets.find((x) => x.id === btn.getAttribute("data-ticket-id"));
             if (!tk) return;
-            const dept = getDept(tk.deptId);
-
-            if (action === "start") {
-              tk.pauseReason = "";
-              tk.status = "In Progress";
-              syncTaskFromTicket(tk);
-              pushEmailNotification(
-                "Ticket In Progress",
-                tk.requester + " (Requester)",
-                "[In Progress] " + tk.id + ": " + tk.title,
-                tk.assignee + " (" + dept.name + ") started working on your request.",
-                tk.id + " Started"
-              );
-            } else if (action === "pause") {
-              tk.status = "Paused";
-              tk.pauseReason = "Waiting on vendor / additional info";
-              syncTaskFromTicket(tk);
-              pushEmailNotification(
-                "Ticket Paused",
-                tk.requester + " (Requester)",
-                "[Paused] " + tk.id + ": " + tk.title,
-                tk.assignee + " (" + dept.name + ") paused this ticket while waiting on vendor/info.",
-                tk.id + " Paused"
-              );
-            } else if (action === "done") {
-              tk.pauseReason = "";
-              tk.status = "Done";
-              syncTaskFromTicket(tk);
-              pushEmailNotification(
-                "Ticket Completed",
-                tk.requester + " (Requester), " + dept.head + " (" + dept.name + " Head)",
-                "[Done] " + tk.id + ": " + tk.title,
-                "Completed by " + tk.assignee + ". Project progress updated.",
-                tk.id + " Completed"
-              );
-            }
+            transitionTicketStatus(tk, action);
             render();
           });
         });
+
+        document.querySelectorAll("[data-open-ticket]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeTicketId = btn.getAttribute("data-open-ticket");
+            state.ticketCommentDraft = "";
+            state.ticketCommentFiles = [];
+            state.ticketCommentInternal = false;
+            state.ticketCommentFilter = "all";
+            state.ticketPauseComposerOpen = false;
+            state.ticketPauseReasonDraft = "";
+            render();
+          });
+        });
+
+        const ticketDetailBackBtn = document.getElementById("ticket-detail-back-btn");
+        if (ticketDetailBackBtn) {
+          ticketDetailBackBtn.addEventListener("click", () => {
+            state.activeTicketId = null;
+            state.ticketPauseComposerOpen = false;
+            render();
+          });
+        }
+
+        const activeDetailTicket = state.activeTicketId ? state.tickets.find((x) => x.id === state.activeTicketId) : null;
+        if (activeDetailTicket) {
+          ensureTicketCollections(activeDetailTicket);
+
+          document.querySelectorAll("[data-detail-ticket-action]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.ticketPauseComposerOpen = false;
+              transitionTicketStatus(activeDetailTicket, btn.getAttribute("data-detail-ticket-action"));
+              render();
+            });
+          });
+
+          const togglePauseBtn = document.getElementById("toggle-pause-composer-btn");
+          if (togglePauseBtn) {
+            togglePauseBtn.addEventListener("click", () => {
+              state.ticketPauseComposerOpen = !state.ticketPauseComposerOpen;
+              state.ticketPauseReasonDraft = activeDetailTicket.pauseReason || "";
+              render();
+            });
+          }
+          const cancelPauseBtn = document.getElementById("cancel-pause-btn");
+          if (cancelPauseBtn) {
+            cancelPauseBtn.addEventListener("click", () => {
+              state.ticketPauseComposerOpen = false;
+              state.ticketPauseReasonDraft = "";
+              render();
+            });
+          }
+          const pauseReasonInput = document.getElementById("detail-pause-reason-input");
+          if (pauseReasonInput) {
+            pauseReasonInput.addEventListener("input", () => {
+              state.ticketPauseReasonDraft = pauseReasonInput.value;
+            });
+          }
+          document.querySelectorAll("[data-pause-preset]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.ticketPauseReasonDraft = btn.getAttribute("data-pause-preset");
+              if (pauseReasonInput) pauseReasonInput.value = state.ticketPauseReasonDraft;
+            });
+          });
+          const confirmPauseBtn = document.getElementById("confirm-pause-btn");
+          if (confirmPauseBtn) {
+            confirmPauseBtn.addEventListener("click", () => {
+              transitionTicketStatus(activeDetailTicket, "pause", state.ticketPauseReasonDraft);
+              state.ticketPauseComposerOpen = false;
+              state.ticketPauseReasonDraft = "";
+              render();
+            });
+          }
+
+          const detailDeptSel = document.getElementById("detail-dept-select");
+          if (detailDeptSel) {
+            detailDeptSel.addEventListener("change", () => {
+              const newDept = getDept(detailDeptSel.value);
+              syncDeptMembers(newDept);
+              activeDetailTicket.deptId = newDept.id;
+              activeDetailTicket.assignee = newDept.head;
+              if (activeDetailTicket.taskId) {
+                const found = findTaskById(activeDetailTicket.taskId);
+                if (found) {
+                  found.task.deptId = newDept.id;
+                  found.task.assignee = newDept.head;
+                }
+              }
+              addTicketActivity(activeDetailTicket, getActiveActorName(), "assigned", "Routed ticket to " + newDept.name + " (assigned to " + newDept.head + ")");
+              pushEmailNotification(
+                "Ticket Routed",
+                newDept.head + " (" + newDept.name + " Manager)",
+                "[Routed to " + newDept.name + "] " + activeDetailTicket.id + ": " + activeDetailTicket.title,
+                "Admin routed this ticket to " + newDept.name + ".",
+                activeDetailTicket.id + " Moved to " + newDept.name
+              );
+              render();
+            });
+          }
+
+          const detailAssigneeSel = document.getElementById("detail-assignee-select");
+          if (detailAssigneeSel) {
+            detailAssigneeSel.addEventListener("change", () => {
+              activeDetailTicket.assignee = detailAssigneeSel.value;
+              syncTaskFromTicket(activeDetailTicket);
+              addTicketActivity(activeDetailTicket, getActiveActorName(), "assigned", "Assigned ticket to " + activeDetailTicket.assignee);
+              showToast("Ticket Reassigned", activeDetailTicket.id + " assigned to " + activeDetailTicket.assignee);
+              render();
+            });
+          }
+
+          const detailPrioritySel = document.getElementById("detail-priority-select");
+          if (detailPrioritySel) {
+            detailPrioritySel.addEventListener("change", () => {
+              activeDetailTicket.priority = detailPrioritySel.value;
+              addTicketActivity(activeDetailTicket, getActiveActorName(), "status", "Changed priority to " + activeDetailTicket.priority);
+              showToast("Priority Updated", activeDetailTicket.id + " set to " + activeDetailTicket.priority + ".");
+              render();
+            });
+          }
+
+          const detailFileUpload = document.getElementById("detail-file-upload");
+          if (detailFileUpload) {
+            detailFileUpload.addEventListener("change", () => {
+              const picked = Array.from(detailFileUpload.files || []);
+              if (picked.length === 0) return;
+              const actor = getActiveActorName();
+              picked.forEach((f) => {
+                activeDetailTicket.files.push({ name: f.name, size: formatFileSize(f.size), uploadedBy: actor });
+              });
+              addTicketActivity(activeDetailTicket, actor, "file", "Added " + picked.length + " attachment" + (picked.length === 1 ? "" : "s"));
+              showToast("Files Attached", picked.length + " file" + (picked.length === 1 ? "" : "s") + " added to " + activeDetailTicket.id + ".");
+              render();
+            });
+          }
+
+          document.querySelectorAll("[data-remove-ticket-file]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const idx = parseInt(btn.getAttribute("data-remove-ticket-file"), 10);
+              if (Number.isNaN(idx) || !activeDetailTicket.files[idx]) return;
+              const removed = activeDetailTicket.files.splice(idx, 1)[0];
+              addTicketActivity(activeDetailTicket, getActiveActorName(), "file", "Removed attachment: " + removed.name);
+              showToast("Attachment Removed", removed.name);
+              render();
+            });
+          });
+
+          document.querySelectorAll("[data-comment-filter]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.ticketCommentFilter = btn.getAttribute("data-comment-filter");
+              render();
+            });
+          });
+
+          document.querySelectorAll("[data-comment-visibility]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.ticketCommentInternal = btn.getAttribute("data-comment-visibility") === "internal";
+              render();
+            });
+          });
+
+          const commentInput = document.getElementById("ticket-comment-input");
+          if (commentInput) {
+            commentInput.addEventListener("input", () => {
+              state.ticketCommentDraft = commentInput.value;
+            });
+          }
+
+          const commentFileInput = document.getElementById("comment-file-input");
+          if (commentFileInput) {
+            commentFileInput.addEventListener("change", () => {
+              Array.from(commentFileInput.files || []).forEach((f) => {
+                state.ticketCommentFiles.push({ name: f.name, size: formatFileSize(f.size) });
+              });
+              render();
+            });
+          }
+
+          document.querySelectorAll("[data-remove-comment-file]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const idx = parseInt(btn.getAttribute("data-remove-comment-file"), 10);
+              if (!Number.isNaN(idx)) {
+                state.ticketCommentFiles.splice(idx, 1);
+                render();
+              }
+            });
+          });
+
+          const commentForm = document.getElementById("ticket-comment-form");
+          if (commentForm) {
+            commentForm.addEventListener("submit", (e) => {
+              e.preventDefault();
+              const text = String(state.ticketCommentDraft || "").trim();
+              const attached = state.ticketCommentFiles.slice();
+              if (!text && attached.length === 0) {
+                showToast("Message Required", "Enter a reply or attach a file first.", "error");
+                if (commentInput) commentInput.focus();
+                return;
+              }
+              const isInternal = (state.portal === "manager" || state.portal === "admin") && !!state.ticketCommentInternal;
+              const actor = getActiveActorName();
+              const role = getActiveActorRole();
+              const dept = getDept(activeDetailTicket.deptId);
+
+              activeDetailTicket.comments.push({
+                id: "cm-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+                author: actor,
+                role,
+                time: formatShortNow(),
+                text,
+                internal: isInternal,
+                files: attached
+              });
+
+              if (!isInternal) {
+                attached.forEach((f) => {
+                  activeDetailTicket.files.push({ name: f.name, size: f.size, uploadedBy: actor });
+                });
+              }
+
+              if (isInternal) {
+                addTicketActivity(activeDetailTicket, actor, "status", "Added an internal team note");
+                showToast("Internal Note Saved", "Saved for managers and admins on " + activeDetailTicket.id + ".");
+              } else {
+                addTicketActivity(activeDetailTicket, actor, "status", "Posted a reply");
+                const recipients = state.portal === "team"
+                  ? ((activeDetailTicket.assignee || dept.head) + " (" + dept.name + "), " + dept.head + " (" + dept.name + " Head)")
+                  : (activeDetailTicket.requester + " (Requester)");
+                pushEmailNotification(
+                  "Ticket Reply",
+                  recipients,
+                  "[Reply] " + activeDetailTicket.id + ": " + activeDetailTicket.title,
+                  actor + ": " + (text || ("Attached " + attached.length + " file(s)")),
+                  "Reply Sent"
+                );
+              }
+
+              state.ticketCommentDraft = "";
+              state.ticketCommentFiles = [];
+              render();
+            });
+          }
+        }
 
         document.querySelectorAll("[data-dept-remind]").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -6481,6 +7293,8 @@
           discardUnsavedSettings();
           state.showSettings = false;
         }
+        state.activeTicketId = null;
+        state.ticketPauseComposerOpen = false;
         state.portal = btn.getAttribute("data-switch-portal");
         closeMobileSidebar();
         render();
@@ -6493,6 +7307,8 @@
           discardUnsavedSettings();
           state.showSettings = false;
         }
+        state.activeTicketId = null;
+        state.ticketPauseComposerOpen = false;
         const tab = btn.getAttribute("data-subtab");
         if (state.portal === "team") state.teamTab = tab;
         else if (state.portal === "manager") state.managerTab = tab;
@@ -6502,6 +7318,8 @@
       });
 
       document.getElementById("open-settings-btn").addEventListener("click", () => {
+        state.activeTicketId = null;
+        state.ticketPauseComposerOpen = false;
         state.showSettings = true;
         closeMobileSidebar();
         render();
