@@ -43,6 +43,7 @@
     }
 
     #app-shell[data-surface="light"] {
+      color-scheme: light;
       --surface-bg: #f4f7fb;
       --surface-card: #ffffff;
       --surface-sidebar: #eef2f7;
@@ -53,6 +54,7 @@
     }
 
     #app-shell[data-surface="dark"] {
+      color-scheme: dark;
       --surface-bg: #080d1a;
       --surface-card: #111827;
       --surface-sidebar: #0d1424;
@@ -60,6 +62,71 @@
       --surface-border: #253248;
       --ink: #f8fafc;
       --ink-muted: #94a3b8;
+    }
+
+    /* Dark-mode readability overrides for light-palette semantic tints & badges */
+    #app-shell[data-surface="dark"] .brand-soft {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 28%, rgba(255, 255, 255, 0.05)), color-mix(in srgb, var(--brand-2) 22%, rgba(255, 255, 255, 0.04)));
+      color: color-mix(in srgb, var(--brand) 36%, #ffffff);
+      border-color: color-mix(in srgb, var(--brand) 48%, rgba(255, 255, 255, 0.14));
+    }
+    #app-shell[data-surface="dark"] .text-rose-600,
+    #app-shell[data-surface="dark"] .text-rose-700 { color: #fda4af; }
+    #app-shell[data-surface="dark"] .text-emerald-600,
+    #app-shell[data-surface="dark"] .text-emerald-700 { color: #6ee7b7; }
+    #app-shell[data-surface="dark"] .text-amber-600,
+    #app-shell[data-surface="dark"] .text-amber-700 { color: #fcd34d; }
+    #app-shell[data-surface="dark"] .text-indigo-600,
+    #app-shell[data-surface="dark"] .text-indigo-700 { color: #a5b4fc; }
+    #app-shell[data-surface="dark"] .text-sky-600,
+    #app-shell[data-surface="dark"] .text-sky-700 { color: #7dd3fc; }
+    #app-shell[data-surface="dark"] .bg-rose-50,
+    #app-shell[data-surface="dark"] .bg-rose-100 { background-color: rgba(225, 29, 72, 0.16); }
+    #app-shell[data-surface="dark"] .bg-emerald-50,
+    #app-shell[data-surface="dark"] .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.16); }
+    #app-shell[data-surface="dark"] .bg-amber-50,
+    #app-shell[data-surface="dark"] .bg-amber-100 { background-color: rgba(245, 158, 11, 0.16); }
+    #app-shell[data-surface="dark"] .bg-indigo-50,
+    #app-shell[data-surface="dark"] .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.16); }
+    #app-shell[data-surface="dark"] .bg-sky-50,
+    #app-shell[data-surface="dark"] .bg-sky-100 { background-color: rgba(14, 165, 233, 0.16); }
+    #app-shell[data-surface="dark"] .border-rose-200,
+    #app-shell[data-surface="dark"] .border-rose-300 { border-color: rgba(251, 113, 133, 0.36); }
+    #app-shell[data-surface="dark"] .border-emerald-200,
+    #app-shell[data-surface="dark"] .border-emerald-300 { border-color: rgba(52, 211, 153, 0.36); }
+    #app-shell[data-surface="dark"] .border-amber-200,
+    #app-shell[data-surface="dark"] .border-amber-300 { border-color: rgba(251, 191, 36, 0.36); }
+    #app-shell[data-surface="dark"] .border-indigo-200,
+    #app-shell[data-surface="dark"] .border-indigo-300 { border-color: rgba(129, 140, 248, 0.36); }
+    #app-shell[data-surface="dark"] .border-sky-200,
+    #app-shell[data-surface="dark"] .border-sky-300 { border-color: rgba(56, 189, 248, 0.36); }
+
+    /* Universal keyboard focus & control hover transitions */
+    :where(button, a, input, select, textarea, [tabindex], [role="button"]):focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--brand) 78%, #ffffff 22%);
+      outline-offset: 2px;
+    }
+    #app-shell :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+      transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    }
+    #app-shell :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):hover:not(:disabled):not(:focus) {
+      border-color: color-mix(in srgb, var(--brand) 44%, var(--surface-border));
+    }
+    #app-shell :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+    }
+    .hero-cta {
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, background-color 160ms ease, filter 160ms ease;
+    }
+    .hero-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.28);
+      background-color: #f8fafc;
+    }
+    .hero-cta:active {
+      transform: translateY(0) scale(0.985);
     }
 
     /* Vibrant gradient buttons & badges */
@@ -207,7 +274,7 @@
       .view-enter, .stagger-in, .toast-enter, .modal-backdrop-open, .modal-panel-open, .action-popover {
         animation: none !important;
       }
-      .interactive-card, .btn-press, .accordion-body, .brand-grad-bar, .ring-progress, .app-header, #scroll-top-btn {
+      .interactive-card, .btn-press, .hero-cta, .accordion-body, .brand-grad-bar, .ring-progress, .app-header, #scroll-top-btn, #sidebar, input, select, textarea {
         transition: none !important;
       }
     }
@@ -253,9 +320,18 @@
       background: linear-gradient(135deg, color-mix(in srgb, #e11d48 16%, var(--surface-card)), color-mix(in srgb, #f97316 10%, var(--surface-card)));
       border-color: color-mix(in srgb, #e11d48 38%, var(--surface-border));
     }
+    #app-shell[data-surface="dark"] .card-overdue-grad {
+      background: linear-gradient(135deg, color-mix(in srgb, #f43f5e 22%, var(--surface-card)), color-mix(in srgb, #f97316 14%, var(--surface-card)));
+      border-color: color-mix(in srgb, #fb7185 45%, var(--surface-border));
+    }
 
     input[type="range"].brand-slider {
       accent-color: var(--brand);
+      cursor: pointer;
+      transition: filter 150ms ease, opacity 150ms ease;
+    }
+    input[type="range"].brand-slider:hover {
+      filter: brightness(1.08);
     }
 
     @keyframes slideUpFade {
@@ -271,32 +347,32 @@
   <div id="app-shell" data-surface="light" data-card-style="soft" class="min-h-screen flex flex-col bg-[var(--surface-bg)] text-[var(--ink)] transition-colors duration-200">
     <!-- Top Header -->
     <header id="app-header" class="app-header sticky top-0 z-30 border-b border-[var(--surface-border)] bg-[var(--surface-card)]/90 backdrop-blur-md">
-      <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
         <!-- Left: Mobile menu + Brand + Dynamic URL -->
-        <div class="flex items-center gap-3 min-w-0">
-          <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation" class="md:hidden p-2 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)] text-[var(--ink)] cursor-pointer">
+        <div class="order-1 flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 md:flex-initial">
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation" class="md:hidden p-2 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)] text-[var(--ink)] cursor-pointer shrink-0">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
-          <a href="#top" id="brand-logo-wrap" class="inline-flex items-center px-2.5 py-1 rounded-xl bg-white border border-slate-200/90 shadow-sm shrink-0">
-            <img src="https://www.obparks.org/themes/custom/obparks/logo.svg" alt="Oak Brook Park District" class="h-8 sm:h-9 w-auto block object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <a href="#top" id="brand-logo-wrap" class="inline-flex items-center px-2 sm:px-2.5 py-1 rounded-xl bg-white border border-slate-200/90 shadow-sm shrink-0">
+            <img src="https://www.obparks.org/themes/custom/obparks/logo.svg" alt="Oak Brook Park District" class="h-7 sm:h-9 w-auto block object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <span style="display:none;" class="w-8 h-8 rounded-lg brand-grad-bg items-center justify-center font-bold text-xs">OB</span>
           </a>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-semibold text-sm sm:text-base tracking-tight truncate">Project &amp; Ticket Hub</span>
             </div>
-            <div class="text-xs text-[var(--ink-muted)]">Oak Brook Park District</div>
+            <div class="text-xs text-[var(--ink-muted)] truncate">Oak Brook Park District</div>
           </div>
         </div>
 
         <!-- Center: 3-Portal Switcher -->
-        <div id="portal-switcher" class="flex items-center gap-1 p-1 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] overflow-x-auto max-w-full">
+        <div id="portal-switcher" class="order-3 md:order-2 w-full md:w-auto grid grid-cols-3 md:flex items-center gap-1 p-1 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]">
           <!-- Rendered by JS -->
         </div>
 
         <!-- Right: Personal Settings Button -->
-        <div class="flex items-center gap-2.5">
-          <button id="open-settings-btn" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium transition cursor-pointer">
+        <div class="order-2 md:order-3 flex items-center gap-2 shrink-0">
+          <button id="open-settings-btn" type="button" class="btn-press inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium transition cursor-pointer">
             <span class="w-3.5 h-3.5 rounded-full border border-black/15 brand-grad-bg shrink-0"></span>
             <svg class="w-3.5 h-3.5 text-current opacity-80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span>Settings</span>
@@ -311,7 +387,7 @@
       <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/40 z-30 md:hidden"></div>
 
       <!-- Sidebar -->
-      <aside id="sidebar" class="fixed md:sticky inset-y-0 md:inset-y-auto md:top-[var(--header-h,65px)] md:self-start md:h-[calc(100vh-var(--header-h,65px))] md:overflow-y-auto thin-scroll left-0 z-40 w-64 shrink-0 border-r border-[var(--surface-border)] bg-[var(--surface-sidebar)] transform -translate-x-full md:translate-x-0 transition-transform duration-200 flex flex-col justify-between p-3 gap-4">
+      <aside id="sidebar" class="fixed md:sticky inset-y-0 md:inset-y-auto md:top-[var(--header-h,65px)] md:self-start md:h-[calc(100vh-var(--header-h,65px))] md:overflow-y-auto thin-scroll left-0 z-40 w-64 shrink-0 border-r border-[var(--surface-border)] bg-[var(--surface-sidebar)] transform -translate-x-full invisible pointer-events-none md:translate-x-0 md:visible md:pointer-events-auto transition-transform duration-200 flex flex-col justify-between p-3 gap-4">
         <div class="space-y-4">
           <div class="flex items-center justify-between md:hidden px-1 pt-1">
             <span class="font-semibold text-sm">Menu</span>
@@ -356,7 +432,7 @@
           <h3 id="modal-title" class="font-semibold text-base">Modal</h3>
           <button id="modal-close-btn" type="button" class="text-xs px-2 py-1 rounded-lg border border-[var(--surface-border)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer">Close</button>
         </div>
-        <div id="modal-body" class="p-5 overflow-y-auto"></div>
+        <div id="modal-body" class="p-5 overflow-y-auto thin-scroll"></div>
       </div>
     </div>
 
@@ -364,7 +440,7 @@
     <button id="scroll-top-btn" type="button" aria-label="Back to top" class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/95 backdrop-blur-md text-xs font-semibold text-[var(--ink)] shadow-lg cursor-pointer opacity-0 translate-y-3 pointer-events-none transition-all duration-200 hover:shadow-xl">↑ Top</button>
 
     <!-- Toast Container (inside #app-shell to inherit theme/gradient vars) -->
-    <div id="toast-container" class="fixed bottom-16 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-16 left-4 right-4 sm:left-auto sm:w-full z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
   </div>
 
   <script>
@@ -2304,7 +2380,7 @@
           const active = !state.showSettings && state.portal === p.id;
           return (
             '<button type="button" data-switch-portal="' + p.id + '" ' +
-            'class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ' +
+            'class="btn-press w-full md:w-auto text-center px-2 sm:px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ' +
             (active ? "brand-grad-bg shadow-sm" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
               escapeHtml(p.label) +
             '</button>'
@@ -2314,8 +2390,8 @@
         const settingsBtn = document.getElementById("open-settings-btn");
         if (settingsBtn) {
           settingsBtn.className = state.showSettings
-            ? "inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-transparent brand-grad-bg shadow-sm text-xs font-semibold transition cursor-pointer"
-            : "inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium transition cursor-pointer";
+            ? "btn-press inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border border-transparent brand-grad-bg shadow-sm text-xs font-semibold transition cursor-pointer"
+            : "btn-press inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium transition cursor-pointer";
         }
       }
 
@@ -2328,7 +2404,6 @@
           .map((part) => part[0].toUpperCase())
           .join("") || "?";
       }
-
       function renderSidebar() {
         let navItems = [];
         let activeKey = "";
@@ -2370,7 +2445,7 @@
             '</div>' +
             (activeProfile
               ? '<div class="pt-2.5 border-t border-[var(--surface-border)] space-y-1.5 text-xs">' +
-                  '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(activeProfile.deptName) + '</span></div>' +
+                  '<div class="flex items-start justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span title="' + escapeHtml(activeProfile.deptName) + '" class="font-semibold text-[var(--ink)] text-right leading-tight">' + escapeHtml(activeProfile.deptName) + '</span></div>' +
                   '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Reports to</span><span class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(activeProfile.managerName) + '</span></div>' +
                   '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Access</span><span class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(activeProfile.role) + '</span></div>' +
                 '</div>'
@@ -2443,7 +2518,7 @@
               '</div>' +
             '</div>' +
             '<div class="pt-2.5 border-t border-[var(--surface-border)] space-y-1.5 text-xs">' +
-              '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(dept.name) + '</span></div>' +
+              '<div class="flex items-start justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span title="' + escapeHtml(dept.name) + '" class="font-semibold text-[var(--ink)] text-right leading-tight">' + escapeHtml(dept.name) + '</span></div>' +
               '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Reports to</span><span class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(headReportsTo) + '</span></div>' +
               '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Team size</span><span class="font-semibold text-[var(--ink)] text-right">' + dept.roster.length + ' member' + (dept.roster.length === 1 ? "" : "s") + '</span></div>' +
             '</div>' +
@@ -2603,10 +2678,10 @@
             const selected = state.ticketDraftDeptId === d.id;
             return (
               '<button type="button" data-draft-dept="' + d.id + '" ' +
-              'class="p-2.5 rounded-xl border text-left transition cursor-pointer ' +
+              'class="p-2.5 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between min-h-[60px] ' +
               (selected ? "brand-grad-bg border-transparent shadow-sm" : "card-grad hover:opacity-95") + '">' +
-                '<div class="text-xs font-bold truncate">' + escapeHtml(d.name) + '</div>' +
-                '<div class="text-xs truncate ' + (selected ? "text-white/85" : "text-[var(--ink-muted)]") + '">Head: ' + escapeHtml(d.head) + '</div>' +
+                '<div class="text-xs font-bold leading-snug">' + escapeHtml(d.name) + '</div>' +
+                '<div class="text-xs truncate mt-0.5 ' + (selected ? "text-white/85" : "text-[var(--ink-muted)]") + '">Head: ' + escapeHtml(d.head) + '</div>' +
               '</button>'
             );
           }).join("");
@@ -2741,7 +2816,7 @@
 
                 '<div>' +
                   '<div class="text-xs font-semibold mb-1.5">Department <span class="text-rose-600">*</span></div>' +
-                  '<div id="draft-dept-group" class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-1 rounded-xl ' + (errs.dept ? "ring-2 ring-rose-500 bg-rose-500/5" : "") + '">' + deptButtonsHtml + '</div>' +
+                  '<div id="draft-dept-group" class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 rounded-xl ' + (errs.dept ? "ring-2 ring-rose-500 bg-rose-500/5" : "") + '">' + deptButtonsHtml + '</div>' +
                   (errs.dept ? '<div class="text-xs text-rose-600 mt-1 font-medium">Please select a department.</div>' : "") +
                 '</div>' +
 
@@ -2773,17 +2848,17 @@
 
                 '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
                   '<div>' +
-                    '<div class="flex items-center justify-between gap-1 mb-1">' +
+                    '<div class="min-h-[24px] flex items-center justify-between gap-1 mb-1">' +
                       '<label for="draft-due" class="text-xs font-semibold">' + (state.draftIsScheduled ? 'Expected Date Needed' : 'Needed By Date') + ' <span class="text-rose-600">*</span></label>' +
                       '<div class="flex items-center gap-1">' + quickDueBtnsHtml + '</div>' +
                     '</div>' +
                     '<input id="draft-due" type="date" value="' + escapeHtml(state.draftDue) + '" ' +
-                      'class="w-full px-2.5 py-2 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.due ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '" />' +
+                      'class="w-full h-9 px-2.5 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.due ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '" />' +
                     (errs.due ? '<div class="text-xs text-rose-600 mt-1 font-medium">Select a due date.</div>' : "") +
                   '</div>' +
                   '<div>' +
-                    '<label for="draft-priority" class="block text-xs font-semibold mb-1">Priority <span class="text-rose-600">*</span></label>' +
-                    '<select id="draft-priority" class="w-full px-2.5 py-2 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.priority ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '">' +
+                    '<label for="draft-priority" class="min-h-[24px] flex items-center text-xs font-semibold mb-1">Priority <span class="text-rose-600 ml-0.5">*</span></label>' +
+                    '<select id="draft-priority" class="w-full h-9 px-2.5 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.priority ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '">' +
                       '<option value=""' + (state.draftPriority === "" ? " selected" : "") + '>Select priority...</option>' +
                       '<option value="Low"' + (state.draftPriority === "Low" ? " selected" : "") + '>Low — Routine</option>' +
                       '<option value="Medium"' + (state.draftPriority === "Medium" ? " selected" : "") + '>Medium — Normal</option>' +
@@ -2799,11 +2874,11 @@
                 '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
                   '<div>' +
                     '<label for="draft-project" class="block text-xs font-semibold mb-1">Related Project (Open Projects Only)</label>' +
-                    '<select id="draft-project" class="w-full px-2.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' + projOptions + '</select>' +
+                    '<select id="draft-project" class="w-full h-9 px-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' + projOptions + '</select>' +
                   '</div>' +
                   '<div>' +
                     '<label for="draft-sponsor" class="block text-xs font-semibold mb-1">Sponsor (Optional)</label>' +
-                    '<select id="draft-sponsor" class="w-full px-2.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' + sponsorOptions + '</select>' +
+                    '<select id="draft-sponsor" class="w-full h-9 px-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' + sponsorOptions + '</select>' +
                   '</div>' +
                 '</div>' +
 
@@ -2845,7 +2920,7 @@
               '<h1 class="text-xl font-bold tracking-tight">Hi ' + escapeHtml(state.currentStaff) + ', track your tickets</h1>' +
               '<p class="text-xs opacity-90 hero-sub">Track your open requests or submit a new ticket to any department.</p>' +
             '</div>' +
-            '<button type="button" data-go-team-tab="new" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0">+ Open New Ticket</button>' +
+            '<button type="button" data-go-team-tab="new" class="hero-cta px-4 py-2.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0">+ Open New Ticket</button>' +
           '</div>';
 
         const kpiCardsHtml =
@@ -3295,7 +3370,7 @@
             state.sponsorTemplates.map((t) =>
               '<button type="button" data-tpl-filter="' + escapeHtml(t.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border transition ' +
                 (state.sponsorTemplateFilter === t.id ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
-                escapeHtml(t.name.replace("Sponsorship ", "")) +
+                escapeHtml(t.name.replace(/^Sponsorship(?:\s*[—–-]\s*|\s+)/, "")) +
               '</button>'
             ).join("");
 
@@ -3409,7 +3484,7 @@
                             '<input type="checkbox" data-sponsor-item-check="' + escapeHtml(sp.id) + '" data-item-id="' + escapeHtml(it.id) + '"' + (it.checked ? " checked" : "") + ' class="mt-0.5 w-4 h-4 accent-[var(--brand)] cursor-pointer shrink-0" />' +
                             '<div class="min-w-0">' +
                               '<div class="text-xs sm:text-sm font-semibold ' + (it.checked ? "line-through text-[var(--ink-muted)]" : "text-[var(--ink)]") + '">' + escapeHtml(it.label) + '</div>' +
-                              '<div class="text-[11px] text-[var(--ink-muted)] mt-0.5">' + escapeHtml(it.category || "Custom") + (it.templateName ? ' · ' + escapeHtml(it.templateName.replace("Sponsorship ", "")) : "") + '</div>' +
+                              '<div class="text-[11px] text-[var(--ink-muted)] mt-0.5">' + escapeHtml(it.category || "Custom") + (it.templateName ? ' · ' + escapeHtml(it.templateName.replace(/^Sponsorship(?:\s*[—–-]\s*|\s+)/, "")) : "") + '</div>' +
                             '</div>' +
                           '</div>' +
                           '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
@@ -3470,7 +3545,7 @@
             '<div class="space-y-4">' +
               '<div class="rounded-2xl border card-grad p-3.5 flex flex-col gap-2.5">' +
                 '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
-                  '<input id="sponsor-search-input" type="search" value="' + escapeHtml(state.sponsorSearch) + '" placeholder="Search sponsors, tiers, upcoming events, or deliverables..." class="w-full sm:w-80 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                  '<input id="sponsor-search-input" type="search" value="' + escapeHtml(state.sponsorSearch) + '" placeholder="Search sponsors, tiers, or deliverables..." class="w-full sm:w-80 lg:w-96 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
                   '<select id="sponsor-checklist-sort" aria-label="Sort deliverables" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
                     '<option value="default"' + (state.sponsorChecklistSort === "default" ? " selected" : "") + '>Sort Checklist: Default</option>' +
                     '<option value="az"' + (state.sponsorChecklistSort === "az" ? " selected" : "") + '>Sort Checklist: A–Z</option>' +
@@ -3523,7 +3598,7 @@
                 '</div>' +
                 '<p class="text-xs opacity-90 hero-sub">Manage incoming requests and assign work to your ' + escapeHtml(dept.name) + ' team.</p>' +
               '</div>' +
-              '<button type="button" id="open-dept-task-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0">+ New ' + escapeHtml(dept.name) + ' Task</button>' +
+              '<button type="button" id="open-dept-task-btn" class="hero-cta px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0 max-w-full truncate" title="+ New ' + escapeHtml(dept.name) + ' Task">+ New ' + escapeHtml(dept.name) + ' Task</button>' +
             '</div>';
 
           const kpiGrid =
@@ -3660,7 +3735,7 @@
               '<div class="rounded-2xl border card-grad p-3.5 shadow-sm flex flex-col gap-3">' +
                 '<div class="flex flex-wrap items-center justify-between gap-2">' +
                   '<div class="flex flex-wrap items-center gap-1.5">' + filterPills + '</div>' +
-                  '<input id="dept-search-input" type="search" value="' + escapeHtml(state.deptSearch) + '" placeholder="Search ' + escapeHtml(dept.name) + ' tickets..." class="w-full sm:w-56 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                  '<input id="dept-search-input" type="search" value="' + escapeHtml(state.deptSearch) + '" placeholder="Search ' + escapeHtml(dept.name) + ' tickets..." class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--surface-border)]">' +
                   '<select id="dept-cat-filter" aria-label="Filter by category" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + catOptions + '</select>' +
@@ -3694,7 +3769,7 @@
                     '<div class="text-xs opacity-90 hero-sub truncate">' + escapeHtml(headMember.title || "Lead Manager") + ' · ' + escapeHtml(headMember.email || dept.headEmail) + ' · Reports to ' + escapeHtml(headMember.reportsTo || state.org.executiveName) + '</div>' +
                   '</div>' +
                 '</div>' +
-                '<button type="button" data-edit-member-dept="' + dept.id + '" data-edit-member-id="' + escapeHtml(headMember.id) + '" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 text-xs font-semibold shadow-sm cursor-pointer">Edit Profile</button>' +
+                '<button type="button" data-edit-member-dept="' + dept.id + '" data-edit-member-id="' + escapeHtml(headMember.id) + '" class="hero-cta px-3 py-1.5 rounded-xl bg-white text-slate-900 text-xs font-semibold shadow-sm cursor-pointer">Edit Profile</button>' +
               '</div>'
             : "";
 
@@ -3834,7 +3909,7 @@
               const deptCardsHtml = stats.deptStats.map((d) =>
                 '<div class="interactive-card rounded-xl border card-grad p-3 space-y-1.5">' +
                   '<div class="flex items-center justify-between text-xs gap-2">' +
-                    '<span class="font-semibold truncate">' + escapeHtml(d.dept.name) + '</span>' +
+                    '<span class="font-semibold leading-snug">' + escapeHtml(d.dept.name) + '</span>' +
                     '<span class="tabular-nums font-bold">' + d.pct + '%</span>' +
                   '</div>' +
                   '<div class="h-2 rounded-full bg-[var(--surface-muted)] overflow-hidden">' +
@@ -3905,7 +3980,7 @@
                       '</div>' +
                     '</div>' +
                   '</div>' +
-                  '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">' + deptCardsHtml + '</div>' +
+                  '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' + deptCardsHtml + '</div>' +
                   '<div class="space-y-3">' + deptTaskSectionsHtml + '</div>' +
                 '</div>';
             }
@@ -4014,7 +4089,7 @@
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-2 self-start">' +
                   '<button type="button" id="open-manager-new-project-btn" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">+ New Project</button>' +
-                  '<button type="button" id="open-dept-task-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold shadow-sm cursor-pointer">+ New ' + escapeHtml(dept.name) + ' Task</button>' +
+                  '<button type="button" id="open-dept-task-btn" class="btn-press px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold shadow-sm cursor-pointer">+ New ' + escapeHtml(dept.name) + ' Task</button>' +
                 '</div>' +
               '</div>' +
               subViewToggleHtml +
@@ -4108,7 +4183,7 @@
 
           const filterDeptOpts = '<option value="all"' + (state.adminReqTypeDeptFilter === "all" ? " selected" : "") + '>All Departments</option>' +
             state.departments.map((d) =>
-              '<option value="' + escapeHtml(d.id) + '"' + (d.id === state.adminReqTypeDeptFilter ? " selected" : "") + '>' + escapeHtml(d.name) + '</option>'
+              '<option value="' + escapeHtml(d.id) + '"' + (state.adminReqTypeDeptFilter === d.id ? " selected" : "") + '>' + escapeHtml(d.name) + '</option>'
             ).join("");
 
           const cardsHtml = visibleEntries.length === 0
@@ -4269,7 +4344,7 @@
                   '<div class="text-xs opacity-85 hero-sub">' + escapeHtml(state.org.executiveEmail) + '</div>' +
                 '</div>' +
               '</div>' +
-              '<button type="button" id="edit-org-leadership-btn" class="px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-semibold shadow-sm cursor-pointer shrink-0">Edit Leadership</button>' +
+              '<button type="button" id="edit-org-leadership-btn" class="hero-cta px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-semibold shadow-sm cursor-pointer shrink-0">Edit Leadership</button>' +
             '</div>';
 
           const q = (state.adminHierarchySearch || "").trim().toLowerCase();
@@ -4527,7 +4602,7 @@
           const deptStripHtml = sortedDeptStats.map((d) =>
             '<button type="button" data-open-tree-dept="' + d.dept.id + '" class="interactive-card btn-press text-left rounded-xl border card-grad p-3 space-y-1.5 hover:ring-2 hover:ring-[var(--brand)] cursor-pointer">' +
               '<div class="flex items-center justify-between text-xs gap-2">' +
-                '<span class="font-semibold truncate">' + escapeHtml(d.dept.name) + '</span>' +
+                '<span class="font-semibold leading-snug">' + escapeHtml(d.dept.name) + '</span>' +
                 '<span class="tabular-nums font-bold">' + d.pct + '%</span>' +
               '</div>' +
               '<div class="h-2 rounded-full bg-[var(--surface-muted)] overflow-hidden">' +
@@ -4657,7 +4732,7 @@
                       '<option value="name"' + (state.mgrOverviewSort === "name" ? " selected" : "") + '>Sort: Department</option>' +
                     '</select>' +
                   '</div>' +
-                  '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">' + deptStripHtml + '</div>' +
+                  '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' + deptStripHtml + '</div>' +
                 '</div>' +
 
                 sponsorsStripHtml +
@@ -4797,6 +4872,7 @@
             '</div>'
           );
         }
+
         if (state.adminTab === "tickets") {
           const openCount = state.tickets.filter((t) => t.status !== "Done" && t.status !== "Scheduled").length;
           const scheduledTicketCount = state.tickets.filter((t) => t.status === "Scheduled").length;
@@ -5829,7 +5905,7 @@
               '<button type="button" data-np-toggle-dept="' + d.id + '" ' +
               'class="px-3 py-2 rounded-xl border text-left transition cursor-pointer ' +
               (on ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-muted)]/60 hover:bg-[var(--surface-muted)]") + '">' +
-                '<div class="text-xs font-bold truncate">' + escapeHtml(d.name) + '</div>' +
+                '<div class="text-xs font-bold leading-snug">' + escapeHtml(d.name) + '</div>' +
                 '<div class="text-xs truncate ' + (on ? "text-white/85" : "text-[var(--ink-muted)]") + '">Manager: ' + escapeHtml(d.head) + '</div>' +
               '</button>'
             );
@@ -5935,7 +6011,7 @@
               '</div>' +
               '<div>' +
                 '<div class="text-xs font-semibold mb-1.5">1. Select Participating Departments <span class="text-rose-600">*</span></div>' +
-                '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">' + deptToggleHtml + '</div>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + deptToggleHtml + '</div>' +
               '</div>' +
               '<div class="space-y-2">' +
                 '<div class="text-xs font-semibold">2. Department Tasks</div>' +
@@ -7002,7 +7078,7 @@
           sort: "default",
           err: ""
         };
-        const projectOpts = [{ id: "", name: "Pre-Create Only — Not Linked Yet (Ready to Link Later)" }]
+        const projectOpts = [{ id: "", name: "Pre-Create Only (Not Linked Yet)" }]
           .concat(state.projects.filter((p) => getProjectLifecycle(p) !== "past"));
 
         function renderSponsorModal() {
@@ -7011,7 +7087,7 @@
             state.sponsorTemplates.map((t) =>
               '<button type="button" data-spm-tpl="' + escapeHtml(t.id) + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer ' +
                 (draft.tplFilter === t.id ? "brand-grad-bg border-transparent" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)]") + '">' +
-                escapeHtml(t.name.replace("Sponsorship ", "")) +
+                escapeHtml(t.name.replace(/^Sponsorship(?:\s*[—–-]\s*|\s+)/, "")) +
               '</button>'
             ).join("");
 
@@ -7088,13 +7164,13 @@
               '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
                 '<div>' +
                   '<label class="block text-xs font-semibold mb-1">Link to Existing Project / Event (Optional)</label>' +
-                  '<select id="spm-project" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
+                  '<select id="spm-project" class="w-full h-9 px-3 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
                     projectOpts.map((p) => '<option value="' + escapeHtml(p.id) + '"' + (draft.projectId === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + '</option>').join("") +
                   '</select>' +
                 '</div>' +
                 '<div>' +
                   '<label class="block text-xs font-semibold mb-1">Sponsorship Owner</label>' +
-                  '<div class="px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 text-xs font-semibold">' + escapeHtml(SPONSOR_LEAD_NAME) + ' (Corporate &amp; Community Relations)</div>' +
+                  '<div title="' + escapeHtml(SPONSOR_LEAD_NAME) + ' (Corporate &amp; Community Relations)" class="h-9 px-3 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 text-xs font-semibold flex items-center truncate">' + escapeHtml(SPONSOR_LEAD_NAME) + ' (Corporate &amp; Community Relations)</div>' +
                 '</div>' +
               '</div>' +
               '<div id="spm-precreate-row" class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3" style="display:' + (draft.projectId ? "none" : "grid") + ';">' +
@@ -7123,7 +7199,7 @@
                 '</div>' +
                 '<div class="flex flex-wrap items-center gap-1.5">' + tplPills + '</div>' +
                 '<input id="spm-search" type="search" value="' + escapeHtml(draft.search) + '" placeholder="Filter deliverables (e.g., Banner, Flyer, Facebook, Cap)..." class="w-full px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
-                '<div class="max-h-72 overflow-y-auto space-y-3 pr-1">' + (sectionsHtml || '<div class="text-xs text-[var(--ink-muted)] p-3 text-center">No template items match your filter.</div>') + '</div>' +
+                '<div class="max-h-72 overflow-y-auto thin-scroll space-y-3 pr-1">' + (sectionsHtml || '<div class="text-xs text-[var(--ink-muted)] p-3 text-center">No template items match your filter.</div>') + '</div>' +
               '</div>' +
               '<div class="flex justify-end gap-2 pt-2 border-t border-[var(--surface-border)]">' +
                 '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-medium cursor-pointer">Cancel</button>' +
@@ -9427,11 +9503,13 @@
       });
 
       function openMobileSidebar() {
-        document.getElementById("sidebar").classList.remove("-translate-x-full");
+        const sb = document.getElementById("sidebar");
+        sb.classList.remove("-translate-x-full", "invisible", "pointer-events-none");
         document.getElementById("sidebar-backdrop").classList.remove("hidden");
       }
       function closeMobileSidebar() {
-        document.getElementById("sidebar").classList.add("-translate-x-full");
+        const sb = document.getElementById("sidebar");
+        sb.classList.add("-translate-x-full", "invisible", "pointer-events-none");
         document.getElementById("sidebar-backdrop").classList.add("hidden");
       }
       document.getElementById("mobile-menu-btn").addEventListener("click", openMobileSidebar);
