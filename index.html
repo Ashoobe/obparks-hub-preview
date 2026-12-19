@@ -381,12 +381,16 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: none; }
     }
+    @keyframes kpiRise {
+      from { opacity: 0.92; transform: translateY(4px); }
+      to { opacity: 1; transform: none; }
+    }
     .view-enter {
-      animation: viewFadeSlide 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: viewFadeSlide 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .stagger-in {
-      animation: viewFadeSlide 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: calc(min(var(--stagger-i, 0), 6) * 35ms);
+      animation: kpiRise 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(min(var(--stagger-i, 0), 6) * 20ms);
     }
 
     .accordion-body {
@@ -3463,12 +3467,12 @@
             : "";
 
           const quickDueBtnsHtml = state.draftIsScheduled
-            ? '<button type="button" data-quick-due="' + addDaysIso(TODAY, 30) + '" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">+1 Month</button>' +
-              '<button type="button" data-quick-due="' + addDaysIso(TODAY, 60) + '" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">+2 Months</button>' +
-              '<button type="button" data-quick-due="' + addDaysIso(TODAY, 90) + '" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">+3 Months</button>'
-            : '<button type="button" data-quick-due="2026-12-15" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">Today</button>' +
-              '<button type="button" data-quick-due="2026-12-18" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">+3 Days</button>' +
-              '<button type="button" data-quick-due="2026-12-22" class="px-1.5 py-0.5 rounded border border-[var(--surface-border)] bg-[var(--surface-card)] text-[10px] font-medium cursor-pointer hover:bg-[var(--surface-muted)]">Next Week</button>';
+            ? '<button type="button" data-quick-due="' + addDaysIso(TODAY, 30) + '" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">+1 Month</button>' +
+              '<button type="button" data-quick-due="' + addDaysIso(TODAY, 60) + '" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">+2 Months</button>' +
+              '<button type="button" data-quick-due="' + addDaysIso(TODAY, 90) + '" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">+3 Months</button>'
+            : '<button type="button" data-quick-due="2026-12-15" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">Today</button>' +
+              '<button type="button" data-quick-due="2026-12-18" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">+3 Days</button>' +
+              '<button type="button" data-quick-due="2026-12-22" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">Next Week</button>';
 
           const scheduleBoxHtml = state.draftIsScheduled
             ? '<div class="rounded-xl border border-indigo-500/35 bg-indigo-500/10 p-3.5 space-y-2.5">' +
@@ -3494,7 +3498,7 @@
                 '<div class="text-xs font-medium text-[var(--ink)]">' +
                   (computedNotifyDate
                     ? 'Auto-opens &amp; sends email notification on: <strong class="text-indigo-700 tabular-nums">' + escapeHtml(computedNotifyDate) + '</strong>'
-                    : '<span class="text-[var(--ink-muted)]">Pick an Needed By Date above to preview when the email notification will send.</span>') +
+                    : '<span class="text-[var(--ink-muted)]">Pick an Expected Date Needed above to preview when the email notification will send.</span>') +
                 '</div>' +
                 (errs.notifyDate ? '<div class="text-xs text-rose-600 font-medium">' + escapeHtml(errs.notifyDate) + '</div>' : "") +
               '</div>'
@@ -3567,12 +3571,10 @@
 
                 '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
                   '<div>' +
-                    '<div class="min-h-[24px] flex items-center justify-between gap-1 mb-1">' +
-                      '<label for="draft-due" class="text-xs font-semibold">' + (state.draftIsScheduled ? 'Expected Date Needed' : 'Needed By Date') + ' <span class="text-rose-600">*</span></label>' +
-                      '<div class="flex items-center gap-1">' + quickDueBtnsHtml + '</div>' +
-                    '</div>' +
+                    '<label for="draft-due" class="min-h-[24px] flex items-center text-xs font-semibold mb-1 whitespace-nowrap">' + (state.draftIsScheduled ? 'Expected Date Needed' : 'Needed By Date') + ' <span class="text-rose-600 ml-0.5">*</span></label>' +
                     '<input id="draft-due" type="date" value="' + escapeHtml(state.draftDue) + '" ' +
                       'class="w-full h-9 px-2.5 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.due ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '" />' +
+                    '<div class="flex flex-wrap items-center gap-1.5 mt-1.5">' + quickDueBtnsHtml + '</div>' +
                     (errs.due ? '<div class="text-xs text-rose-600 mt-1 font-medium">Select a due date.</div>' : "") +
                   '</div>' +
                   '<div>' +
@@ -4641,40 +4643,44 @@
                 if (sponsor) metaParts.push('Sponsor: <strong class="text-[var(--ink)]">' + escapeHtml(sponsor.name) + '</strong>');
 
                 return (
-                  '<div class="interactive-card rounded-2xl border p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ' + (overdue ? "card-overdue-grad" : (idx % 2 === 1 ? "card-grad-alt" : "card-grad")) + '">' +
-                    '<div class="min-w-0 space-y-1.5">' +
-                      '<div class="flex flex-wrap items-center gap-2">' +
-                        renderStatusPill(t.status) +
-                        (overdue ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
-                        '<span class="text-xs text-[var(--ink-muted)]">' + metaParts.join(' · ') + '</span>' +
+                  '<div class="interactive-card rounded-2xl border p-4 sm:p-5 space-y-3 ' + (overdue ? "card-overdue-grad" : (idx % 2 === 1 ? "card-grad-alt" : "card-grad")) + '">' +
+                    '<div class="space-y-1.5">' +
+                      '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                        '<div class="flex flex-wrap items-center gap-2">' +
+                          renderStatusPill(t.status) +
+                          (overdue ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
+                          '<span class="text-xs text-[var(--ink-muted)]">' + metaParts.join(' · ') + '</span>' +
+                        '</div>' +
                         renderPriorityDot(t.priority) +
                       '</div>' +
-                      '<div><button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="font-semibold text-sm text-left hover:text-[var(--brand)] hover:underline cursor-pointer">' + escapeHtml(t.title) + '</button></div>' +
-                      (t.notes ? '<p class="text-xs text-[var(--ink-muted)]">' + escapeHtml(t.notes) + '</p>' : "") +
+                      '<div><button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="font-semibold text-[15px] text-left hover:text-[var(--brand)] hover:underline cursor-pointer leading-snug">' + escapeHtml(t.title) + '</button></div>' +
+                      (t.notes ? '<p class="text-xs text-[var(--ink-muted)] leading-relaxed">' + escapeHtml(t.notes) + '</p>' : "") +
                       (t.status === "Paused" ? '<p class="text-xs text-amber-600 font-medium">Paused: ' + escapeHtml(t.pauseReason || "Waiting on vendor / additional info") + '</p>' : "") +
                       (t.status === "Scheduled" ? '<p class="text-xs text-indigo-600 font-medium">Scheduled Pre-Ticket · Auto-opens on ' + escapeHtml(t.notifyDate || t.due) + '</p>' : "") +
                       renderFileChips(t.files) +
+                    '</div>' +
+
+                    '<div class="pt-3 border-t border-[var(--surface-border)]/70 flex flex-wrap items-center justify-between gap-2.5">' +
                       '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-muted)]">' +
                         '<span>Requested by: <strong class="text-[var(--ink)]">' + escapeHtml(t.requester) + '</strong></span>' +
                         '<span>' + msgCount + ' message' + (msgCount === 1 ? "" : "s") + '</span>' +
                         '<span class="tabular-nums ' + (overdue ? "text-rose-600 font-semibold" : "") + '">Due ' + escapeHtml(t.due) + '</span>' +
                       '</div>' +
-                    '</div>' +
-
-                    '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
-                      '<button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Details</button>' +
-                      (t.status === "Scheduled"
-                        ? '<button type="button" data-activate-scheduled-ticket="' + escapeHtml(t.id) + '" class="btn-press brand-grad-bg px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Open &amp; Notify Now</button>'
-                        : ticketAssignControl +
-                          ((t.status === "Not Started" || t.status === "Paused")
-                            ? '<button type="button" data-ticket-action="start" data-ticket-id="' + t.id + '" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + (t.status === "Paused" ? "Resume" : "Start Work") + '</button>'
-                            : "") +
-                          ((t.status === "Not Started" || t.status === "In Progress")
-                            ? '<button type="button" data-ticket-action="pause" data-ticket-id="' + t.id + '" class="px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 text-xs font-semibold cursor-pointer">Pause</button>'
-                            : "") +
-                          (t.status !== "Done"
-                            ? '<button type="button" data-ticket-action="done" data-ticket-id="' + t.id + '" class="brand-grad-bg px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Mark Complete</button>'
-                            : '<span class="text-xs text-emerald-600 font-medium px-2">Completed</span>')) +
+                      '<div class="flex flex-wrap items-center gap-2">' +
+                        '<button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Details</button>' +
+                        (t.status === "Scheduled"
+                          ? '<button type="button" data-activate-scheduled-ticket="' + escapeHtml(t.id) + '" class="btn-press brand-grad-bg px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Open &amp; Notify Now</button>'
+                          : ticketAssignControl +
+                            ((t.status === "Not Started" || t.status === "Paused")
+                              ? '<button type="button" data-ticket-action="start" data-ticket-id="' + t.id + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + (t.status === "Paused" ? "Resume" : "Start Work") + '</button>'
+                              : "") +
+                            ((t.status === "Not Started" || t.status === "In Progress")
+                              ? '<button type="button" data-ticket-action="pause" data-ticket-id="' + t.id + '" class="px-3 py-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 text-xs font-semibold cursor-pointer">Pause</button>'
+                              : "") +
+                            (t.status !== "Done"
+                              ? '<button type="button" data-ticket-action="done" data-ticket-id="' + t.id + '" class="brand-grad-bg px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Mark Complete</button>'
+                              : '<span class="text-xs text-emerald-600 font-medium px-2">Completed</span>')) +
+                      '</div>' +
                     '</div>' +
                   '</div>'
                 );
@@ -4893,7 +4899,7 @@
                 }).join("");
 
                 return (
-                  '<div class="rounded-2xl border overflow-hidden shadow-sm ' + (sIdx % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
+                  '<div class="rounded-2xl border overflow-hidden shadow-sm ' + (dIdx % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
                     '<div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2">' +
                       '<div class="flex items-center gap-2 flex-wrap">' +
                         '<span class="font-bold text-sm">' + escapeHtml(d.dept.name) + '</span>' +
@@ -5086,6 +5092,25 @@
               '</div>'
             ).join("");
 
+        const deptEmails = state.emailLog.filter((em) => {
+          const hay = ((em.to || "") + " " + (em.subject || "") + " " + (em.body || "")).toLowerCase();
+          return hay.includes(dept.name.toLowerCase()) || (dept.head && hay.includes(dept.head.toLowerCase()));
+        });
+        const deptEmailLogHtml = deptEmails.length === 0
+          ? '<div class="p-4 text-xs text-[var(--ink-muted)] text-center">No recent reminder or alert emails logged for ' + escapeHtml(dept.name) + ' yet.</div>'
+          : deptEmails.slice(0, 6).map((em, eIdx) =>
+              '<div class="px-4 py-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2 ' + (eIdx % 2 === 1 ? "row-alt" : "") + '">' +
+                '<div class="min-w-0 space-y-0.5">' +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold brand-soft border">' + escapeHtml(em.trigger) + '</span>' +
+                    '<span class="text-xs font-semibold truncate">' + escapeHtml(em.subject) + '</span>' +
+                  '</div>' +
+                  '<div class="text-[11px] text-[var(--ink-muted)] truncate">To: ' + escapeHtml(em.to) + '</div>' +
+                '</div>' +
+                '<span class="text-[11px] text-[var(--ink-muted)] whitespace-nowrap shrink-0">' + escapeHtml(em.time) + '</span>' +
+              '</div>'
+            ).join("");
+
         return (
           '<div class="space-y-5">' +
             '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
@@ -5099,6 +5124,13 @@
               '</select>' +
             '</div>' +
             '<div class="space-y-3">' + overdueHtml + '</div>' +
+            '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
+              '<div class="px-4 py-3 border-b border-[var(--surface-border)] flex items-center justify-between gap-2">' +
+                '<h2 class="text-sm font-bold">Recent Email Reminders</h2>' +
+                '<span class="text-xs text-[var(--ink-muted)]">' + deptEmails.length + ' logged</span>' +
+              '</div>' +
+              '<div class="divide-y divide-[var(--surface-border)]">' + deptEmailLogHtml + '</div>' +
+            '</div>' +
           '</div>'
         );
       }
@@ -5147,7 +5179,7 @@
 
           const cardsHtml = visibleEntries.length === 0
             ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No departments or request types match your search.</div>'
-            : visibleEntries.map(({ dept, details, configuredCount, ticketCount }) => {
+            : visibleEntries.map(({ dept, details, configuredCount, ticketCount }, rIdx) => {
                 const matchingDetails = q && !dept.name.toLowerCase().includes(q) && !dept.head.toLowerCase().includes(q)
                   ? details.filter((it) => it.name.toLowerCase().includes(q))
                   : details;
@@ -5181,7 +5213,7 @@
                 }).join("");
 
                 return (
-                  '<div class="rounded-2xl border overflow-hidden shadow-sm ' + (sIdx % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
+                  '<div class="rounded-2xl border overflow-hidden shadow-sm ' + (rIdx % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
                     '<div class="px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">' +
                       '<div class="min-w-0">' +
                         '<div class="font-bold text-sm sm:text-base tracking-tight">' + escapeHtml(dept.name) + '</div>' +
@@ -6016,27 +6048,29 @@
                 );
 
                 return (
-                  '<div class="interactive-card rounded-2xl border p-4 space-y-3 ' + (overdue ? "card-overdue-grad" : (idx % 2 === 1 ? "card-grad-alt" : "card-grad")) + '">' +
-                    '<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">' +
-                      '<div class="min-w-0 space-y-1.5">' +
+                  '<div class="interactive-card rounded-2xl border p-4 sm:p-5 space-y-3 ' + (overdue ? "card-overdue-grad" : (idx % 2 === 1 ? "card-grad-alt" : "card-grad")) + '">' +
+                    '<div class="space-y-1.5">' +
+                      '<div class="flex flex-wrap items-center justify-between gap-2">' +
                         '<div class="flex flex-wrap items-center gap-2">' +
                           renderStatusPill(t.status) +
                           (overdue ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
                           '<span class="text-xs text-[var(--ink-muted)]">' + metaParts.join(' · ') + '</span>' +
-                          renderPriorityDot(t.priority) +
                         '</div>' +
-                        '<div><button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="font-semibold text-sm text-left hover:text-[var(--brand)] hover:underline cursor-pointer">' + escapeHtml(t.title) + '</button></div>' +
-                        (t.notes ? '<p class="text-xs text-[var(--ink-muted)]">' + escapeHtml(t.notes) + '</p>' : "") +
-                        (t.status === "Scheduled" ? '<p class="text-xs text-indigo-600 font-medium">Scheduled Pre-Ticket · Auto-opens &amp; notifies on ' + escapeHtml(t.notifyDate || t.due) + (t.leadTimeLabel ? ' (' + escapeHtml(t.leadTimeLabel) + ')' : "") + '</p>' : "") +
-                        renderFileChips(t.files) +
-                        '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-muted)]">' +
-                          '<span>Requested by: <strong class="text-[var(--ink)]">' + escapeHtml(t.requester) + '</strong></span>' +
-                          '<span>' + msgCount + ' message' + (msgCount === 1 ? "" : "s") + '</span>' +
-                          '<span class="tabular-nums ' + (overdue ? "text-rose-600 font-semibold" : "") + '">Due ' + escapeHtml(t.due) + '</span>' +
-                        '</div>' +
+                        renderPriorityDot(t.priority) +
                       '</div>' +
+                      '<div><button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="font-semibold text-[15px] text-left hover:text-[var(--brand)] hover:underline cursor-pointer leading-snug">' + escapeHtml(t.title) + '</button></div>' +
+                      (t.notes ? '<p class="text-xs text-[var(--ink-muted)] leading-relaxed">' + escapeHtml(t.notes) + '</p>' : "") +
+                      (t.status === "Scheduled" ? '<p class="text-xs text-indigo-600 font-medium">Scheduled Pre-Ticket · Auto-opens &amp; notifies on ' + escapeHtml(t.notifyDate || t.due) + (t.leadTimeLabel ? ' (' + escapeHtml(t.leadTimeLabel) + ')' : "") + '</p>' : "") +
+                      renderFileChips(t.files) +
+                    '</div>' +
 
-                      '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                    '<div class="pt-3 border-t border-[var(--surface-border)]/70 flex flex-wrap items-center justify-between gap-2.5">' +
+                      '<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-muted)]">' +
+                        '<span>Requested by: <strong class="text-[var(--ink)]">' + escapeHtml(t.requester) + '</strong></span>' +
+                        '<span>' + msgCount + ' message' + (msgCount === 1 ? "" : "s") + '</span>' +
+                        '<span class="tabular-nums ' + (overdue ? "text-rose-600 font-semibold" : "") + '">Due ' + escapeHtml(t.due) + '</span>' +
+                      '</div>' +
+                      '<div class="flex flex-wrap items-center gap-2">' +
                         '<button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Details</button>' +
                         '<select data-admin-ticket-dept="' + t.id + '" aria-label="Route department" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' + deptOpts + '</select>' +
                         (t.status === "Scheduled"
