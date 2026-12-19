@@ -137,6 +137,12 @@
       background-size: 0.875rem;
       padding-right: 2rem;
     }
+    #app-shell select::-ms-expand {
+      display: none !important;
+    }
+    #app-shell select::picker-icon {
+      display: none !important;
+    }
     #app-shell[data-surface="dark"] select {
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
     }
@@ -1747,6 +1753,7 @@
 
       let orgDragPayload = null;
       let orgRenamingDeptId = null;
+      let headerBellOpen = false;
 
       function isDeptAncestorOrSelf(ancestorId, targetDeptId) {
         if (!ancestorId || !targetDeptId) return false;
@@ -2833,16 +2840,62 @@
             userSub = "Organization Admin";
           }
           const userInitials = getInitials(activeUser);
+          const unreadNotifs = (state.emailLog || []).filter((em) => !em.read).length;
+          const recentNotifs = (state.emailLog || []).slice(0, 5);
+          const bellListHtml = recentNotifs.length === 0
+            ? '<div class="px-4 py-6 text-center text-xs text-[var(--ink-muted)]">All caught up — no notifications right now.</div>'
+            : recentNotifs.map((em, idx) =>
+                '<div class="px-3.5 py-2.5 flex items-start justify-between gap-2.5 transition-colors hover:bg-[var(--surface-muted)]/50 ' + (idx % 2 === 1 ? "row-alt" : "") + '">' +
+                  '<button type="button" data-bell-toggle-read="' + escapeHtml(em.id) + '" class="min-w-0 flex-1 text-left cursor-pointer">' +
+                    '<div class="flex items-center gap-1.5 flex-wrap">' +
+                      (!em.read ? '<span class="w-2 h-2 rounded-full bg-[var(--brand)] shrink-0"></span>' : "") +
+                      '<span class="text-[10px] font-bold uppercase tracking-wide text-[var(--brand)]">' + escapeHtml(em.trigger || "Update") + '</span>' +
+                      '<span class="text-[10px] text-[var(--ink-muted)] tabular-nums">· ' + escapeHtml(em.time || "") + '</span>' +
+                    '</div>' +
+                    '<div class="text-xs ' + (em.read ? "text-[var(--ink-muted)] font-medium" : "text-[var(--ink)] font-semibold") + ' truncate mt-0.5">' + escapeHtml(em.subject || "") + '</div>' +
+                    '<div class="text-[11px] text-[var(--ink-muted)] truncate">To: ' + escapeHtml(em.to || "") + '</div>' +
+                  '</button>' +
+                '</div>'
+              ).join("");
+
+          const bellPopoverHtml = headerBellOpen
+            ? '<div id="header-bell-panel" class="action-popover right-3 sm:right-5 top-[58px] w-[320px] sm:w-[360px] rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] shadow-xl overflow-hidden">' +
+                '<div class="px-3.5 py-2.5 border-b border-[var(--surface-border)] flex items-center justify-between gap-2 bg-[var(--surface-muted)]/45">' +
+                  '<div class="flex items-center gap-2">' +
+                    '<span class="text-xs font-bold">Notifications</span>' +
+                    (unreadNotifs > 0 ? '<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold brand-grad-bg tabular-nums">' + unreadNotifs + ' new</span>' : '') +
+                  '</div>' +
+                  '<div class="flex items-center gap-2">' +
+                    (unreadNotifs > 0 ? '<button type="button" id="bell-mark-read-btn" class="text-[11px] font-semibold text-[var(--brand)] hover:underline cursor-pointer">Mark all read</button>' : '') +
+                    (state.emailLog.length > 0 ? '<button type="button" id="bell-clear-all-btn" class="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">Clear</button>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<div class="max-h-72 overflow-y-auto thin-scroll divide-y divide-[var(--surface-border)]">' + bellListHtml + '</div>' +
+                '<div class="px-3.5 py-2 border-t border-[var(--surface-border)] bg-[var(--surface-muted)]/35 flex items-center justify-between">' +
+                  '<button type="button" id="bell-open-all-btn" class="text-xs font-semibold text-[var(--brand)] hover:underline cursor-pointer">Open Notification Center →</button>' +
+                '</div>' +
+              '</div>'
+            : "";
+
           userSlot.innerHTML =
-            '<div title="' + escapeHtml(activeUser + " (" + userSub + ")") + '" class="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 shadow-xs max-w-[152px] sm:max-w-[245px] transition-colors hover:border-[var(--brand-border)]">' +
-              '<span class="relative w-7 h-7 rounded-full brand-grad-bg text-white flex items-center justify-center text-[11px] font-bold shrink-0 shadow-xs">' +
-                escapeHtml(userInitials) +
-                '<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--surface-card)]" aria-hidden="true"></span>' +
-              '</span>' +
-              '<span class="min-w-0 leading-tight">' +
-                '<span class="block text-xs font-semibold text-[var(--ink)] truncate">' + escapeHtml(activeUser) + '</span>' +
-                '<span class="hidden sm:block text-[10px] font-medium text-[var(--ink-muted)] truncate">' + escapeHtml(userSub) + '</span>' +
-              '</span>' +
+            '<div class="relative flex items-center gap-1.5 sm:gap-2">' +
+              '<button id="header-bell-btn" type="button" aria-label="Notifications" aria-expanded="' + (headerBellOpen ? "true" : "false") + '" class="btn-press relative w-9 h-9 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 hover:border-[var(--brand-border)] flex items-center justify-center text-[var(--ink)] shadow-xs cursor-pointer shrink-0">' +
+                '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
+                (unreadNotifs > 0
+                  ? '<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[var(--surface-card)] tabular-nums">' + (unreadNotifs > 9 ? "9+" : unreadNotifs) + '</span>'
+                  : '') +
+              '</button>' +
+              '<div title="' + escapeHtml(activeUser + " (" + userSub + ")") + '" class="inline-flex items-center gap-2 pl-1.5 pr-2.5 sm:pr-3 py-1 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 shadow-xs max-w-[136px] sm:max-w-[235px] transition-colors hover:border-[var(--brand-border)]">' +
+                '<span class="relative w-7 h-7 rounded-full brand-grad-bg text-white flex items-center justify-center text-[11px] font-bold shrink-0 shadow-xs">' +
+                  escapeHtml(userInitials) +
+                  '<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--surface-card)]" aria-hidden="true"></span>' +
+                '</span>' +
+                '<span class="min-w-0 leading-tight">' +
+                  '<span class="block text-xs font-semibold text-[var(--ink)] truncate">' + escapeHtml(activeUser) + '</span>' +
+                  '<span class="hidden sm:block text-[10px] font-medium text-[var(--ink-muted)] truncate">' + escapeHtml(userSub) + '</span>' +
+                '</span>' +
+              '</div>' +
+              bellPopoverHtml +
             '</div>';
         }
 
@@ -2920,7 +2973,10 @@
                   '</div>'
                 : '<p class="pt-2.5 border-t border-[var(--surface-border)] text-xs text-[var(--ink-muted)] leading-snug">Submit requests to any department and check status updates here.</p>') +
               '<div class="pt-2 border-t border-[var(--surface-border)] space-y-1">' +
-                '<label for="staff-user-select" class="text-[10px] font-semibold uppercase tracking-wide text-[var(--ink-muted)] block">Switch Staff</label>' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<label for="staff-user-select" class="text-[10px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">Switch Staff</label>' +
+                  '<span title="Temporary preview switcher — removed once Microsoft sign-in is connected" class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">Preview Only</span>' +
+                '</div>' +
                 '<select id="staff-user-select" class="w-full h-9 px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 text-xs font-medium text-left truncate cursor-pointer">' + profileOpts + '</select>' +
               '</div>' +
             '</div>';
@@ -3000,7 +3056,10 @@
                 '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Team size</span><span class="font-semibold text-[var(--ink)] text-right">' + dept.roster.length + ' member' + (dept.roster.length === 1 ? "" : "s") + '</span></div>' +
               '</div>' +
               '<div class="pt-2 border-t border-[var(--surface-border)] space-y-1">' +
-                '<label for="manager-dept-select" class="text-[10px] font-semibold uppercase tracking-wide text-[var(--ink-muted)] block">Switch Manager</label>' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<label for="manager-dept-select" class="text-[10px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">Switch Manager</label>' +
+                  '<span title="Temporary preview switcher — removed once Microsoft sign-in is connected" class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">Preview Only</span>' +
+                '</div>' +
                 '<select id="manager-dept-select" class="w-full h-9 px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 text-xs font-medium text-left truncate cursor-pointer">' + mgrOpts + '</select>' +
               '</div>' +
             '</div>';
@@ -4041,7 +4100,7 @@
                 '<div class="text-sm font-semibold">No sponsor packages match this filter</div>' +
                 '<p class="text-xs text-[var(--ink-muted)]">Pre-create a sponsor package from your fulfillment templates so departments can select it when creating projects, events, or tickets.</p>' +
               '</div>'
-            : visibleSponsors.map((sp) => {
+            : visibleSponsors.map((sp, sIdx) => {
                 const spStats = calcSponsorStats(sp);
                 const spLinks = getSponsorLinks(sp.id);
                 const expanded = q ? true : state.expandedSponsorId === sp.id;
@@ -4052,7 +4111,7 @@
 
                 const rowsHtml = items.length === 0
                   ? '<div class="px-4 py-4 text-xs text-[var(--ink-muted)]">No deliverables added to this sponsor package yet. Click Edit Requirements or add one below.</div>'
-                  : items.map((it) => {
+                  : items.map((it, iIdx) => {
                       const statusOpts = SPONSOR_STATUSES.map((st) =>
                         '<option value="' + escapeHtml(st) + '"' + (it.status === st ? " selected" : "") + '>' + escapeHtml(st) + '</option>'
                       ).join("");
@@ -4060,7 +4119,7 @@
                         '<option value="' + escapeHtml(n) + '"' + (it.owner === n ? " selected" : "") + '>' + escapeHtml(n) + '</option>'
                       ).join("");
                       return (
-                        '<div class="px-4 py-3 border-t border-[var(--surface-border)] bg-[var(--surface-card)]/70 hover:bg-[var(--surface-muted)]/40 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
+                        '<div class="px-4 py-3 border-t border-[var(--surface-border)] hover:bg-[var(--surface-muted)]/40 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-3 ' + (iIdx % 2 === 1 ? "row-alt" : "bg-[var(--surface-card)]/70") + '">' +
                           '<div class="flex items-start gap-3 min-w-0 flex-1">' +
                             '<input type="checkbox" data-sponsor-item-check="' + escapeHtml(sp.id) + '" data-item-id="' + escapeHtml(it.id) + '"' + (it.checked ? " checked" : "") + ' class="mt-0.5 w-4 h-4 accent-[var(--brand)] cursor-pointer shrink-0" />' +
                             '<div class="min-w-0">' +
@@ -4079,7 +4138,7 @@
                     }).join("");
 
                 return (
-                  '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
+                  '<div class="rounded-2xl border overflow-hidden shadow-sm ' + (sIdx % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
                     '<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
                       '<button type="button" data-toggle-sponsor-card="' + escapeHtml(sp.id) + '" aria-expanded="' + (expanded ? "true" : "false") + '" class="flex items-start gap-3 min-w-0 flex-1 text-left cursor-pointer">' +
                         '<svg class="w-4 h-4 mt-1 text-[var(--ink-muted)] shrink-0 transition-transform duration-200 ' + (expanded ? "rotate-90" : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>' +
@@ -4535,7 +4594,7 @@
                 }).join("");
 
                 return (
-                  '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
+                  '<div class="rounded-2xl border overflow-hidden shadow-sm ' + (sIdx % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
                     '<div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2">' +
                       '<div class="flex items-center gap-2 flex-wrap">' +
                         '<span class="font-bold text-sm">' + escapeHtml(d.dept.name) + '</span>' +
@@ -4573,6 +4632,9 @@
                         '</div>' +
                       '</div>' +
                     '</div>' +
+                    (getProjectLifecycle(activeLedProj) !== "past"
+                      ? '<button type="button" data-open-project-ticket="' + escapeHtml(activeLedProj.id) + '" class="hero-cta px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-semibold shadow-sm cursor-pointer shrink-0">+ Open Ticket for Project</button>'
+                      : "") +
                   '</div>' +
                   '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' + deptCardsHtml + '</div>' +
                   '<div class="space-y-3">' + deptTaskSectionsHtml + '</div>' +
@@ -4817,7 +4879,7 @@
                 }).join("");
 
                 return (
-                  '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
+                  '<div class="rounded-2xl border overflow-hidden shadow-sm ' + (sIdx % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
                     '<div class="px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">' +
                       '<div class="min-w-0">' +
                         '<div class="font-bold text-sm sm:text-base tracking-tight">' + escapeHtml(dept.name) + '</div>' +
@@ -5356,6 +5418,9 @@
                       '<p class="text-xs opacity-85 hero-sub">Select any department below to view or update its tasks.</p>' +
                     '</div>' +
                   '</div>' +
+                  (projLifecycle !== "past"
+                    ? '<button type="button" data-open-project-ticket="' + escapeHtml(project.id) + '" class="hero-cta px-4 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-semibold shadow-sm cursor-pointer shrink-0 self-start md:self-center">+ Open Ticket for Project</button>'
+                    : "") +
                 '</div>' +
 
                 '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
@@ -10162,6 +10227,26 @@
           });
         });
 
+        document.querySelectorAll("[data-open-project-ticket]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const projId = btn.getAttribute("data-open-project-ticket");
+            const proj = getProject(projId);
+            if (!proj) return;
+            state.portal = "team";
+            state.teamTab = "new";
+            state.showSettings = false;
+            state.activeTicketId = null;
+            state.ticketPauseComposerOpen = false;
+            state.draftProjectId = proj.id;
+            if (Array.isArray(proj.sponsorIds) && proj.sponsorIds.length === 1) {
+              state.draftSponsorId = proj.sponsorIds[0];
+            }
+            state.formErrors = {};
+            showToast("New Ticket for " + proj.name, "Project linked automatically — choose a department and details below.");
+            render();
+          });
+        });
+
         document.querySelectorAll("[data-go-admin-tab]").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.adminTab = btn.getAttribute("data-go-admin-tab");
@@ -10327,9 +10412,49 @@
         }
       }
 
+      document.getElementById("header-user-slot").addEventListener("click", (e) => {
+        const bellBtn = e.target.closest("#header-bell-btn");
+        if (bellBtn) {
+          e.stopPropagation();
+          headerBellOpen = !headerBellOpen;
+          renderHeaderControls();
+          return;
+        }
+        const toggleEm = e.target.closest("[data-bell-toggle-read]");
+        if (toggleEm) {
+          const em = state.emailLog.find((x) => x.id === toggleEm.getAttribute("data-bell-toggle-read"));
+          if (em) em.read = !em.read;
+          renderHeaderControls();
+          renderSidebar();
+          return;
+        }
+        if (e.target.closest("#bell-mark-read-btn")) {
+          state.emailLog.forEach((em) => { em.read = true; });
+          showToast("Notifications Marked Read", "All notifications marked as read.");
+          render();
+          return;
+        }
+        if (e.target.closest("#bell-clear-all-btn")) {
+          state.emailLog = [];
+          headerBellOpen = false;
+          showToast("Notifications Cleared", "All notifications cleared.");
+          render();
+          return;
+        }
+        if (e.target.closest("#bell-open-all-btn")) {
+          headerBellOpen = false;
+          state.showSettings = false;
+          state.activeTicketId = null;
+          state.portal = "admin";
+          state.adminTab = "emails";
+          render();
+        }
+      });
+
       document.getElementById("portal-switcher").addEventListener("click", (e) => {
         const btn = e.target.closest("[data-switch-portal]");
         if (!btn) return;
+        headerBellOpen = false;
         if (state.showSettings) {
           discardUnsavedSettings();
           state.showSettings = false;
@@ -10388,11 +10513,19 @@
         if (!e.target.closest("[data-menu-trigger]") && !e.target.closest("[data-menu-panel]")) {
           closeAllActionMenus();
         }
+        if (headerBellOpen && !e.target.closest("#header-bell-btn") && !e.target.closest("#header-bell-panel")) {
+          headerBellOpen = false;
+          renderHeaderControls();
+        }
       });
 
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           closeAllActionMenus();
+          if (headerBellOpen) {
+            headerBellOpen = false;
+            renderHeaderControls();
+          }
           closeModal();
         }
       });
