@@ -2553,38 +2553,39 @@
         ).join("");
         const selectHtml =
           '<select data-assign-picker="' + escapeHtml(key) + '" aria-label="Assign to team member" ' +
-          'class="' + (compact ? "w-full " : "") + 'px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+          'class="' + (compact ? "w-full " : "") + 'px-2.5 py-1.5 rounded-xl border bg-[var(--surface-card)] text-xs font-medium cursor-pointer transition-colors ' +
+          (hasPending ? "border-[var(--brand)]" : "border-[var(--surface-border)]") + '">' +
             optionsHtml +
           '</select>';
 
         if (compact) {
           return (
-            '<div class="space-y-2 p-2.5 rounded-xl border transition ' +
-            (hasPending ? "border-[var(--brand)] bg-[var(--brand)]/5 ring-2 ring-[var(--brand)]/20" : "border-[var(--surface-border)]/70 bg-[var(--surface-muted)]/35") + '">' +
+            '<div class="space-y-2 p-2.5 rounded-xl border transition-colors ' +
+            (hasPending ? "border-[var(--brand)]" : "border-[var(--surface-border)] bg-[var(--surface-muted)]/35") + '"' +
+            (hasPending ? ' style="background: color-mix(in srgb, var(--brand) 5%, var(--surface-card));"' : "") + '>' +
               '<div class="flex items-center justify-between gap-2">' +
                 '<span class="text-[11px] font-semibold text-[var(--ink-muted)]">Assign to:</span>' +
-                (hasPending ? '<span class="text-[10px] font-semibold text-[var(--brand)]">Confirm to send</span>' : "") +
+                (hasPending ? '<span class="text-[10px] font-semibold text-[var(--brand)]">Ready to assign</span>' : "") +
               '</div>' +
               selectHtml +
               '<div class="flex items-center gap-1.5">' +
                 (hasPending
-                  ? '<button type="button" data-confirm-assign="' + escapeHtml(key) + '" class="btn-press flex-1 brand-grad-bg px-3 py-1.5 rounded-lg text-xs font-semibold shadow-sm cursor-pointer">' + actionLabel + '</button>' +
-                    '<button type="button" data-cancel-assign="' + escapeHtml(key) + '" aria-label="Cancel selection" class="px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium cursor-pointer">Cancel</button>'
-                  : '<button type="button" disabled title="Select a team member above, then click ' + actionLabel + '" class="w-full px-3 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)] text-[var(--ink-muted)] text-xs font-semibold opacity-55 cursor-not-allowed">' + actionLabel + '</button>') +
+                  ? '<button type="button" data-confirm-assign="' + escapeHtml(key) + '" class="btn-press flex-1 brand-grad-bg px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">' + actionLabel + '</button>' +
+                    '<button type="button" data-cancel-assign="' + escapeHtml(key) + '" aria-label="Cancel selection" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-medium cursor-pointer">Cancel</button>'
+                  : '<button type="button" disabled title="Select a team member above, then click ' + actionLabel + '" class="w-full px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-[var(--ink-muted)] text-xs font-semibold opacity-55 cursor-not-allowed">' + actionLabel + '</button>') +
               '</div>' +
             '</div>'
           );
         }
 
         return (
-          '<div class="inline-flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-xl border transition ' +
-          (hasPending ? "border-[var(--brand)] bg-[var(--brand)]/5 ring-2 ring-[var(--brand)]/20" : "border-[var(--surface-border)] bg-[var(--surface-muted)]/40") + '">' +
-            '<span class="text-[11px] font-semibold text-[var(--ink-muted)] pl-1 shrink-0">Assign to:</span>' +
+          '<div class="inline-flex flex-wrap items-center gap-1.5">' +
+            '<span class="text-xs font-medium text-[var(--ink-muted)] shrink-0">Assign to:</span>' +
             selectHtml +
             (hasPending
-              ? '<button type="button" data-confirm-assign="' + escapeHtml(key) + '" class="btn-press brand-grad-bg px-2.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm cursor-pointer shrink-0">' + actionLabel + '</button>' +
-                '<button type="button" data-cancel-assign="' + escapeHtml(key) + '" aria-label="Cancel selection" title="Cancel selection" class="px-2 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:text-rose-600 text-xs font-bold cursor-pointer shrink-0">✕</button>'
-              : '<button type="button" disabled title="First select a team member, then click ' + actionLabel + '" class="px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] text-xs font-semibold opacity-55 cursor-not-allowed shrink-0">' + actionLabel + '</button>') +
+              ? '<button type="button" data-confirm-assign="' + escapeHtml(key) + '" class="btn-press brand-grad-bg px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer shrink-0">' + actionLabel + '</button>' +
+                '<button type="button" data-cancel-assign="' + escapeHtml(key) + '" aria-label="Cancel selection" title="Cancel selection" class="px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:text-rose-600 text-xs font-semibold cursor-pointer shrink-0">✕</button>'
+              : '<button type="button" disabled title="First select a team member, then click ' + actionLabel + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] text-xs font-semibold opacity-55 cursor-not-allowed shrink-0">' + actionLabel + '</button>') +
           '</div>'
         );
       }
@@ -9954,8 +9955,6 @@
               state.pendingAssignees[key] = sel.value;
             }
             render();
-            const restored = document.querySelector('[data-assign-picker="' + key + '"]');
-            if (restored) restored.focus();
           });
         });
 
