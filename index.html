@@ -1266,10 +1266,12 @@
         ticketPauseComposerOpen: false,
         ticketPauseReasonDraft: "",
 
-        teamTab: "opened", // "opened" | "new"
+        teamTab: "opened", // "opened" | "assigned" | "new"
         teamStatusFilter: "all", // "all" | "Not Started" | "In Progress" | "Paused" | "Done" | "overdue"
         teamDeptFilter: "all",
         teamSort: "newest",
+        teamAssignedFilter: "all", // "all" | "Not Started" | "In Progress" | "Paused" | "Done" | "overdue"
+        teamAssignedSort: "due",
 
         managerTab: "tickets", // "tickets" | "team" | "invite" | "projects" | "overdue"
         managerProjectView: "dept_tasks", // "dept_tasks" | "led_projects"
@@ -1697,6 +1699,16 @@
             activity: [
               { id: "act-100-2", time: "Oct 19, 3:10 PM", actor: "Rachel Jones", type: "completed", text: "Marked ticket Completed" },
               { id: "act-100-1", time: "Oct 10, 9:30 AM", actor: "Amanda Woods", type: "opened", text: "Opened ticket and routed to Marketing & Communications (assigned to Rachel Jones)" }
+            ]
+          },
+          {
+            id: "REQ-113", title: "Set up Recreation volunteer check-in table & signage", notes: "Confirm volunteer vests, printed route maps, and two 6-ft check-in tables at the main pavilion.", requestType: "Event Logistics", location: "Central Park / Pavilion", projectId: "proj-pink5k", taskId: null, sponsorId: "", deptId: "dept-rec", requester: "Amanda Woods", assignee: "Brian DeWolf", due: "2026-12-21", status: "Not Started", priority: "Medium", files: [], createdAt: "Today, 9:45 AM",
+            comments: [
+              { id: "cm-113-1", author: "Amanda Woods", role: "Manager", time: "Today, 9:46 AM", text: "Brian, please check table inventory by Friday morning.", internal: false, files: [] }
+            ],
+            activity: [
+              { id: "act-113-2", time: "Today, 9:46 AM", actor: "Amanda Woods", type: "assigned", text: "Assigned ticket to Brian DeWolf" },
+              { id: "act-113-1", time: "Today, 9:45 AM", actor: "Amanda Woods", type: "opened", text: "Opened ticket and routed to Recreation" }
             ]
           }
         ],
@@ -2483,6 +2495,52 @@
         }
       }
 
+      function notifyTicketAssigned(tk, actorName) {
+        if (!tk || !tk.assignee) return;
+        const dept = getDept(tk.deptId);
+        syncDeptMembers(dept);
+        const actor = actorName || getActiveActorName();
+        const rosterMember = dept.roster.find((m) => m.name === tk.assignee) || getAllStaffProfiles().find((p) => p.name === tk.assignee);
+        const assigneeEmail = (rosterMember && rosterMember.email) || "";
+        const recipients = [
+          tk.assignee + (assigneeEmail ? " <" + assigneeEmail + ">" : ""),
+          dept && dept.head && dept.head !== tk.assignee ? (dept.head + " (" + dept.name + " Head)") : ""
+        ].filter(Boolean).join(", ");
+        pushEmailNotification(
+          "Ticket Assigned",
+          recipients,
+          "[Assigned to You] " + tk.id + ": " + tk.title,
+          actor + " assigned " + tk.id + " (Requested by " + tk.requester + ", Due " + tk.due + ") to " + tk.assignee + '. Check "Assigned to Me" under My Requests to manage this ticket.',
+          tk.id + " Assigned to " + tk.assignee
+        );
+      }
+
+      function assignTicketToMember(tk, newAssignee, silentIfSame) {
+        if (!tk || !newAssignee) return;
+        if (silentIfSame && tk.assignee === newAssignee) return;
+        const actor = getActiveActorName();
+        tk.assignee = newAssignee;
+        syncTaskFromTicket(tk);
+        addTicketActivity(tk, actor, "assigned", "Assigned ticket to " + newAssignee);
+        notifyTicketAssigned(tk, actor);
+      }
+
+      function notifyTaskAssigned(task, projName) {
+        if (!task || !task.assignee) return;
+        const dept = getDept(task.deptId);
+        syncDeptMembers(dept);
+        const actor = getActiveActorName();
+        const rosterMember = dept.roster.find((m) => m.name === task.assignee) || getAllStaffProfiles().find((p) => p.name === task.assignee);
+        const assigneeEmail = (rosterMember && rosterMember.email) || "";
+        pushEmailNotification(
+          "Task Assigned",
+          task.assignee + (assigneeEmail ? " <" + assigneeEmail + ">" : ""),
+          "[Task Assigned] " + task.title + (projName ? " — " + projName : ""),
+          actor + ' assigned project task "' + task.title + '" (Due ' + (task.due || "TBD") + ") to " + task.assignee + ".",
+          "Task Assigned to " + task.assignee
+        );
+      }
+
       // Bidirectional sync helpers between Tasks and Tickets
       function formatShortNow() {
         return "Just now (" + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ")";
@@ -2932,15 +2990,23 @@
 
         if (state.portal === "team") {
           const myCount = state.tickets.filter((t) => t.requester === state.currentStaff).length;
+          const myAssignedOpenCount = state.tickets.filter((t) => t.assignee === state.currentStaff && t.status !== "Done" && t.status !== "Scheduled").length;
           const activeProfile = getStaffProfile(state.currentStaff);
           activeKey = state.teamTab;
           navItems = [
             {
               id: "opened",
               section: "My Requests",
-              label: "My Opened Tickets",
+              label: "Tickets I Opened",
               badge: myCount,
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2"/><path d="M15 11v2"/><path d="M15 17v2"/><path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>'
+            },
+            {
+              id: "assigned",
+              section: "My Requests",
+              label: "Assigned to Me",
+              badge: myAssignedOpenCount,
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>'
             },
             {
               id: "new",
@@ -3510,7 +3576,190 @@
           );
         }
 
-        // Page 1: My Opened Tickets
+        // Page 1b: Assigned to Me
+        if (state.teamTab === "assigned") {
+          const myAssigned = state.tickets.filter((t) => t.assignee === state.currentStaff && t.status !== "Scheduled");
+          const notStartedCount = myAssigned.filter((t) => t.status === "Not Started").length;
+          const inProgressCount = myAssigned.filter((t) => t.status === "In Progress").length;
+          const pausedCount = myAssigned.filter((t) => t.status === "Paused").length;
+          const overdueCount = myAssigned.filter((t) => isOverdue(t.due, t.status)).length;
+
+          const assignedHeroHtml =
+            '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+              '<div class="space-y-1">' +
+                '<div class="inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Assigned to You</div>' +
+                '<h1 class="text-xl font-bold tracking-tight">Tickets Assigned to ' + escapeHtml(state.currentStaff) + '</h1>' +
+                '<p class="text-xs opacity-90 hero-sub">Work items opened by managers or teammates for you to handle.</p>' +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                '<button type="button" data-go-team-tab="opened" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 text-white cursor-pointer">Tickets I Opened</button>' +
+                '<button type="button" data-go-team-tab="new" class="hero-cta px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer">+ Open New Ticket</button>' +
+              '</div>' +
+            '</div>';
+
+          const assignedKpiHtml =
+            '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
+              renderKpiCard({
+                i: 0,
+                attrs: 'data-team-assigned-filter="Not Started"',
+                active: state.teamAssignedFilter === "Not Started",
+                label: "Not Started",
+                value: notStartedCount,
+                sub: notStartedCount === 1 ? "1 ready to start" : notStartedCount + " ready to start",
+                icon: "inbox"
+              }) +
+              renderKpiCard({
+                i: 1,
+                attrs: 'data-team-assigned-filter="In Progress"',
+                active: state.teamAssignedFilter === "In Progress",
+                label: "In Progress",
+                value: inProgressCount,
+                sub: inProgressCount === 1 ? "1 currently active" : inProgressCount + " currently active",
+                icon: "bolt"
+              }) +
+              renderKpiCard({
+                i: 2,
+                attrs: 'data-team-assigned-filter="Paused"',
+                active: state.teamAssignedFilter === "Paused",
+                label: "Paused",
+                value: pausedCount,
+                sub: pausedCount === 1 ? "1 waiting on reply" : pausedCount + " waiting on reply",
+                icon: "clock"
+              }) +
+              renderKpiCard({
+                i: 3,
+                attrs: 'data-team-assigned-filter="overdue"',
+                active: state.teamAssignedFilter === "overdue",
+                label: "Overdue",
+                value: overdueCount,
+                sub: overdueCount > 0 ? "Needs priority attention" : "All caught up",
+                icon: "alert",
+                alert: overdueCount > 0
+              }) +
+            '</div>';
+
+          const assignedFilterList = [
+            { id: "all", label: "All (" + myAssigned.length + ")" },
+            { id: "Not Started", label: "Not Started (" + notStartedCount + ")" },
+            { id: "In Progress", label: "In Progress (" + inProgressCount + ")" },
+            { id: "Paused", label: "Paused (" + pausedCount + ")" },
+            { id: "Done", label: "Completed (" + myAssigned.filter((t) => t.status === "Done").length + ")" },
+            { id: "overdue", label: "Overdue (" + overdueCount + ")" }
+          ];
+          const assignedPillsHtml = assignedFilterList.map((f) => {
+            const active = state.teamAssignedFilter === f.id;
+            return (
+              '<button type="button" data-team-assigned-filter="' + f.id + '" ' +
+              'class="px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer border transition ' +
+              (active ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
+                escapeHtml(f.label) +
+              '</button>'
+            );
+          }).join("");
+
+          const filteredAssigned = myAssigned.filter((t) => {
+            if (state.teamAssignedFilter === "overdue") return isOverdue(t.due, t.status);
+            if (state.teamAssignedFilter !== "all") return t.status === state.teamAssignedFilter;
+            return true;
+          });
+          const sortedAssigned = sortTicketsList(filteredAssigned, state.teamAssignedSort);
+
+          const assignedCardsHtml = sortedAssigned.length === 0
+            ? '<div class="rounded-2xl border border-dashed border-[var(--surface-border)] bg-[var(--surface-card)] p-8 text-center space-y-2">' +
+                '<div class="text-sm font-semibold">No assigned tickets in this view</div>' +
+                '<p class="text-xs text-[var(--ink-muted)]">Tickets assigned to you by a manager or teammate will appear here.</p>' +
+              '</div>'
+            : sortedAssigned.map((t, idx) => {
+                const dept = getDept(t.deptId);
+                const proj = t.projectId ? getProject(t.projectId) : null;
+                const sponsor = t.sponsorId ? getSponsor(t.sponsorId) : null;
+                const overdue = isOverdue(t.due, t.status);
+                const publicMsgCount = getVisibleTicketComments(t).length;
+                const attachCount = Array.isArray(t.files) ? t.files.length : 0;
+                const step = t.status === "Done" ? 3 : (t.status === "In Progress" || t.status === "Paused") ? 2 : 1;
+                const step2Text = t.status === "Paused" ? "Paused" : "In Progress";
+
+                const metaParts = [
+                  '<span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[var(--surface-muted)] border border-[var(--surface-border)] text-[var(--ink)]">' + escapeHtml(t.id) + '</span>',
+                  '<span class="text-xs text-[var(--ink-muted)]">Dept: <strong class="text-[var(--ink)] font-semibold">' + escapeHtml(dept.name) + '</strong></span>'
+                ];
+                if (t.requestType) metaParts.push('<span class="text-xs text-[var(--ink-muted)]">' + escapeHtml(t.requestType) + '</span>');
+                if (t.location) metaParts.push('<span class="text-xs text-[var(--ink-muted)]">' + escapeHtml(t.location) + '</span>');
+                if (proj) metaParts.push('<span class="text-[11px] px-2 py-0.5 rounded-md brand-soft border font-medium">' + escapeHtml(proj.name) + '</span>');
+                if (sponsor) metaParts.push('<span class="text-xs text-[var(--ink-muted)]">Sponsor: <strong class="text-[var(--ink)]">' + escapeHtml(sponsor.name) + '</strong></span>');
+
+                return (
+                  '<div class="interactive-card rounded-2xl border p-4 sm:p-5 space-y-3 ' + (overdue ? "card-overdue-grad" : (idx % 2 === 1 ? "card-grad-alt" : "card-grad")) + '">' +
+                    '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                      '<div class="flex flex-wrap items-center gap-1.5">' +
+                        renderStatusPill(t.status) +
+                        (overdue ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">Overdue</span>' : "") +
+                        metaParts.join('<span class="text-[var(--ink-muted)]/50 text-xs">·</span>') +
+                      '</div>' +
+                      renderPriorityDot(t.priority) +
+                    '</div>' +
+                    '<div>' +
+                      '<button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="font-display font-semibold text-[15px] text-left hover:text-[var(--brand)] hover:underline cursor-pointer leading-snug">' + escapeHtml(t.title) + '</button>' +
+                      (t.notes ? '<p class="text-xs text-[var(--ink-muted)] mt-1 leading-relaxed">' + escapeHtml(t.notes) + '</p>' : "") +
+                      (t.status === "Paused" ? '<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs text-amber-600 font-medium mt-2">Waiting: ' + escapeHtml(t.pauseReason || "Paused") + '</div>' : "") +
+                    '</div>' +
+                    renderFileChips(t.files) +
+                    '<div class="pt-1 space-y-1.5">' +
+                      '<div class="grid grid-cols-3 gap-1.5">' +
+                        '<div class="h-1.5 rounded-full ' + (step >= 1 ? "brand-grad-bar" : "bg-[var(--surface-muted)]") + '"></div>' +
+                        '<div class="h-1.5 rounded-full ' + (step >= 2 ? "brand-grad-bar" : "bg-[var(--surface-muted)]") + '"></div>' +
+                        '<div class="h-1.5 rounded-full ' + (step >= 3 ? "brand-grad-bar" : "bg-[var(--surface-muted)]") + '"></div>' +
+                      '</div>' +
+                      '<div class="grid grid-cols-3 gap-1.5 text-[10px] font-medium text-[var(--ink-muted)]">' +
+                        '<span class="' + (step >= 1 ? "text-[var(--ink)] font-semibold" : "") + '">Assigned</span>' +
+                        '<span class="text-center ' + (step >= 2 ? "text-[var(--ink)] font-semibold" : "") + '">' + step2Text + '</span>' +
+                        '<span class="text-right ' + (step >= 3 ? "text-emerald-600 font-semibold" : "") + '">Completed</span>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="pt-2.5 border-t border-[var(--surface-border)]/70 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">' +
+                      '<div class="flex flex-wrap items-center gap-x-3 gap-y-1">' +
+                        '<span class="inline-flex items-center gap-1.5"><span class="w-5 h-5 rounded-full brand-soft border text-[10px] font-bold inline-flex items-center justify-center">' + escapeHtml(getInitials(t.requester)) + '</span><span>Requested by <strong class="text-[var(--ink)]">' + escapeHtml(t.requester) + '</strong></span></span>' +
+                        '<span class="tabular-nums px-2 py-0.5 rounded-md ' + (overdue ? "bg-rose-500/15 text-rose-600 font-semibold" : "bg-[var(--surface-muted)]/70 text-[var(--ink-muted)]") + '">Due ' + escapeHtml(t.due) + '</span>' +
+                        '<span>' + publicMsgCount + ' message' + (publicMsgCount === 1 ? "" : "s") + '</span>' +
+                        (attachCount > 0 ? '<span>' + attachCount + ' file' + (attachCount === 1 ? "" : "s") + '</span>' : "") +
+                      '</div>' +
+                      '<div class="flex flex-wrap items-center gap-1.5">' +
+                        (t.status !== "Done" && t.status !== "In Progress"
+                          ? '<button type="button" data-ticket-action="start" data-ticket-id="' + escapeHtml(t.id) + '" class="btn-press px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer">' + (t.status === "Paused" ? "Resume" : "Start Work") + '</button>'
+                          : "") +
+                        (t.status !== "Done" && t.status !== "Paused"
+                          ? '<button type="button" data-ticket-action="pause" data-ticket-id="' + escapeHtml(t.id) + '" class="btn-press px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-700 text-xs font-semibold cursor-pointer">Pause</button>'
+                          : "") +
+                        (t.status !== "Done"
+                          ? '<button type="button" data-ticket-action="done" data-ticket-id="' + escapeHtml(t.id) + '" class="btn-press px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Mark Complete</button>'
+                          : "") +
+                        '<button type="button" data-open-ticket="' + escapeHtml(t.id) + '" class="btn-press px-3 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[var(--ink)] text-xs font-semibold cursor-pointer">View Details →</button>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join("");
+
+          return (
+            '<div class="space-y-5">' +
+              assignedHeroHtml +
+              assignedKpiHtml +
+              '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)]/75 px-3.5 py-2.5 shadow-xs">' +
+                '<div class="flex flex-wrap items-center gap-1.5">' + assignedPillsHtml + '</div>' +
+                '<div class="flex items-center gap-2">' +
+                  '<select id="team-assigned-sort" aria-label="Sort assigned tickets" class="h-8 px-2.5 py-1 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
+                    '<option value="due"' + (state.teamAssignedSort === "due" ? " selected" : "") + '>Sort: Due Date</option>' +
+                    '<option value="priority"' + (state.teamAssignedSort === "priority" ? " selected" : "") + '>Sort: Highest Priority</option>' +
+                    '<option value="newest"' + (state.teamAssignedSort === "newest" ? " selected" : "") + '>Sort: Newest First</option>' +
+                  '</select>' +
+                '</div>' +
+              '</div>' +
+              '<div class="space-y-3">' + assignedCardsHtml + '</div>' +
+            '</div>'
+          );
+        }
+
+        // Page 1: Tickets I Opened
         const myOpened = state.tickets.filter((t) => t.requester === state.currentStaff);
         const notStartedCount = myOpened.filter((t) => t.status === "Not Started").length;
         const inProgressCount = myOpened.filter((t) => t.status === "In Progress").length;
@@ -3521,8 +3770,8 @@
           '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
             '<div class="space-y-1">' +
               '<div class="inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">My Requests</div>' +
-              '<h1 class="text-xl font-bold tracking-tight">Hi ' + escapeHtml(state.currentStaff) + ', track your tickets</h1>' +
-              '<p class="text-xs opacity-90 hero-sub">Track your open requests or submit a new ticket to any department.</p>' +
+              '<h1 class="text-xl font-bold tracking-tight">Tickets I Opened — ' + escapeHtml(state.currentStaff) + '</h1>' +
+              '<p class="text-xs opacity-90 hero-sub">Requests you submitted to any department. Check Assigned to Me for tickets assigned to you.</p>' +
             '</div>' +
             '<button type="button" data-go-team-tab="new" class="hero-cta px-4 py-2.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0">+ Open New Ticket</button>' +
           '</div>';
@@ -5921,13 +6170,15 @@
         const proj = ticket.projectId ? getProject(ticket.projectId) : null;
         const ticketSponsor = ticket.sponsorId ? getSponsor(ticket.sponsorId) : null;
         const overdue = isOverdue(ticket.due, ticket.status);
-        const canManage = state.portal === "manager" || state.portal === "admin";
+        const isTicketAssignee = ticket.assignee === state.currentStaff;
+        const canUseInternal = state.portal === "manager" || state.portal === "admin";
+        const canManage = canUseInternal || (state.portal === "team" && isTicketAssignee);
         const canRouteDept = state.portal === "admin";
         const step = ticket.status === "Done" ? 3 : (ticket.status === "In Progress" || ticket.status === "Paused") ? 2 : 1;
 
         const portalLabel = state.portal === "team" ? "My Requests" : state.portal === "manager" ? "Department" : "Organization";
         const backLabel = state.portal === "team"
-          ? "← Back to My Tickets"
+          ? (state.teamTab === "assigned" ? "← Back to Assigned to Me" : "← Back to Tickets I Opened")
           : state.portal === "manager"
             ? ("← Back to " + dept.name + " Tickets")
             : "← Back to All Tickets";
@@ -6004,14 +6255,14 @@
         const visibleAll = getVisibleTicketComments(ticket);
         const publicCount = visibleAll.filter((c) => !c.internal).length;
         const internalCount = visibleAll.filter((c) => c.internal).length;
-        const activeCommentFilter = canManage ? state.ticketCommentFilter : "public";
+        const activeCommentFilter = canUseInternal ? state.ticketCommentFilter : "public";
         const shownComments = activeCommentFilter === "all"
           ? visibleAll
           : activeCommentFilter === "internal"
             ? visibleAll.filter((c) => c.internal)
             : visibleAll.filter((c) => !c.internal);
 
-        const commentFilterHtml = canManage
+        const commentFilterHtml = canUseInternal
           ? '<div class="flex flex-wrap items-center gap-1.5">' +
               [
                 { id: "all", label: "All (" + visibleAll.length + ")" },
@@ -6054,8 +6305,8 @@
               ).join("") +
             '</div>';
 
-        const isInternalMode = canManage && state.ticketCommentInternal;
-        const visibilityToggleHtml = canManage
+        const isInternalMode = canUseInternal && state.ticketCommentInternal;
+        const visibilityToggleHtml = canUseInternal
           ? '<div class="flex flex-wrap items-center gap-1.5">' +
               '<button type="button" data-comment-visibility="public" class="px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' +
                 (!isInternalMode ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">Public Reply (Emails Requester)</button>' +
@@ -6085,13 +6336,13 @@
             '</select>'
           : '<div class="text-xs font-semibold">' + escapeHtml(dept.name) + '</div>';
 
-        const assigneeDetailControl = canManage
+        const assigneeDetailControl = canUseInternal
           ? '<select id="detail-assignee-select" class="w-full px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
               rosterNames.map((n) => '<option value="' + escapeHtml(n) + '"' + (ticket.assignee === n ? " selected" : "") + '>' + escapeHtml(n) + '</option>').join("") +
             '</select>'
           : '<div class="text-xs font-semibold">' + escapeHtml(ticket.assignee) + '</div>';
 
-        const priorityDetailControl = canManage
+        const priorityDetailControl = canUseInternal
           ? '<select id="detail-priority-select" class="w-full px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium cursor-pointer">' +
               ["Critical", "High", "Medium", "Low"].map((p) => '<option value="' + p + '"' + (ticket.priority === p ? " selected" : "") + '>' + p + '</option>').join("") +
             '</select>'
@@ -7606,6 +7857,7 @@
             document.getElementById("edit-task-form").addEventListener("submit", (e) => {
               e.preventDefault();
               const fd = new FormData(e.target);
+              const prevAssignee = task.assignee;
               task.title = String(fd.get("title") || "").trim();
               task.deptId = String(fd.get("deptId"));
               task.assignee = String(fd.get("assignee") || "");
@@ -7620,7 +7872,11 @@
               task.pct = pct;
               state.expandedDepts[task.deptId] = true;
               syncTicketFromTask(task);
-              showToast("Task Updated", task.title + " saved.");
+              if (task.assignee && task.assignee !== prevAssignee) {
+                notifyTaskAssigned(task, project.name);
+              } else {
+                showToast("Task Updated", task.title + " saved.");
+              }
               closeModal();
               render();
             });
@@ -7756,7 +8012,11 @@
                 changes.length > 0 ? ("Updated " + changes.join(", ")) : "Edited ticket details"
               );
               syncTaskFromTicket(tk);
-              showToast("Ticket Updated", tk.id + " saved.");
+              if (tk.assignee !== prevAssignee && tk.status !== "Scheduled") {
+                notifyTicketAssigned(tk, getActiveActorName());
+              } else {
+                showToast("Ticket Updated", tk.id + " saved.");
+              }
               closeModal();
               render();
             });
@@ -8538,6 +8798,21 @@
         if (teamSortEl) {
           teamSortEl.addEventListener("change", () => {
             state.teamSort = teamSortEl.value;
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-team-assigned-filter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.teamAssignedFilter = btn.getAttribute("data-team-assigned-filter");
+            render();
+          });
+        });
+
+        const teamAssignedSortEl = document.getElementById("team-assigned-sort");
+        if (teamAssignedSortEl) {
+          teamAssignedSortEl.addEventListener("change", () => {
+            state.teamAssignedSort = teamAssignedSortEl.value;
             render();
           });
         }
@@ -9601,11 +9876,16 @@
           sel.addEventListener("change", () => {
             const found = findTaskById(sel.getAttribute("data-any-task-assignee"));
             if (!found) return;
-            const { task } = found;
+            const { project, task } = found;
+            const prevAssignee = task.assignee;
             task.assignee = sel.value;
             const linked = state.tickets.find((tk) => tk.taskId === task.id);
             if (linked) linked.assignee = sel.value;
-            showToast("Task Assigned", task.title + " assigned to " + task.assignee + ".");
+            if (task.assignee !== prevAssignee) {
+              notifyTaskAssigned(task, project.name);
+            } else {
+              showToast("Task Assigned", task.title + " assigned to " + task.assignee + ".");
+            }
             render();
           });
         });
@@ -9855,10 +10135,7 @@
           sel.addEventListener("change", () => {
             const tk = state.tickets.find((x) => x.id === sel.getAttribute("data-ticket-assignee"));
             if (!tk) return;
-            tk.assignee = sel.value;
-            syncTaskFromTicket(tk);
-            addTicketActivity(tk, getActiveActorName(), "assigned", "Assigned ticket to " + tk.assignee);
-            showToast("Ticket Reassigned", tk.id + " assigned to " + tk.assignee);
+            assignTicketToMember(tk, sel.value, true);
             render();
           });
         });
@@ -9974,10 +10251,7 @@
           const detailAssigneeSel = document.getElementById("detail-assignee-select");
           if (detailAssigneeSel) {
             detailAssigneeSel.addEventListener("change", () => {
-              activeDetailTicket.assignee = detailAssigneeSel.value;
-              syncTaskFromTicket(activeDetailTicket);
-              addTicketActivity(activeDetailTicket, getActiveActorName(), "assigned", "Assigned ticket to " + activeDetailTicket.assignee);
-              showToast("Ticket Reassigned", activeDetailTicket.id + " assigned to " + activeDetailTicket.assignee);
+              assignTicketToMember(activeDetailTicket, detailAssigneeSel.value, true);
               render();
             });
           }
