@@ -1146,10 +1146,13 @@
 
       const DEFAULT_DEPT_REQUEST_TYPES = {
         "dept-admin": ["Board / Policy Review", "Contracts & Records", "Executive Support", "General Administration", "Other"],
+        "dept-reg": ["Program Registration Help", "Waitlist / Roster Export", "Refund / Transfer Request", "Discount / Scholarship Code", "Household Account Update", "Other"],
         "dept-it": ["Key Fob / Door Access", "PC / Computer Issue", "Website / Intranet Update", "Printer / Network Issue", "Email / Staff Accounts", "Cameras / AV & Equipment", "Other"],
         "dept-fac": ["Building / Door Maintenance", "Electrical / HVAC", "Room & Lobby Setup", "Aquatics / Fitness Equipment", "Safety / Custodial", "Other"],
         "dept-parks": ["Trails & Grounds", "Event Barricades & Fencing", "Park Signage / Lighting", "Snow / Weather Clearing", "Other"],
-        "dept-mkt": ["Marketing Collateral / Flyer", "Website / Social Media", "Sponsorship & Signage", "Monthly eNewsletter", "Event Promo / Campaign", "Other"],
+        "dept-mkt": ["Marketing Campaign / Promo", "Website / Social Media", "Monthly eNewsletter", "Press Release / PR", "Event Promotion", "Other"],
+        "dept-ccr": ["New Sponsor Package", "Sponsorship Fulfillment Check", "Logo Placement Verification", "Community Partner Outreach", "Booth / Event Activation", "Other"],
+        "dept-gfx": ["Flyer / Brochure Design", "Social Media Graphics", "Event Signage / Banners", "Logo / Brand Assets", "Print Layout & Proofing", "Other"],
         "dept-rec": ["Program & Camp Setup", "Volunteer Staffing", "Registration & Rosters", "Event Permits & Vendors", "Other"],
         "dept-fin": ["Vendor Payment & Invoices", "Permit / Purchase Order", "HR / Staff Onboarding", "Donation / Reconciliation", "Other"],
         "dept-ent": ["Tennis Center Operations", "Court / Facility Booking", "Event Overflow Parking", "Front Desk & Customer Service", "Other"]
@@ -1420,11 +1423,14 @@
         adminNewReqTypeName: "",
         adminExpandedOrg: {
           "dept-admin": true,
+          "dept-reg": false,
           "dept-fin": false,
           "dept-fac": false,
           "dept-ent": false,
           "dept-rec": false,
           "dept-mkt": true,
+          "dept-ccr": false,
+          "dept-gfx": false,
           "dept-parks": false,
           "dept-it": false
         },
@@ -1472,10 +1478,13 @@
 
         expandedDepts: {
           "dept-admin": false,
+          "dept-reg": false,
           "dept-it": true,
           "dept-fac": true,
           "dept-parks": true,
           "dept-mkt": true,
+          "dept-ccr": true,
+          "dept-gfx": true,
           "dept-rec": false,
           "dept-fin": false,
           "dept-ent": false
@@ -1498,20 +1507,31 @@
             ]
           },
           {
+            id: "dept-reg",
+            slug: "registration",
+            name: "Program Registration",
+            head: "Kathy Chartrand",
+            headTitle: "Registration Coordinator",
+            headEmail: "kchartrand@obparks.org",
+            members: ["Kathy Chartrand"],
+            roster: [
+              { id: "m-reg-1", name: "Kathy Chartrand", title: "Registration Coordinator", email: "kchartrand@obparks.org", status: "Active", isHead: true, accessLevel: "Lead Manager", reportsTo: "Valerie Louthan" }
+            ]
+          },
+          {
             id: "dept-fac",
             slug: "facilities",
             name: "Facilities",
             head: "Valerie Louthan",
             headTitle: "Superintendent of Facilities",
             headEmail: "facilities@obparks.org",
-            members: ["Valerie Louthan", "Jack Glimco", "Kennen Hootman", "Lily Ventura", "Michelle Konrad", "Kathy Chartrand", "Gloria Marquez", "Jean Negrette"],
+            members: ["Valerie Louthan", "Jack Glimco", "Kennen Hootman", "Lily Ventura", "Michelle Konrad", "Gloria Marquez", "Jean Negrette"],
             roster: [
               { id: "m-fac-1", name: "Valerie Louthan", title: "Superintendent of Facilities", email: "vlouthan@obparks.org", status: "Active", isHead: true, accessLevel: "Lead Manager", reportsTo: "Bob Johnson" },
               { id: "m-fac-2", name: "Jack Glimco", title: "Aquatic Facility Manager", email: "jglimco@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Valerie Louthan" },
               { id: "m-fac-3", name: "Kennen Hootman", title: "Fitness Manager", email: "khootman@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Valerie Louthan" },
-              { id: "m-fac-4", name: "Lily Ventura", title: "FRC Facilities Manager", email: "lliburdi@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Valerie Louthan" },
+              { id: "m-fac-4", name: "Lily Ventura", title: "Facility Manager", email: "lliburdi@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Valerie Louthan" },
               { id: "m-fac-5", name: "Michelle Konrad", title: "Aquatic Program Manager", email: "mkonrad@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Valerie Louthan" },
-              { id: "m-fac-6", name: "Kathy Chartrand", title: "Registration Coordinator", email: "kchartrand@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Valerie Louthan" },
               { id: "m-fac-7", name: "Gloria Marquez", title: "Lead Custodian", email: "gmarquez@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Lily Ventura" },
               { id: "m-fac-8", name: "Jean Negrette", title: "FRC Lead Customer Service Representative", email: "jnegrette@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Lily Ventura" }
             ]
@@ -1519,13 +1539,13 @@
           {
             id: "dept-parks",
             slug: "parks",
-            name: "Parks & Maintenance",
+            name: "Parks",
             head: "Jake Stachowiak",
-            headTitle: "Superintendent of Parks & Maintenance",
+            headTitle: "Superintendent of Parks",
             headEmail: "parks@obparks.org",
             members: ["Jake Stachowiak", "Bob Sleva", "Joshua Chartrand"],
             roster: [
-              { id: "m-parks-1", name: "Jake Stachowiak", title: "Superintendent of Parks & Maintenance", email: "jstachowiak@obparks.org", status: "Active", isHead: true, accessLevel: "Lead Manager", reportsTo: "Bob Johnson" },
+              { id: "m-parks-1", name: "Jake Stachowiak", title: "Superintendent of Parks", email: "jstachowiak@obparks.org", status: "Active", isHead: true, accessLevel: "Lead Manager", reportsTo: "Bob Johnson" },
               { id: "m-parks-2", name: "Bob Sleva", title: "Park Supervisor", email: "bsleva@obparks.org", status: "Active", isHead: false, accessLevel: "Supervisor", reportsTo: "Jake Stachowiak" },
               { id: "m-parks-3", name: "Joshua Chartrand", title: "Building Technician", email: "jchartrand@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Jake Stachowiak" }
             ]
@@ -1542,7 +1562,7 @@
               { id: "m-rec-1", name: "Brian DeWolf", title: "Superintendent of Recreation", email: "bdewolf@obparks.org", status: "Active", isHead: true, accessLevel: "Lead Manager", reportsTo: "Robert Pechous" },
               { id: "m-rec-2", name: "Claire Kent", title: "Recreation Manager - Youth", email: "ckent@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Brian DeWolf" },
               { id: "m-rec-3", name: "Kevin Wollnik", title: "Recreation Manager - Athletics", email: "kwollnik@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Brian DeWolf" },
-              { id: "m-rec-4", name: "Monica Lockie", title: "Recreation Manager - Adult", email: "mlockie@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Brian DeWolf" },
+              { id: "m-rec-4", name: "Monica Lockie", title: "Recreation Manager - Adults", email: "mlockie@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Brian DeWolf" },
               { id: "m-rec-5", name: "Josie Chiano", title: "Recreation Supervisor", email: "jchiano@obparks.org", status: "Active", isHead: false, accessLevel: "Supervisor", reportsTo: "Brian DeWolf" },
               { id: "m-rec-6", name: "Kim Catris", title: "Dolphin Station Site Leader", email: "kcatris@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Claire Kent" }
             ]
@@ -1550,15 +1570,37 @@
           {
             id: "dept-mkt",
             slug: "marketing",
-            name: "Marketing & Communications",
+            name: "Marketing and Sponsorships",
             head: "Amanda Woods",
             headTitle: "Superintendent of Marketing & Communications",
             headEmail: "marketing@obparks.org",
-            members: ["Amanda Woods", "Rachel Jones", "Holly O'Brien"],
+            members: ["Amanda Woods"],
             roster: [
-              { id: "m-mkt-1", name: "Amanda Woods", title: "Superintendent of Marketing & Communications", email: "awoods@obparks.org", status: "Active", isHead: true, accessLevel: "Lead Manager", reportsTo: "Robert Pechous" },
-              { id: "m-mkt-2", name: "Rachel Jones", title: "Corporate & Community Relations (Sponsorship Lead)", email: "rjones@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Amanda Woods" },
-              { id: "m-mkt-3", name: "Holly O'Brien", title: "Graphic Designer", email: "holly.obrien@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Amanda Woods" }
+              { id: "m-mkt-1", name: "Amanda Woods", title: "Superintendent of Marketing & Communications", email: "awoods@obparks.org", status: "Active", isHead: true, accessLevel: "Lead Manager", reportsTo: "Robert Pechous" }
+            ]
+          },
+          {
+            id: "dept-ccr",
+            slug: "community-relations",
+            name: "Corporate and Community Relations",
+            head: "Rachel Jones",
+            headTitle: "Corporate and Community Relations Manager",
+            headEmail: "rjones@obparks.org",
+            members: ["Rachel Jones"],
+            roster: [
+              { id: "m-ccr-1", name: "Rachel Jones", title: "Corporate and Community Relations Manager (Sponsorship Lead)", email: "rjones@obparks.org", status: "Active", isHead: true, accessLevel: "Lead Manager", reportsTo: "Amanda Woods" }
+            ]
+          },
+          {
+            id: "dept-gfx",
+            slug: "graphic-designer",
+            name: "Graphic Designer",
+            head: "Holly O'Brien",
+            headTitle: "Graphic Designer",
+            headEmail: "holly.obrien@obparks.org",
+            members: ["Holly O'Brien"],
+            roster: [
+              { id: "m-gfx-1", name: "Holly O'Brien", title: "Graphic Designer", email: "holly.obrien@obparks.org", status: "Active", isHead: true, accessLevel: "Lead Manager", reportsTo: "Amanda Woods" }
             ]
           },
           {
@@ -1566,17 +1608,17 @@
             slug: "it",
             name: "Information Technology",
             head: "Hlay Aliotte",
-            headTitle: "Information Technology Administrator",
+            headTitle: "IT Administrator",
             headEmail: "it@obparks.org",
             members: ["Hlay Aliotte"],
             roster: [
-              { id: "m-it-1", name: "Hlay Aliotte", title: "Information Technology Administrator", email: "haliotte@obparks.org", status: "Active", isHead: true, accessLevel: "Lead Manager", reportsTo: "Amanda Woods" }
+              { id: "m-it-1", name: "Hlay Aliotte", title: "IT Administrator", email: "haliotte@obparks.org", status: "Active", isHead: true, accessLevel: "Lead Manager", reportsTo: "Amanda Woods" }
             ]
           },
           {
             id: "dept-ent",
-            slug: "enterprise",
-            name: "Enterprise Operations & Tennis Center",
+            slug: "tennis-center",
+            name: "Tennis Center",
             head: "Alin Pop",
             headTitle: "Superintendent of Enterprise Operations",
             headEmail: "enterprise@obparks.org",
@@ -1584,7 +1626,7 @@
             roster: [
               { id: "m-ent-1", name: "Alin Pop", title: "Superintendent of Enterprise Operations", email: "apop@obparks.org", status: "Active", isHead: true, accessLevel: "Lead Manager", reportsTo: "Laure Kosey, Ph.D." },
               { id: "m-ent-2", name: "Michelle Terrazas", title: "Director of Tennis Operations", email: "mterrazas@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Alin Pop" },
-              { id: "m-ent-3", name: "Leticia Limonez", title: "Tennis Center Customer Service Manager", email: "llimonez@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Michelle Terrazas" },
+              { id: "m-ent-3", name: "Leticia Limonez", title: "Customer Service Manager", email: "llimonez@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Michelle Terrazas" },
               { id: "m-ent-4", name: "Stephan Garay", title: "Tennis Center Facility Main Manager", email: "sgaray@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Alin Pop" },
               { id: "m-ent-5", name: "Antonio Rollins", title: "Tennis Center Sr Front Desk Staff", email: "arollins@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Leticia Limonez" },
               { id: "m-ent-6", name: "Wilyam Jawshino", title: "Building Engineer", email: "wjawshino@obparks.org", status: "Active", isHead: false, accessLevel: "Team", reportsTo: "Alin Pop" }
@@ -1593,14 +1635,14 @@
           {
             id: "dept-fin",
             slug: "finance",
-            name: "Finance & Human Resources",
+            name: "Finance and Human Resources",
             head: "Marco Salinas",
             headTitle: "Chief Financial Officer",
             headEmail: "finance@obparks.org",
             members: ["Marco Salinas", "Alli Siamis", "Nicole Lawler"],
             roster: [
               { id: "m-fin-1", name: "Marco Salinas", title: "Chief Financial Officer", email: "msalinas@obparks.org", status: "Active", isHead: true, accessLevel: "Lead Manager", reportsTo: "Laure Kosey, Ph.D." },
-              { id: "m-fin-2", name: "Alli Siamis", title: "Human Resource & Risk Manager", email: "asiamis@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Marco Salinas" },
+              { id: "m-fin-2", name: "Alli Siamis", title: "Human Resource Manager", email: "asiamis@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Marco Salinas" },
               { id: "m-fin-3", name: "Nicole Lawler", title: "Finance Manager", email: "nlawler@obparks.org", status: "Active", isHead: false, accessLevel: "Manager", reportsTo: "Marco Salinas" }
             ]
           }
@@ -1625,8 +1667,8 @@
               { id: "t-4", deptId: "dept-fac", title: "Coordinate locker room & indoor restroom signage", assignee: "Lily Ventura", requester: "Brian DeWolf", due: "2026-12-19", status: "Done", pct: 100, priority: "Medium" },
               { id: "t-5", deptId: "dept-parks", title: "Reserve Central Park course barricades & mile markers", assignee: "Jake Stachowiak", requester: "Robert Pechous", due: "2026-12-13", status: "Not Started", pct: 0, priority: "High" },
               { id: "t-6", deptId: "dept-mkt", title: "Publish PINK 5K sponsor page on obparks.org", assignee: "Amanda Woods", requester: "Robert Pechous", due: "2026-12-17", status: "Done", pct: 100, priority: "High" },
-              { id: "t-7", deptId: "dept-mkt", title: "Design directional banners & race bib graphics", assignee: "Holly O'Brien", requester: "Amanda Woods", due: "2026-12-19", status: "In Progress", pct: 75, priority: "Medium" },
-              { id: "t-8", deptId: "dept-mkt", title: "Confirm corporate & community sponsor booths", assignee: "Rachel Jones", requester: "Amanda Woods", due: "2026-12-18", status: "Done", pct: 100, priority: "Medium" },
+              { id: "t-7", deptId: "dept-gfx", title: "Design directional banners & race bib graphics", assignee: "Holly O'Brien", requester: "Amanda Woods", due: "2026-12-19", status: "In Progress", pct: 75, priority: "Medium" },
+              { id: "t-8", deptId: "dept-ccr", title: "Confirm corporate & community sponsor booths", assignee: "Rachel Jones", requester: "Amanda Woods", due: "2026-12-18", status: "Done", pct: 100, priority: "Medium" },
               { id: "t-9", deptId: "dept-rec", title: "Finalize 35 volunteer shift assignments", assignee: "Brian DeWolf", requester: "Robert Pechous", due: "2026-12-18", status: "In Progress", pct: 80, priority: "High" },
               { id: "t-10", deptId: "dept-rec", title: "Export runner registration roster & bib numbers", assignee: "Josie Chiano", requester: "Brian DeWolf", due: "2026-12-20", status: "Done", pct: 100, priority: "Medium" },
               { id: "t-11", deptId: "dept-fin", title: "Prepare vendor payment & permit fee checks", assignee: "Nicole Lawler", requester: "Jake Stachowiak", due: "2026-12-14", status: "In Progress", pct: 40, priority: "High" },
@@ -1649,7 +1691,7 @@
               { id: "c-1", deptId: "dept-it", title: "Set up outdoor sound system & live-stream link", assignee: "Hlay Aliotte", requester: "Amanda Woods", due: "2026-12-26", status: "In Progress", pct: 45, priority: "High" },
               { id: "c-2", deptId: "dept-fac", title: "Inspect pavilion electrical load & heaters", assignee: "Valerie Louthan", requester: "Amanda Woods", due: "2026-12-24", status: "Done", pct: 100, priority: "High" },
               { id: "c-3", deptId: "dept-parks", title: "Clear & salt Central Park main walkways", assignee: "Jake Stachowiak", requester: "Amanda Woods", due: "2026-12-28", status: "Not Started", pct: 0, priority: "High" },
-              { id: "c-4", deptId: "dept-mkt", title: "Send resident newsletter & social countdown", assignee: "Holly O'Brien", requester: "Amanda Woods", due: "2026-12-20", status: "In Progress", pct: 60, priority: "Medium" },
+              { id: "c-4", deptId: "dept-gfx", title: "Send resident newsletter & social countdown", assignee: "Holly O'Brien", requester: "Amanda Woods", due: "2026-12-20", status: "In Progress", pct: 60, priority: "Medium" },
               { id: "c-5", deptId: "dept-rec", title: "Book hot cocoa food truck permits", assignee: "Brian DeWolf", requester: "Amanda Woods", due: "2026-12-14", status: "Not Started", pct: 0, priority: "Medium" }
             ]
           },
@@ -1666,7 +1708,7 @@
             sponsorIds: ["sp-3"],
             tasks: [
               { id: "h-1", deptId: "dept-mkt", title: "Collect sponsor logos & digital collateral package", assignee: "Amanda Woods", requester: "Amanda Woods", due: "2026-10-12", status: "Done", pct: 100, priority: "High" },
-              { id: "h-2", deptId: "dept-mkt", title: "Publish trail map & sponsor spotlight in Monthly eNewsletter", assignee: "Rachel Jones", requester: "Amanda Woods", due: "2026-10-18", status: "Done", pct: 100, priority: "Medium" },
+              { id: "h-2", deptId: "dept-ccr", title: "Publish trail map & sponsor spotlight in Monthly eNewsletter", assignee: "Rachel Jones", requester: "Amanda Woods", due: "2026-10-18", status: "Done", pct: 100, priority: "Medium" },
               { id: "h-3", deptId: "dept-rec", title: "Assign trick-or-treat station volunteers & candy inventory", assignee: "Brian DeWolf", requester: "Amanda Woods", due: "2026-10-20", status: "Done", pct: 100, priority: "High" },
               { id: "h-4", deptId: "dept-parks", title: "Set up Central Park trail lighting & directional stakes", assignee: "Jake Stachowiak", requester: "Amanda Woods", due: "2026-10-23", status: "Done", pct: 100, priority: "High" },
               { id: "h-5", deptId: "dept-it", title: "Set up check-in scanners & mobile Wi-Fi at trailhead", assignee: "Hlay Aliotte", requester: "Amanda Woods", due: "2026-10-24", status: "Done", pct: 100, priority: "Medium" }
@@ -1686,7 +1728,7 @@
             tasks: [
               { id: "eh-1", deptId: "dept-rec", title: "Coordinate egg hunt zones & volunteer check-in tables", assignee: "Brian DeWolf", requester: "Brian DeWolf", due: "2027-03-24", status: "Not Started", pct: 0, priority: "High" },
               { id: "eh-2", deptId: "dept-parks", title: "Stake field sections & set up Central Park safety fencing", assignee: "Jake Stachowiak", requester: "Brian DeWolf", due: "2027-03-26", status: "Not Started", pct: 0, priority: "Medium" },
-              { id: "eh-3", deptId: "dept-mkt", title: "Publish Spring Egg Hunt sponsor flyer & Preschool Seesaw outreach", assignee: "Rachel Jones", requester: "Brian DeWolf", due: "2027-03-18", status: "Not Started", pct: 0, priority: "Medium" }
+              { id: "eh-3", deptId: "dept-ccr", title: "Publish Spring Egg Hunt sponsor flyer & Preschool Seesaw outreach", assignee: "Rachel Jones", requester: "Brian DeWolf", due: "2027-03-18", status: "Not Started", pct: 0, priority: "Medium" }
             ]
           }
         ],
@@ -1733,7 +1775,7 @@
             ]
           },
           {
-            id: "REQ-109", title: "Design flyer for Youth Winter Basketball camp", notes: "PDF + Instagram square graphic for Recreation front desk.", requestType: "Marketing Collateral / Flyer", location: "Family Recreation Center (FRC)", projectId: null, taskId: null, deptId: "dept-mkt", requester: "Brian DeWolf", assignee: "Holly O'Brien", due: "2026-12-18", status: "In Progress", priority: "Low", files: [{ name: "basketball-camp-info.docx", size: "245 KB" }], createdAt: "Dec 14, 9:00 AM",
+            id: "REQ-109", title: "Design flyer for Youth Winter Basketball camp", notes: "PDF + Instagram square graphic for Recreation front desk.", requestType: "Flyer / Brochure Design", location: "Family Recreation Center (FRC)", projectId: null, taskId: null, deptId: "dept-gfx", requester: "Brian DeWolf", assignee: "Holly O'Brien", due: "2026-12-18", status: "In Progress", priority: "Low", files: [{ name: "basketball-camp-info.docx", size: "245 KB" }], createdAt: "Dec 14, 9:00 AM",
             comments: [
               { id: "cm-109-1", author: "Holly O'Brien", role: "Team", time: "Dec 14, 1:20 PM", text: "First layout draft is ready using the winter athletics colors. Sending proof for review tomorrow morning.", internal: false, files: [] }
             ],
@@ -1806,7 +1848,7 @@
             ]
           },
           {
-            id: "REQ-100", title: "Print Halloween Trick or Treat Trail sponsor signage & trail maps", notes: "Trail map sponsor logos and A-frame directional signage printed for Central Park.", requestType: "Marketing Collateral / Flyer", location: "Central Park / Pavilion", projectId: "proj-halloween", taskId: "h-2", sponsorId: "sp-3", deptId: "dept-mkt", requester: "Amanda Woods", assignee: "Rachel Jones", due: "2026-10-20", status: "Done", priority: "Medium", files: [{ name: "halloween-trail-map.pdf", size: "1.4 MB" }], createdAt: "Oct 10, 9:30 AM",
+            id: "REQ-100", title: "Print Halloween Trick or Treat Trail sponsor signage & trail maps", notes: "Trail map sponsor logos and A-frame directional signage printed for Central Park.", requestType: "Sponsorship Fulfillment Check", location: "Central Park / Pavilion", projectId: "proj-halloween", taskId: "h-2", sponsorId: "sp-3", deptId: "dept-ccr", requester: "Amanda Woods", assignee: "Rachel Jones", due: "2026-10-20", status: "Done", priority: "Medium", files: [{ name: "halloween-trail-map.pdf", size: "1.4 MB" }], createdAt: "Oct 10, 9:30 AM",
             comments: [
               { id: "cm-100-1", author: "Rachel Jones", role: "Manager", time: "Oct 19, 3:10 PM", text: "Sponsor signage and trail maps delivered to Parks & Recreation staging room.", internal: false, files: [] }
             ],
