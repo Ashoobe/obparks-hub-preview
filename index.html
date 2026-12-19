@@ -3329,12 +3329,13 @@
           let userSub = "";
           if (state.portal === "team") {
             const prof = getStaffProfile(state.currentStaff);
-            userSub = prof ? prof.deptName : "My Requests";
+            userSub = prof ? (prof.title || prof.deptName) : "My Requests";
           } else if (state.portal === "manager") {
             const dept = getDept(state.selectedDeptId);
-            userSub = dept ? dept.name : "Department";
+            const headM = dept && dept.roster ? (dept.roster.find((m) => m.isHead) || dept.roster[0]) : null;
+            userSub = (headM && headM.title) || (dept && dept.headTitle) || (dept ? dept.name : "Department");
           } else {
-            userSub = "Organization Admin";
+            userSub = state.org.executiveTitle || "Organization Admin";
           }
           const userInitials = getInitials(activeUser);
           const unreadNotifs = (state.emailLog || []).filter((em) => !em.read).length;
@@ -3457,11 +3458,12 @@
           ];
 
           const profileOpts = allProfiles.map((s) =>
-            '<option value="' + escapeHtml(s.name) + '"' + (state.currentStaff === s.name ? " selected" : "") + '>' + escapeHtml(s.name + " — " + s.deptName) + '</option>'
+            '<option value="' + escapeHtml(s.name) + '"' + (state.currentStaff === s.name ? " selected" : "") + '>' + escapeHtml(s.name + " — " + (s.title || s.deptName)) + '</option>'
           ).join("");
           const staffName = activeProfile ? activeProfile.name : (state.currentStaff || "Staff Member");
           const staffInitials = String(staffName || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "OB";
           const staffRole = activeProfile ? (activeProfile.role || "Team") : "Staff Portal";
+          const staffTitle = activeProfile ? (activeProfile.title || activeProfile.deptName) : "";
           contextHtml =
             '<div class="h-1 w-full brand-grad-bg"></div>' +
             '<div class="p-3.5 space-y-3">' +
@@ -3474,7 +3476,8 @@
               '</div>' +
               (activeProfile
                 ? '<div class="pt-2.5 border-t border-[var(--surface-border)] space-y-1.5 text-xs">' +
-                    '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span title="' + escapeHtml(activeProfile.deptName) + '" class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(activeProfile.deptName) + '</span></div>' +
+                    '<div class="flex items-start justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Title</span><span title="' + escapeHtml(staffTitle) + '" class="font-semibold text-[var(--ink)] text-right leading-snug">' + escapeHtml(staffTitle) + '</span></div>' +
+                    '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span title="' + escapeHtml(activeProfile.deptName) + '" class="font-medium text-[var(--ink-muted)] text-right truncate">' + escapeHtml(activeProfile.deptName) + '</span></div>' +
                   '</div>'
                 : '<p class="pt-2.5 border-t border-[var(--surface-border)] text-xs text-[var(--ink-muted)] leading-snug">Submit requests to any department and check status updates here.</p>') +
               '<div class="pt-2 border-t border-[var(--surface-border)] space-y-1">' +
@@ -3540,9 +3543,10 @@
 
           const { flatList } = buildDeptHierarchyTree();
           const mgrOpts = flatList.map(({ dept: d }) =>
-            '<option value="' + escapeHtml(d.id) + '"' + (d.id === dept.id ? " selected" : "") + '>' + escapeHtml(d.head + " — " + d.name) + '</option>'
+            '<option value="' + escapeHtml(d.id) + '"' + (d.id === dept.id ? " selected" : "") + '>' + escapeHtml(d.head + " — " + (d.headTitle || d.name)) + '</option>'
           ).join("");
           const headMember = dept.roster.find((m) => m.isHead) || dept.roster[0];
+          const headTitleText = (headMember && headMember.title) || dept.headTitle || "Lead Manager";
           const headReportsTo = (headMember && headMember.reportsTo) || state.org.executiveName;
           const headRoleLabel = (headMember && headMember.accessLevel) || "Lead Manager";
           const headInitials = String(dept.head || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "OB";
@@ -3557,7 +3561,8 @@
                 '</div>' +
               '</div>' +
               '<div class="pt-2.5 border-t border-[var(--surface-border)] space-y-1.5 text-xs">' +
-                '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span title="' + escapeHtml(dept.name) + '" class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(dept.name) + '</span></div>' +
+                '<div class="flex items-start justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Title</span><span title="' + escapeHtml(headTitleText) + '" class="font-semibold text-[var(--ink)] text-right leading-snug">' + escapeHtml(headTitleText) + '</span></div>' +
+                '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span title="' + escapeHtml(dept.name) + '" class="font-medium text-[var(--ink-muted)] text-right truncate">' + escapeHtml(dept.name) + '</span></div>' +
                 '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Team size</span><span class="font-semibold text-[var(--ink)] text-right">' + dept.roster.length + ' member' + (dept.roster.length === 1 ? "" : "s") + '</span></div>' +
               '</div>' +
               '<div class="pt-2 border-t border-[var(--surface-border)] space-y-1">' +
@@ -7020,7 +7025,7 @@
       // ====================================
       function renderSettingsPage() {
         const profileOpts = getAllStaffProfiles().map((s) =>
-          '<option value="' + escapeHtml(s.name) + '"' + (state.currentStaff === s.name ? " selected" : "") + '>' + escapeHtml(s.name + " · " + s.deptName) + '</option>'
+          '<option value="' + escapeHtml(s.name) + '"' + (state.currentStaff === s.name ? " selected" : "") + '>' + escapeHtml(s.name + " — " + (s.title || s.deptName)) + '</option>'
         ).join("");
 
         let anyPresetMatched = false;
