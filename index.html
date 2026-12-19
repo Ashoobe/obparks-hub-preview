@@ -1447,6 +1447,7 @@
 
         currentStaff: "Brian DeWolf",
         selectedDeptId: "dept-it",
+        selectedManagerName: "",
         activeProjectId: "proj-pink5k",
 
         surfaceMode: "light",
@@ -3014,15 +3015,50 @@
         });
       }
 
+      function getActiveManagerMember(dept) {
+        const d = dept || getDept(state.selectedDeptId);
+        if (!d) return null;
+        syncDeptMembers(d);
+        if (state.selectedManagerName) {
+          const found = d.roster.find(
+            (m) => m.name === state.selectedManagerName &&
+              (m.isHead || m.accessLevel === "Lead Manager" || m.accessLevel === "Manager" || m.accessLevel === "Supervisor")
+          );
+          if (found) return found;
+        }
+        return d.roster.find((m) => m.isHead) || d.roster[0] || null;
+      }
+
+      function getAllManagerProfiles() {
+        const { flatList } = buildDeptHierarchyTree();
+        const groups = [];
+        flatList.forEach(({ dept: d }) => {
+          syncDeptMembers(d);
+          const leaders = d.roster.filter(
+            (m) => m.isHead || m.accessLevel === "Lead Manager" || m.accessLevel === "Manager" || m.accessLevel === "Supervisor"
+          );
+          if (leaders.length > 0) {
+            groups.push({ dept: d, leaders });
+          }
+        });
+        return groups;
+      }
+
       function getActiveActorName() {
         if (state.portal === "team") return state.currentStaff;
-        if (state.portal === "manager") return getDept(state.selectedDeptId).head;
+        if (state.portal === "manager") {
+          const m = getActiveManagerMember();
+          return m ? m.name : getDept(state.selectedDeptId).head;
+        }
         return state.org.executiveName;
       }
 
       function getActiveActorRole() {
         if (state.portal === "team") return "Requester";
-        if (state.portal === "manager") return "Lead Manager";
+        if (state.portal === "manager") {
+          const m = getActiveManagerMember();
+          return (m && (m.isHead ? "Lead Manager" : m.accessLevel)) || "Manager";
+        }
         return "Admin";
       }
 
@@ -3332,8 +3368,8 @@
             userSub = prof ? (prof.title || prof.deptName) : "My Requests";
           } else if (state.portal === "manager") {
             const dept = getDept(state.selectedDeptId);
-            const headM = dept && dept.roster ? (dept.roster.find((m) => m.isHead) || dept.roster[0]) : null;
-            userSub = (headM && headM.title) || (dept && dept.headTitle) || (dept ? dept.name : "Department");
+            const activeMgr = getActiveManagerMember(dept);
+            userSub = (activeMgr && activeMgr.title) || (dept && dept.headTitle) || (dept ? dept.name : "Department");
           } else {
             userSub = state.org.executiveTitle || "Organization Admin";
           }
@@ -3541,22 +3577,30 @@
             }
           ];
 
-          const { flatList } = buildDeptHierarchyTree();
-          const mgrOpts = flatList.map(({ dept: d }) =>
-            '<option value="' + escapeHtml(d.id) + '"' + (d.id === dept.id ? " selected" : "") + '>' + escapeHtml(d.head + " — " + (d.headTitle || d.name)) + '</option>'
+          const activeManager = getActiveManagerMember(dept);
+          const activeManagerName = activeManager ? activeManager.name : dept.head;
+          const activeManagerKey = dept.id + "::" + activeManagerName;
+          const managerGroups = getAllManagerProfiles();
+          const mgrOpts = managerGroups.map(({ dept: d, leaders }) =>
+            '<optgroup label="' + escapeHtml(d.name) + '">' +
+              leaders.map((m) => {
+                const key = d.id + "::" + m.name;
+                const roleTag = m.isHead ? "Lead Manager" : (m.accessLevel || "Manager");
+                const lbl = m.name + " — " + (m.title || roleTag);
+                return '<option value="' + escapeHtml(key) + '"' + (key === activeManagerKey ? " selected" : "") + '>' + escapeHtml(lbl) + '</option>';
+              }).join("") +
+            '</optgroup>'
           ).join("");
-          const headMember = dept.roster.find((m) => m.isHead) || dept.roster[0];
-          const headTitleText = (headMember && headMember.title) || dept.headTitle || "Lead Manager";
-          const headReportsTo = (headMember && headMember.reportsTo) || state.org.executiveName;
-          const headRoleLabel = (headMember && headMember.accessLevel) || "Lead Manager";
-          const headInitials = String(dept.head || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "OB";
+          const headTitleText = (activeManager && activeManager.title) || dept.headTitle || "Manager";
+          const headRoleLabel = (activeManager && (activeManager.isHead ? "Lead Manager" : activeManager.accessLevel)) || "Manager";
+          const headInitials = String(activeManagerName || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "OB";
           contextHtml =
             '<div class="h-1 w-full brand-grad-bg"></div>' +
             '<div class="p-3.5 space-y-3">' +
               '<div class="flex items-center gap-2.5">' +
                 '<div class="w-9 h-9 rounded-full brand-grad-bg text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-sm">' + escapeHtml(headInitials) + '</div>' +
                 '<div class="min-w-0 flex-1">' +
-                  '<div class="text-sm font-bold text-[var(--ink)] truncate">' + escapeHtml(dept.head) + '</div>' +
+                  '<div class="text-sm font-bold text-[var(--ink)] truncate">' + escapeHtml(activeManagerName) + '</div>' +
                   '<span class="inline-flex items-center px-1.5 py-0.5 mt-0.5 rounded-md text-[10px] font-semibold brand-soft border">' + escapeHtml(headRoleLabel) + '</span>' +
                 '</div>' +
               '</div>' +
@@ -4936,12 +4980,15 @@
         const totalOverdueCount = dStats.overdueTickets.length + dStats.overdueTasks.filter((t) => !dStats.overdueTickets.some((tk) => tk.taskId === t.id)).length;
 
         if (state.managerTab === "tickets") {
+          const activeMgr = getActiveManagerMember(dept);
+          const activeMgrName = activeMgr ? activeMgr.name : dept.head;
+          const activeMgrRole = (activeMgr && (activeMgr.isHead ? "Lead Manager" : activeMgr.accessLevel)) || "Manager";
           const deptHero =
             '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
               '<div class="space-y-1">' +
                 '<div class="flex items-center gap-2 flex-wrap">' +
                   '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(dept.name) + ' — Department Hub</h1>' +
-                  '<span class="text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Manager: ' + escapeHtml(dept.head) + '</span>' +
+                  '<span class="text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">' + escapeHtml(activeMgrRole) + ': ' + escapeHtml(activeMgrName) + '</span>' +
                 '</div>' +
                 '<p class="text-xs opacity-90 hero-sub">Manage incoming requests and assign work to your ' + escapeHtml(dept.name) + ' team.</p>' +
               '</div>' +
@@ -9998,6 +10045,7 @@
           btn.addEventListener("click", () => {
             state.portal = "manager";
             state.selectedDeptId = btn.getAttribute("data-jump-dept");
+            state.selectedManagerName = "";
             state.managerTab = "tickets";
             state.activeTicketId = null;
             state.ticketPauseComposerOpen = false;
@@ -10010,12 +10058,17 @@
         const managerDeptSelect = document.getElementById("manager-dept-select");
         if (managerDeptSelect) {
           managerDeptSelect.addEventListener("change", (e) => {
-            state.selectedDeptId = e.target.value;
+            const raw = String(e.target.value || "");
+            const sepIdx = raw.indexOf("::");
+            const nextDeptId = sepIdx >= 0 ? raw.slice(0, sepIdx) : raw;
+            const nextMgrName = sepIdx >= 0 ? raw.slice(sepIdx + 2) : "";
+            state.selectedDeptId = nextDeptId;
+            state.selectedManagerName = nextMgrName;
             state.activeTicketId = null;
             state.ticketPauseComposerOpen = false;
             state.deptCategoryFilter = "all";
             state.managerLedProjectId = "";
-            state.inviteDraft.deptId = e.target.value;
+            state.inviteDraft.deptId = nextDeptId;
             state.inviteDraft.reportsTo = "";
             state.inviteDraft.errors = {};
             state.inviteDraft.lastSent = null;
