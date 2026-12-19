@@ -584,10 +584,12 @@
       color: rgba(255, 255, 255, 0.85);
     }
     #app-shell[data-card-style="bold"] .card-kpi-grad .kpi-badge,
-    #app-shell[data-card-style="bold"] .card-dept-bold .kpi-badge {
-      background: rgba(255, 255, 255, 0.18);
-      border-color: rgba(255, 255, 255, 0.28);
-      color: #ffffff;
+    #app-shell[data-card-style="bold"] .card-dept-bold .kpi-badge,
+    #app-shell[data-card-style="bold"] .card-kpi-grad .access-badge,
+    #app-shell[data-card-style="bold"] .card-dept-bold .access-badge {
+      background: rgba(255, 255, 255, 0.22) !important;
+      border-color: rgba(255, 255, 255, 0.4) !important;
+      color: #ffffff !important;
     }
     #app-shell[data-card-style="bold"] .card-dept-bold .dept-track {
       background: rgba(255, 255, 255, 0.24);
@@ -2079,18 +2081,18 @@
       function renderAccessBadge(accessLevel, isHead) {
         const level = isHead ? "Lead Manager" : (accessLevel || "Team");
         if (level === "Admin") {
-          return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border border-[var(--brand-border)] bg-[var(--ink)] text-[var(--surface-card)]">Admin</span>';
+          return '<span class="access-badge px-2 py-0.5 rounded-full text-[11px] font-semibold border border-[var(--brand-border)] bg-[var(--ink)] text-[var(--surface-card)]">Admin</span>';
         }
         if (level === "Lead Manager") {
-          return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold brand-grad-bg">Lead Manager</span>';
+          return '<span class="access-badge px-2 py-0.5 rounded-full text-[11px] font-semibold border border-transparent brand-grad-bg">Lead Manager</span>';
         }
         if (level === "Manager") {
-          return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold brand-soft border">Manager</span>';
+          return '<span class="access-badge px-2 py-0.5 rounded-full text-[11px] font-semibold brand-soft border">Manager</span>';
         }
         if (level === "Supervisor") {
-          return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-600 border border-sky-500/30">Supervisor</span>';
+          return '<span class="access-badge px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-600 border border-sky-500/30">Supervisor</span>';
         }
-        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">Team</span>';
+        return '<span class="access-badge px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">Team</span>';
       }
 
       function renderStatusDot(status) {
@@ -4488,8 +4490,8 @@
                 '<div class="text-xs kpi-muted">' + escapeHtml(draft.lastSent.email) + ' · ' + escapeHtml(draft.lastSent.deptName) + ' · Reports to ' + escapeHtml(draft.lastSent.reportsTo) + '</div>' +
               '</div>' +
               '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
-                '<button type="button" data-invite-subtab="pending" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-semibold cursor-pointer">View Pending (' + pendingList.length + ')</button>' +
-                '<button type="button" data-go-back-from-invite="' + (isAdmin ? "hierarchy" : "team") + '" class="brand-grad-bg px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">' + (isAdmin ? "Open Team Hierarchy" : "Open My Team") + '</button>' +
+                '<button type="button" data-invite-subtab="pending" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink)] text-xs font-semibold cursor-pointer">View Pending (' + pendingList.length + ')</button>' +
+                '<button type="button" data-go-back-from-invite="' + (isAdmin ? "hierarchy" : "team") + '" class="kpi-badge border px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer ' + (state.cardStyle === "bold" ? "" : "brand-grad-bg border-transparent") + '">' + (isAdmin ? "Open Team Hierarchy" : "Open My Team") + '</button>' +
               '</div>' +
             '</div>'
           : "";
@@ -4535,11 +4537,15 @@
         const accessCardsHtml = ACCESS_LEVEL_DEFS.filter((def) => allowedAccessIds.includes(def.id)).map((def) => {
           const active = draft.accessLevel === def.id;
           return (
-            '<button type="button" data-inv-access="' + def.id + '" class="text-left rounded-2xl border p-3.5 transition cursor-pointer space-y-2 ' +
-              (active ? "ring-2 ring-[var(--brand)] border-transparent card-kpi-grad shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)]/80 hover:bg-[var(--surface-card)]") + '">' +
+            '<button type="button" data-inv-access="' + def.id + '" aria-pressed="' + (active ? "true" : "false") + '" class="text-left rounded-2xl border p-3.5 transition cursor-pointer space-y-2 ' +
+              (active
+                ? "card-kpi-grad shadow-md " + (state.cardStyle === "bold" ? "border-white/50" : "border-[var(--brand)] ring-2 ring-[var(--brand)]")
+                : "border-[var(--surface-border)] bg-[var(--surface-card)]/80 hover:bg-[var(--surface-card)] hover:border-[var(--brand-border)]") + '">' +
               '<div class="flex items-center justify-between gap-2">' +
                 '<span class="text-xs font-bold">' + escapeHtml(def.label) + '</span>' +
-                renderAccessBadge(def.id, false) +
+                (active
+                  ? '<span class="kpi-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ' + (state.cardStyle === "bold" ? "" : "brand-grad-bg border-transparent") + '">✓ Selected</span>'
+                  : renderAccessBadge(def.id, false)) +
               '</div>' +
               '<p class="text-xs text-[var(--ink-muted)] kpi-muted leading-snug">' + escapeHtml(def.desc) + '</p>' +
             '</button>'
