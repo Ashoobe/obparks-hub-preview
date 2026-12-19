@@ -7554,6 +7554,50 @@
         panel.classList.remove("modal-panel-open");
       }
 
+      function openConfirmDeleteModal(opts) {
+        const cfg = opts || {};
+        const title = cfg.title || "Confirm Deletion";
+        const message = cfg.message || "Are you sure you want to delete this item? Please double-check before continuing.";
+        const itemName = cfg.itemName || "";
+        const confirmLabel = cfg.confirmLabel || "Yes, Delete";
+        const onConfirm = typeof cfg.onConfirm === "function" ? cfg.onConfirm : () => {};
+        const onCancel = typeof cfg.onCancel === "function" ? cfg.onCancel : closeModal;
+
+        openModal(
+          title,
+          '<div class="space-y-4">' +
+            '<div class="flex items-start gap-3 rounded-2xl border border-rose-500/35 bg-rose-500/10 p-4">' +
+              '<div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-xs">' +
+                '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' +
+              '</div>' +
+              '<div class="space-y-1 min-w-0">' +
+                '<div class="text-sm font-bold text-[var(--ink)]">Please double-check before deleting</div>' +
+                '<p class="text-xs text-[var(--ink-muted)] leading-relaxed">' + escapeHtml(message) + '</p>' +
+                (itemName ? '<div class="mt-2 inline-flex max-w-full px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-semibold text-[var(--ink)] truncate">' + escapeHtml(itemName) + '</div>' : "") +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center justify-end gap-2 pt-1">' +
+              '<button type="button" id="confirm-del-cancel-btn" class="btn-press px-4 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Cancel</button>' +
+              '<button type="button" id="confirm-del-ok-btn" class="btn-press px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm cursor-pointer">' + escapeHtml(confirmLabel) + '</button>' +
+            '</div>' +
+          '</div>',
+          () => {
+            const cancelBtn = document.getElementById("confirm-del-cancel-btn");
+            const okBtn = document.getElementById("confirm-del-ok-btn");
+            if (cancelBtn) {
+              cancelBtn.addEventListener("click", () => onCancel());
+              cancelBtn.focus();
+            }
+            if (okBtn) {
+              okBtn.addEventListener("click", () => {
+                closeModal();
+                onConfirm();
+              });
+            }
+          }
+        );
+      }
+
       function openAddTaskModal(fixedDeptId, fixedProjectId) {
         const defaultProjId = fixedProjectId || (state.portal === "manager" && state.managerProjectView === "led_projects" && state.managerLedProjectId) || state.activeProjectId;
         const project = getProject(defaultProjId);
@@ -8479,30 +8523,41 @@
               delBtn.addEventListener("click", () => {
                 if (state.departments.length <= 1) return;
                 const fallback = state.departments.find((d) => d.id !== dept.id);
-                syncDeptMembers(fallback);
-                state.tickets.forEach((tk) => {
-                  if (tk.deptId === dept.id) {
-                    tk.deptId = fallback.id;
-                    if (!fallback.members.includes(tk.assignee)) tk.assignee = fallback.head;
+                openConfirmDeleteModal({
+                  title: "Delete Department",
+                  itemName: dept.name,
+                  message: "Are you sure you want to delete this department? Any open tickets and tasks will be reassigned to " + fallback.name + ".",
+                  confirmLabel: "Yes, Delete Department",
+                  onCancel: () => openEditDeptModal(dept.id),
+                  onConfirm: () => {
+                    syncDeptMembers(fallback);
+                    state.tickets.forEach((tk) => {
+                      if (tk.deptId === dept.id) {
+                        tk.deptId = fallback.id;
+                        if (!fallback.members.includes(tk.assignee)) tk.assignee = fallback.head;
+                      }
+                    });
+                    state.projects.forEach((proj) => {
+                      proj.tasks.forEach((task) => {
+                        if (task.deptId === dept.id) {
+                          task.deptId = fallback.id;
+                          if (!fallback.members.includes(task.assignee)) task.assignee = fallback.head;
+                        }
+                      });
+                    });
+                    state.departments = state.departments.filter((d) => d.id !== dept.id);
+                    if (state.deptRequestTypesMap && state.deptRequestTypesMap[dept.id]) {
+                      delete state.deptRequestTypesMap[dept.id];
+                      persistSavedRequestTypes();
+                    }
+                    if (state.selectedDeptId === dept.id) {
+                      state.selectedDeptId = fallback.id;
+                      state.selectedManagerName = "";
+                    }
+                    showToast("Department Removed", dept.name + " removed; open items routed to " + fallback.name + ".");
+                    render();
                   }
                 });
-                state.projects.forEach((proj) => {
-                  proj.tasks.forEach((task) => {
-                    if (task.deptId === dept.id) {
-                      task.deptId = fallback.id;
-                      if (!fallback.members.includes(task.assignee)) task.assignee = fallback.head;
-                    }
-                  });
-                });
-                state.departments = state.departments.filter((d) => d.id !== dept.id);
-                if (state.deptRequestTypesMap && state.deptRequestTypesMap[dept.id]) {
-                  delete state.deptRequestTypesMap[dept.id];
-                  persistSavedRequestTypes();
-                }
-                if (state.selectedDeptId === dept.id) state.selectedDeptId = fallback.id;
-                showToast("Department Removed", dept.name + " removed; open items routed to " + fallback.name + ".");
-                closeModal();
-                render();
               });
             }
             document.getElementById("edit-dept-form").addEventListener("submit", (e) => {
@@ -9332,16 +9387,25 @@
           btn.addEventListener("click", () => {
             const spId = btn.getAttribute("data-delete-sponsor");
             const sp = getSponsor(spId);
-            state.sponsors = state.sponsors.filter((s) => s.id !== spId);
-            state.projects.forEach((p) => {
-              if (Array.isArray(p.sponsorIds)) p.sponsorIds = p.sponsorIds.filter((id) => id !== spId);
+            if (!sp) return;
+            openConfirmDeleteModal({
+              title: "Delete Sponsor Package",
+              itemName: sp.name + (sp.tier ? " (" + sp.tier + ")" : ""),
+              message: "Are you sure you want to delete this sponsor package and unlink it from any projects or tickets?",
+              confirmLabel: "Yes, Delete Sponsor",
+              onConfirm: () => {
+                state.sponsors = state.sponsors.filter((s) => s.id !== spId);
+                state.projects.forEach((p) => {
+                  if (Array.isArray(p.sponsorIds)) p.sponsorIds = p.sponsorIds.filter((id) => id !== spId);
+                });
+                state.tickets.forEach((tk) => {
+                  if (tk.sponsorId === spId) tk.sponsorId = null;
+                });
+                persistSponsorshipData();
+                showToast("Sponsor Removed", sp.name + " removed.");
+                render();
+              }
             });
-            state.tickets.forEach((tk) => {
-              if (tk.sponsorId === spId) tk.sponsorId = null;
-            });
-            persistSponsorshipData();
-            showToast("Sponsor Removed", (sp ? sp.name : "Sponsor package") + " removed.");
-            render();
           });
         });
 
@@ -9391,11 +9455,20 @@
           btn.addEventListener("click", () => {
             const sp = getSponsor(btn.getAttribute("data-remove-sponsor-item"));
             const itemId = btn.getAttribute("data-item-id");
-            if (!sp) return;
-            sp.items = sp.items.filter((x) => x.id !== itemId);
-            persistSponsorshipData();
-            showToast("Deliverable Removed", "Removed from " + sp.name + ".");
-            render();
+            const item = sp && sp.items.find((x) => x.id === itemId);
+            if (!sp || !item) return;
+            openConfirmDeleteModal({
+              title: "Remove Deliverable",
+              itemName: item.label,
+              message: "Are you sure you want to remove this deliverable from " + sp.name + "?",
+              confirmLabel: "Yes, Remove",
+              onConfirm: () => {
+                sp.items = sp.items.filter((x) => x.id !== itemId);
+                persistSponsorshipData();
+                showToast("Deliverable Removed", "Removed from " + sp.name + ".");
+                render();
+              }
+            });
           });
         });
 
@@ -10350,11 +10423,19 @@
             const memberId = btn.getAttribute("data-remove-member-id");
             const member = dept.roster.find((m) => m.id === memberId);
             if (!member || member.isHead) return;
-            dept.roster = dept.roster.filter((m) => m.id !== memberId);
-            syncDeptMembers(dept);
-            reassignOpenWorkForRemovedMember(dept.id, member.name, dept.head);
-            showToast("Team Member Removed", member.name + " removed from " + dept.name + ". Open items reassigned to " + dept.head + ".");
-            render();
+            openConfirmDeleteModal({
+              title: "Remove Team Member",
+              itemName: member.name + " — " + (member.title || dept.name),
+              message: "Are you sure you want to remove " + member.name + " from " + dept.name + "? Their open tickets and tasks will be reassigned to " + dept.head + ".",
+              confirmLabel: "Yes, Remove Member",
+              onConfirm: () => {
+                dept.roster = dept.roster.filter((m) => m.id !== memberId);
+                syncDeptMembers(dept);
+                reassignOpenWorkForRemovedMember(dept.id, member.name, dept.head);
+                showToast("Team Member Removed", member.name + " removed from " + dept.name + ". Open items reassigned to " + dept.head + ".");
+                render();
+              }
+            });
           });
         });
 
@@ -10753,13 +10834,21 @@
           btn.addEventListener("click", () => {
             const dept = getDept(btn.getAttribute("data-remove-reqtype-dept"));
             const typeName = btn.getAttribute("data-remove-reqtype-name");
-            const res = removeDeptRequestType(dept.id, typeName);
-            if (!res.ok) {
-              showToast("Could Not Remove", res.error, "error");
-              return;
-            }
-            showToast("Request Type Removed", "\"" + typeName + "\" removed from " + dept.name + ".");
-            render();
+            openConfirmDeleteModal({
+              title: "Remove Request Type",
+              itemName: typeName + " (" + dept.name + ")",
+              message: "Are you sure you want to remove this request type from " + dept.name + "?",
+              confirmLabel: "Yes, Remove",
+              onConfirm: () => {
+                const res = removeDeptRequestType(dept.id, typeName);
+                if (!res.ok) {
+                  showToast("Could Not Remove", res.error, "error");
+                  return;
+                }
+                showToast("Request Type Removed", "\"" + typeName + "\" removed from " + dept.name + ".");
+                render();
+              }
+            });
           });
         });
 
@@ -10879,16 +10968,24 @@
           deleteProjBtn.addEventListener("click", () => {
             if (state.projects.length <= 1) return;
             const deleted = getProject(state.activeProjectId);
-            state.projects = state.projects.filter((p) => p.id !== deleted.id);
-            state.tickets.forEach((tk) => {
-              if (tk.projectId === deleted.id) {
-                tk.projectId = null;
-                tk.taskId = null;
+            openConfirmDeleteModal({
+              title: "Delete Project",
+              itemName: deleted.name,
+              message: "Are you sure you want to delete this project and unlink its tasks from any tickets? This action cannot be undone.",
+              confirmLabel: "Yes, Delete Project",
+              onConfirm: () => {
+                state.projects = state.projects.filter((p) => p.id !== deleted.id);
+                state.tickets.forEach((tk) => {
+                  if (tk.projectId === deleted.id) {
+                    tk.projectId = null;
+                    tk.taskId = null;
+                  }
+                });
+                state.activeProjectId = state.projects[0].id;
+                showToast("Project Deleted", deleted.name + " was removed.");
+                render();
               }
             });
-            state.activeProjectId = state.projects[0].id;
-            showToast("Project Deleted", deleted.name + " was removed.");
-            render();
           });
         }
 
@@ -10901,12 +10998,20 @@
             const taskId = btn.getAttribute("data-delete-task");
             const found = findTaskById(taskId);
             if (!found) return;
-            found.project.tasks = found.project.tasks.filter((t) => t.id !== taskId);
-            state.tickets.forEach((tk) => {
-              if (tk.taskId === taskId) tk.taskId = null;
+            openConfirmDeleteModal({
+              title: "Delete Project Task",
+              itemName: found.task.title,
+              message: "Are you sure you want to delete this task from " + found.project.name + "?",
+              confirmLabel: "Yes, Delete Task",
+              onConfirm: () => {
+                found.project.tasks = found.project.tasks.filter((t) => t.id !== taskId);
+                state.tickets.forEach((tk) => {
+                  if (tk.taskId === taskId) tk.taskId = null;
+                });
+                showToast("Task Deleted", found.task.title + " removed.");
+                render();
+              }
             });
-            showToast("Task Deleted", found.task.title + " removed.");
-            render();
           });
         });
 
@@ -11046,13 +11151,22 @@
         document.querySelectorAll("[data-delete-ticket]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const id = btn.getAttribute("data-delete-ticket");
-            state.tickets = state.tickets.filter((tk) => tk.id !== id);
-            if (state.activeTicketId === id) {
-              state.activeTicketId = null;
-              state.ticketPauseComposerOpen = false;
-            }
-            showToast("Ticket Deleted", id + " removed.");
-            render();
+            const tk = state.tickets.find((x) => x.id === id);
+            openConfirmDeleteModal({
+              title: "Delete Ticket",
+              itemName: tk ? (tk.id + " — " + tk.title) : id,
+              message: "Are you sure you want to permanently delete this ticket and all of its messages and attachments?",
+              confirmLabel: "Yes, Delete Ticket",
+              onConfirm: () => {
+                state.tickets = state.tickets.filter((x) => x.id !== id);
+                if (state.activeTicketId === id) {
+                  state.activeTicketId = null;
+                  state.ticketPauseComposerOpen = false;
+                }
+                showToast("Ticket Deleted", id + " removed.");
+                render();
+              }
+            });
           });
         });
 
@@ -11258,10 +11372,21 @@
             btn.addEventListener("click", () => {
               const idx = parseInt(btn.getAttribute("data-remove-ticket-file"), 10);
               if (Number.isNaN(idx) || !activeDetailTicket.files[idx]) return;
-              const removed = activeDetailTicket.files.splice(idx, 1)[0];
-              addTicketActivity(activeDetailTicket, getActiveActorName(), "file", "Removed attachment: " + removed.name);
-              showToast("Attachment Removed", removed.name);
-              render();
+              const targetFile = activeDetailTicket.files[idx];
+              openConfirmDeleteModal({
+                title: "Remove Attachment",
+                itemName: targetFile.name,
+                message: "Are you sure you want to remove this attachment from " + activeDetailTicket.id + "?",
+                confirmLabel: "Yes, Remove File",
+                onConfirm: () => {
+                  const currentIdx = activeDetailTicket.files.indexOf(targetFile);
+                  if (currentIdx === -1) return;
+                  const removed = activeDetailTicket.files.splice(currentIdx, 1)[0];
+                  addTicketActivity(activeDetailTicket, getActiveActorName(), "file", "Removed attachment: " + removed.name);
+                  showToast("Attachment Removed", removed.name);
+                  render();
+                }
+              });
             });
           });
 
@@ -11561,10 +11686,19 @@
         if (clearAllNotifsBtn) {
           clearAllNotifsBtn.addEventListener("click", () => {
             const count = state.emailLog.length;
-            state.emailLog = [];
-            state.mgrEmailFilter = "all";
-            showToast("Notifications Cleared", count + " notification" + (count === 1 ? "" : "s") + " cleared.");
-            render();
+            if (count === 0) return;
+            openConfirmDeleteModal({
+              title: "Clear All Notifications",
+              itemName: count + " notification" + (count === 1 ? "" : "s"),
+              message: "Are you sure you want to clear all notifications from your list?",
+              confirmLabel: "Yes, Clear All",
+              onConfirm: () => {
+                state.emailLog = [];
+                state.mgrEmailFilter = "all";
+                showToast("Notifications Cleared", count + " notification" + (count === 1 ? "" : "s") + " cleared.");
+                render();
+              }
+            });
           });
         }
 
@@ -11580,9 +11714,18 @@
         document.querySelectorAll("[data-dismiss-email]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const id = btn.getAttribute("data-dismiss-email");
-            state.emailLog = state.emailLog.filter((x) => x.id !== id);
-            showToast("Notification Cleared", "Removed from your notifications list.");
-            render();
+            const em = state.emailLog.find((x) => x.id === id);
+            openConfirmDeleteModal({
+              title: "Delete Notification",
+              itemName: em ? em.subject : "Notification",
+              message: "Are you sure you want to remove this notification from your log?",
+              confirmLabel: "Yes, Remove",
+              onConfirm: () => {
+                state.emailLog = state.emailLog.filter((x) => x.id !== id);
+                showToast("Notification Cleared", "Removed from your notifications list.");
+                render();
+              }
+            });
           });
         });
 
@@ -11682,10 +11825,20 @@
           return;
         }
         if (e.target.closest("#bell-clear-all-btn")) {
-          state.emailLog = [];
+          const count = state.emailLog.length;
+          if (count === 0) return;
           headerBellOpen = false;
-          showToast("Notifications Cleared", "All notifications cleared.");
-          render();
+          openConfirmDeleteModal({
+            title: "Clear All Notifications",
+            itemName: count + " notification" + (count === 1 ? "" : "s"),
+            message: "Are you sure you want to clear all notifications from your list?",
+            confirmLabel: "Yes, Clear All",
+            onConfirm: () => {
+              state.emailLog = [];
+              showToast("Notifications Cleared", "All notifications cleared.");
+              render();
+            }
+          });
           return;
         }
         if (e.target.closest("#bell-open-all-btn")) {
