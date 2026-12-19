@@ -237,6 +237,54 @@
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
 
+    /* Alternating zebra card & row shades for readable ticket/project lists */
+    .card-grad-alt {
+      background: linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--brand) 5%, var(--surface-muted)) 0%,
+        color-mix(in srgb, var(--brand-2) 8%, var(--surface-muted)) 100%
+      );
+      border-color: color-mix(in srgb, var(--brand) 16%, var(--surface-border));
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 14px -10px rgba(15, 23, 42, 0.08);
+    }
+    #app-shell[data-surface="dark"] .card-grad-alt {
+      background: linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--brand) 10%, var(--surface-card)) 0%,
+        color-mix(in srgb, var(--brand-2) 8%, var(--surface-muted)) 100%
+      );
+      border-color: color-mix(in srgb, var(--brand) 22%, var(--surface-border));
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px -14px rgba(0, 0, 0, 0.55);
+    }
+    #app-shell[data-card-style="flat"] .card-grad-alt {
+      background: var(--surface-muted);
+      border-color: var(--surface-border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .row-alt {
+      background-color: color-mix(in srgb, var(--brand) 4%, var(--surface-muted));
+    }
+    #app-shell[data-surface="dark"] .row-alt {
+      background-color: color-mix(in srgb, var(--brand) 9%, rgba(255, 255, 255, 0.02));
+    }
+    @media (prefers-color-scheme: dark) {
+      #app-shell[data-surface="auto"] .card-grad-alt {
+        background: linear-gradient(
+          160deg,
+          color-mix(in srgb, var(--brand) 10%, var(--surface-card)) 0%,
+          color-mix(in srgb, var(--brand-2) 8%, var(--surface-muted)) 100%
+        );
+        border-color: color-mix(in srgb, var(--brand) 22%, var(--surface-border));
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px -14px rgba(0, 0, 0, 0.55);
+      }
+      #app-shell[data-surface="auto"] .row-alt {
+        background-color: color-mix(in srgb, var(--brand) 9%, rgba(255, 255, 255, 0.02));
+      }
+    }
+    #app-shell[data-card-style="flat"] .row-alt {
+      background-color: var(--surface-muted);
+    }
+
     /* Sticky header elevation, interactive cards, accordions, popovers & transitions */
     .app-header {
       background: linear-gradient(
@@ -2709,32 +2757,64 @@
 
         document.querySelectorAll(".surface-btn").forEach((btn) => {
           const mode = btn.getAttribute("data-surface-choice");
-          btn.className = mode === state.surfaceMode
-            ? "surface-btn px-2 py-1.5 rounded-lg text-xs font-semibold brand-grad-bg cursor-pointer"
-            : "surface-btn px-2 py-1.5 rounded-lg text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer";
+          const on = mode === state.surfaceMode;
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          btn.className = on
+            ? "surface-btn btn-press px-2 py-2 rounded-lg text-xs font-semibold brand-grad-bg shadow-xs cursor-pointer"
+            : "surface-btn btn-press px-2 py-2 rounded-lg text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer";
         });
 
         document.querySelectorAll(".card-style-btn").forEach((btn) => {
           const style = btn.getAttribute("data-card-choice");
-          btn.className = style === state.cardStyle
-            ? "card-style-btn px-2 py-1.5 rounded-lg text-xs font-semibold brand-grad-bg cursor-pointer"
-            : "card-style-btn px-2 py-1.5 rounded-lg text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer";
+          const on = style === state.cardStyle;
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          btn.className = on
+            ? "card-style-btn btn-press px-2 py-2 rounded-lg text-xs font-semibold brand-grad-bg shadow-xs cursor-pointer"
+            : "card-style-btn btn-press px-2 py-2 rounded-lg text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer";
         });
+
+        let matchedPreset = false;
+        document.querySelectorAll("[data-hex1]").forEach((btn) => {
+          const h1 = (btn.getAttribute("data-hex1") || "").toLowerCase();
+          const h2 = (btn.getAttribute("data-hex2") || "").toLowerCase();
+          const on = h1 === state.brand1.toLowerCase() && h2 === state.brand2.toLowerCase();
+          if (on) matchedPreset = true;
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          btn.className = "text-left rounded-2xl border p-3.5 transition cursor-pointer space-y-2.5 " +
+            (on ? "ring-2 ring-[var(--brand)] border-[var(--brand)] card-kpi-grad shadow-md" : "border-[var(--surface-border)] bg-[var(--surface-card)] opacity-85 hover:opacity-100 hover:border-[var(--brand-border)]");
+          const badge = btn.querySelector("[data-preset-badge]");
+          if (badge) badge.classList.toggle("hidden", !on);
+        });
+        const customBadge = document.getElementById("settings-custom-indicator");
+        if (customBadge) customBadge.classList.toggle("hidden", matchedPreset);
       }
 
       function renderHeaderControls() {
         const portals = [
-          { id: "team", label: "Staff Portal" },
-          { id: "manager", label: "Manager View" },
-          { id: "admin", label: "Admin View" }
+          {
+            id: "team",
+            label: "My Requests",
+            icon: '<svg class="w-3.5 h-3.5 shrink-0 hidden sm:inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+          },
+          {
+            id: "manager",
+            label: "Department",
+            icon: '<svg class="w-3.5 h-3.5 shrink-0 hidden sm:inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+          },
+          {
+            id: "admin",
+            label: "Organization",
+            icon: '<svg class="w-3.5 h-3.5 shrink-0 hidden sm:inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>'
+          }
         ];
         document.getElementById("portal-switcher").innerHTML = portals.map((p) => {
           const active = !state.showSettings && state.portal === p.id;
           return (
             '<button type="button" data-switch-portal="' + p.id + '" ' +
-            'class="btn-press w-full md:w-auto text-center px-2 sm:px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ' +
+            'class="btn-press w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ' +
             (active ? "brand-grad-bg shadow-sm" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
-              escapeHtml(p.label) +
+              p.icon +
+              '<span>' + escapeHtml(p.label) + '</span>' +
             '</button>'
           );
         }).join("");
@@ -2745,10 +2825,10 @@
           let userSub = "";
           if (state.portal === "team") {
             const prof = getStaffProfile(state.currentStaff);
-            userSub = prof ? prof.deptName : "Staff Portal";
+            userSub = prof ? prof.deptName : "My Requests";
           } else if (state.portal === "manager") {
             const dept = getDept(state.selectedDeptId);
-            userSub = dept ? dept.name : "Manager";
+            userSub = dept ? dept.name : "Department";
           } else {
             userSub = "Organization Admin";
           }
@@ -2837,7 +2917,6 @@
               (activeProfile
                 ? '<div class="pt-2.5 border-t border-[var(--surface-border)] space-y-1.5 text-xs">' +
                     '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span title="' + escapeHtml(activeProfile.deptName) + '" class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(activeProfile.deptName) + '</span></div>' +
-                    '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Reports to</span><span title="' + escapeHtml(activeProfile.managerName) + '" class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(activeProfile.managerName) + '</span></div>' +
                   '</div>'
                 : '<p class="pt-2.5 border-t border-[var(--surface-border)] text-xs text-[var(--ink-muted)] leading-snug">Submit requests to any department and check status updates here.</p>') +
               '<div class="pt-2 border-t border-[var(--surface-border)] space-y-1">' +
@@ -2918,7 +2997,6 @@
               '</div>' +
               '<div class="pt-2.5 border-t border-[var(--surface-border)] space-y-1.5 text-xs">' +
                 '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span title="' + escapeHtml(dept.name) + '" class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(dept.name) + '</span></div>' +
-                '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Reports to</span><span title="' + escapeHtml(headReportsTo) + '" class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(headReportsTo) + '</span></div>' +
                 '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Team size</span><span class="font-semibold text-[var(--ink)] text-right">' + dept.roster.length + ' member' + (dept.roster.length === 1 ? "" : "s") + '</span></div>' +
               '</div>' +
               '<div class="pt-2 border-t border-[var(--surface-border)] space-y-1">' +
@@ -3018,7 +3096,7 @@
 
         const navHeading = document.getElementById("sidebar-nav-heading");
         if (navHeading) {
-          navHeading.textContent = state.portal === "team" ? "Staff Menu" : (state.portal === "manager" ? "Manager Menu" : "Admin Menu");
+          navHeading.textContent = state.portal === "team" ? "My Requests" : (state.portal === "manager" ? "Department" : "Organization");
         }
 
         let prevSection = "";
@@ -3383,7 +3461,7 @@
         const heroHtml =
           '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
             '<div class="space-y-1">' +
-              '<div class="inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Staff Portal</div>' +
+              '<div class="inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">My Requests</div>' +
               '<h1 class="text-xl font-bold tracking-tight">Hi ' + escapeHtml(state.currentStaff) + ', track your tickets</h1>' +
               '<p class="text-xs opacity-90 hero-sub">Track your open requests or submit a new ticket to any department.</p>' +
             '</div>' +
@@ -3485,7 +3563,7 @@
 
         const ticketsListHtml = visibleTickets.length === 0
           ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No tickets match your selected filters.</div>'
-          : visibleTickets.map((t) => {
+          : visibleTickets.map((t, idx) => {
               const dept = getDept(t.deptId);
               const proj = t.projectId ? getProject(t.projectId) : null;
               const sponsor = t.sponsorId ? getSponsor(t.sponsorId) : null;
@@ -3505,7 +3583,7 @@
               if (sponsor) metaParts.push('<span class="text-xs text-[var(--ink-muted)]">Sponsor: <strong class="text-[var(--ink)]">' + escapeHtml(sponsor.name) + '</strong></span>');
 
               return (
-                '<div class="interactive-card rounded-2xl border p-4 sm:p-5 space-y-3 ' + (overdue ? "card-overdue-grad" : "card-grad") + '">' +
+                '<div class="interactive-card rounded-2xl border p-4 sm:p-5 space-y-3 ' + (overdue ? "card-overdue-grad" : (idx % 2 === 1 ? "card-grad-alt" : "card-grad")) + '">' +
                   '<div class="flex flex-wrap items-center justify-between gap-2">' +
                     '<div class="flex flex-wrap items-center gap-1.5">' +
                       renderStatusPill(t.status) +
@@ -4096,7 +4174,7 @@
             '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
               '<div class="space-y-1">' +
                 '<div class="flex items-center gap-2 flex-wrap">' +
-                  '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(dept.name) + ' — Manager Dashboard</h1>' +
+                  '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(dept.name) + ' — Department Hub</h1>' +
                   '<span class="text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Manager: ' + escapeHtml(dept.head) + '</span>' +
                 '</div>' +
                 '<p class="text-xs opacity-90 hero-sub">Manage incoming requests and assign work to your ' + escapeHtml(dept.name) + ' team.</p>' +
@@ -4185,7 +4263,7 @@
 
           const cardsHtml = filtered.length === 0
             ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No ' + escapeHtml(dept.name) + ' tickets match this filter.</div>'
-            : filtered.map((t) => {
+            : filtered.map((t, idx) => {
                 const proj = t.projectId ? getProject(t.projectId) : null;
                 const sponsor = t.sponsorId ? getSponsor(t.sponsorId) : null;
                 const overdue = isOverdue(t.due, t.status);
@@ -4203,7 +4281,7 @@
                 if (sponsor) metaParts.push('Sponsor: <strong class="text-[var(--ink)]">' + escapeHtml(sponsor.name) + '</strong>');
 
                 return (
-                  '<div class="interactive-card rounded-2xl border card-grad p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">' +
+                  '<div class="interactive-card rounded-2xl border p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 ' + (overdue ? "card-overdue-grad" : (idx % 2 === 1 ? "card-grad-alt" : "card-grad")) + '">' +
                     '<div class="min-w-0 space-y-1.5">' +
                       '<div class="flex flex-wrap items-center gap-2">' +
                         renderStatusPill(t.status) +
@@ -4438,11 +4516,11 @@
                 '</div>'
               ).join("");
 
-              const deptTaskSectionsHtml = stats.deptStats.map((d) => {
-                const rowsHtml = d.tasks.map((task) => {
+              const deptTaskSectionsHtml = stats.deptStats.map((d, dIdx) => {
+                const rowsHtml = d.tasks.map((task, tIdx) => {
                   const overdue = isOverdue(task.due, task.status);
                   return (
-                    '<div class="p-3.5 border-t border-[var(--surface-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+                    '<div class="p-3.5 border-t border-[var(--surface-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 ' + (tIdx % 2 === 1 ? "row-alt" : "") + '">' +
                       '<div class="min-w-0 space-y-1">' +
                         '<div class="flex flex-wrap items-center gap-2">' +
                           '<span class="font-medium text-sm">' + escapeHtml(task.title) + '</span>' +
@@ -4523,13 +4601,13 @@
                 ).join("") +
               '</div>';
 
-            const projectGroups = visibleProjects.map((p) => {
+            const projectGroups = visibleProjects.map((p, pIdx) => {
               const pTasksRaw = p.tasks.filter((t) => t.deptId === dept.id);
               const pct = pTasksRaw.length ? Math.round(pTasksRaw.reduce((a, t) => a + t.pct, 0) / pTasksRaw.length) : 0;
               const pTasks = sortByKey(pTasksRaw, state.deptTaskSort);
               const rows = pTasks.length === 0
                 ? '<div class="p-4 text-xs text-[var(--ink-muted)]">No tasks for ' + escapeHtml(dept.name) + ' in this project.</div>'
-                : pTasks.map((task) => {
+                : pTasks.map((task, tIdx) => {
                     const overdue = isOverdue(task.due, task.status);
                     const rosterNames = dept.roster.map((m) => m.name);
                     if (task.assignee && !rosterNames.includes(task.assignee)) rosterNames.push(task.assignee);
@@ -4538,7 +4616,7 @@
                     ).join("");
 
                     return (
-                      '<div class="p-4 border-t border-[var(--surface-border)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">' +
+                      '<div class="p-4 border-t border-[var(--surface-border)] flex flex-col lg:flex-row lg:items-center justify-between gap-3 ' + (tIdx % 2 === 1 ? "row-alt" : "") + '">' +
                         '<div class="space-y-1 min-w-0">' +
                           '<div class="flex flex-wrap items-center gap-2">' +
                             '<span class="font-medium text-sm">' + escapeHtml(task.title) + '</span>' +
@@ -4563,7 +4641,7 @@
                   }).join("");
 
               return (
-                '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
+                '<div class="rounded-2xl border overflow-hidden shadow-sm ' + (pIdx % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
                   '<div class="p-4 flex flex-wrap items-center justify-between gap-3">' +
                     '<div>' +
                       '<div class="font-bold text-base">' + escapeHtml(p.name) + '</div>' +
@@ -4600,7 +4678,7 @@
             '<div class="space-y-5">' +
               '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
                 '<div class="space-y-1">' +
-                  '<div class="inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Manager Workspace</div>' +
+                  '<div class="inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Department Hub</div>' +
                   '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(dept.name) + ' Projects &amp; Tasks</h1>' +
                   '<p class="text-xs opacity-90 hero-sub">Assign tasks to your team or launch a cross-department project.</p>' +
                 '</div>' +
@@ -4973,7 +5051,7 @@
               "org-dept-" + dept.id,
               '<button type="button" data-edit-dept="' + dept.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer">Edit Department &amp; Lead</button>' +
               '<button type="button" data-manage-reqtypes-dept="' + dept.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer">Manage Request Types</button>' +
-              '<button type="button" data-jump-dept="' + dept.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer">Open Manager View →</button>'
+              '<button type="button" data-jump-dept="' + dept.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer">Open Department Hub →</button>'
             );
 
             const isRenaming = orgRenamingDeptId === dept.id;
@@ -5232,8 +5310,8 @@
                 (linkedProjTickets.length === 0
                   ? '<div class="rounded-xl border border-dashed border-[var(--surface-border)] p-4 text-xs text-[var(--ink-muted)]">No individual tickets were linked to this past project.</div>'
                   : '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]/75 divide-y divide-[var(--surface-border)]">' +
-                      linkedProjTickets.map((tk) =>
-                        '<div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2">' +
+                      linkedProjTickets.map((tk, idx) =>
+                        '<div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 ' + (idx % 2 === 1 ? "row-alt" : "") + '">' +
                           '<div class="min-w-0">' +
                             '<div class="flex items-center gap-2 flex-wrap">' +
                               renderStatusPill(tk.status) +
@@ -5358,7 +5436,7 @@
 
             const rowsHtml = filteredTasks.length === 0
               ? '<div class="p-4 text-xs text-[var(--ink-muted)]">No tasks assigned to this department.</div>'
-              : filteredTasks.map((task) => {
+              : filteredTasks.map((task, tIdx) => {
                   const overdue = isOverdue(task.due, task.status);
                   const rosterNames = d.dept.roster.map((m) => m.name);
                   if (task.assignee && !rosterNames.includes(task.assignee)) rosterNames.push(task.assignee);
@@ -5373,7 +5451,7 @@
                   );
 
                   return (
-                    '<div class="px-4 py-3 bg-[var(--surface-card)]/75 hover:bg-[var(--surface-muted)]/45 transition-colors flex flex-col lg:flex-row lg:items-center gap-3">' +
+                    '<div class="px-4 py-3 hover:bg-[var(--surface-muted)]/45 transition-colors flex flex-col lg:flex-row lg:items-center gap-3 ' + (tIdx % 2 === 1 ? "row-alt" : "bg-[var(--surface-card)]/75") + '">' +
                       '<div class="flex-1 min-w-0 space-y-1">' +
                         '<div class="flex flex-wrap items-center gap-2">' +
                           '<span class="font-medium text-sm">' + escapeHtml(task.title) + '</span>' +
@@ -5402,7 +5480,7 @@
                 }).join("");
 
             treeCards.push(
-              '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
+              '<div class="rounded-2xl border overflow-hidden shadow-sm ' + (treeCards.length % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
                 '<div class="w-full px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-[var(--surface-muted)]/35 transition">' +
                   '<button type="button" data-toggle-dept="' + d.dept.id + '" aria-expanded="' + (expanded ? "true" : "false") + '" class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer">' +
                     '<svg data-tree-chevron="' + d.dept.id + '" class="w-4 h-4 text-[var(--ink-muted)] shrink-0 transition-transform duration-200 ' + (expanded ? "rotate-90" : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>' +
@@ -5529,7 +5607,7 @@
 
           const cardsHtml = filtered.length === 0
             ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No tickets match these filters.</div>'
-            : filtered.map((t) => {
+            : filtered.map((t, idx) => {
                 const dept = getDept(t.deptId);
                 syncDeptMembers(dept);
                 const proj = t.projectId ? getProject(t.projectId) : null;
@@ -5565,7 +5643,7 @@
                 );
 
                 return (
-                  '<div class="interactive-card rounded-2xl border card-grad p-4 space-y-3">' +
+                  '<div class="interactive-card rounded-2xl border p-4 space-y-3 ' + (overdue ? "card-overdue-grad" : (idx % 2 === 1 ? "card-grad-alt" : "card-grad")) + '">' +
                     '<div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">' +
                       '<div class="min-w-0 space-y-1.5">' +
                         '<div class="flex flex-wrap items-center gap-2">' +
@@ -5642,11 +5720,11 @@
 
           const missingHtml = missingList.length === 0
             ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-emerald-600 font-semibold">No missing or overdue tasks match this filter!</div>'
-            : missingList.map((t) => {
+            : missingList.map((t, idx) => {
                 const dept = getDept(t.deptId);
                 const overdue = isOverdue(t.due, t.status);
                 return (
-                  '<div class="rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm ' + (overdue ? "card-overdue-grad" : "card-grad") + '">' +
+                  '<div class="rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm ' + (overdue ? "card-overdue-grad" : (idx % 2 === 1 ? "card-grad-alt" : "card-grad")) + '">' +
                     '<div class="min-w-0 space-y-1">' +
                       '<div class="flex items-center gap-2 flex-wrap">' +
                         '<span class="text-sm font-semibold">' + escapeHtml(t.title) + '</span>' +
@@ -5782,7 +5860,7 @@
         const canRouteDept = state.portal === "admin";
         const step = ticket.status === "Done" ? 3 : (ticket.status === "In Progress" || ticket.status === "Paused") ? 2 : 1;
 
-        const portalLabel = state.portal === "team" ? "Staff Portal" : state.portal === "manager" ? "Manager View" : "Admin View";
+        const portalLabel = state.portal === "team" ? "My Requests" : state.portal === "manager" ? "Department" : "Organization";
         const backLabel = state.portal === "team"
           ? "← Back to My Tickets"
           : state.portal === "manager"
@@ -6103,19 +6181,24 @@
           '<option value="' + escapeHtml(s.name) + '"' + (state.currentStaff === s.name ? " selected" : "") + '>' + escapeHtml(s.name + " · " + s.deptName) + '</option>'
         ).join("");
 
+        let anyPresetMatched = false;
         const presetCardsHtml = PALETTES.map((p) => {
           const active = state.brand1.toLowerCase() === p.hex1.toLowerCase() && state.brand2.toLowerCase() === p.hex2.toLowerCase();
+          if (active) anyPresetMatched = true;
           return (
-            '<button type="button" data-hex1="' + p.hex1 + '" data-hex2="' + p.hex2 + '" ' +
+            '<button type="button" data-hex1="' + p.hex1 + '" data-hex2="' + p.hex2 + '" aria-pressed="' + (active ? "true" : "false") + '" ' +
             'class="text-left rounded-2xl border p-3.5 transition cursor-pointer space-y-2.5 ' +
-            (active ? "ring-2 ring-[var(--brand)] border-transparent card-kpi-grad shadow-sm" : "card-grad hover:opacity-95") + '">' +
-              '<div class="h-3 w-full rounded-full border border-black/10" style="background: linear-gradient(135deg, ' + p.hex1 + ', ' + p.hex2 + ');"></div>' +
+            (active ? "ring-2 ring-[var(--brand)] border-[var(--brand)] card-kpi-grad shadow-md" : "border-[var(--surface-border)] bg-[var(--surface-card)] opacity-85 hover:opacity-100 hover:border-[var(--brand-border)]") + '">' +
+              '<div class="relative h-3.5 w-full rounded-full border border-black/10" style="background: linear-gradient(135deg, ' + p.hex1 + ', ' + p.hex2 + ');"></div>' +
               '<div class="flex items-center justify-between gap-2">' +
                 '<div class="min-w-0">' +
                   '<div class="text-xs font-bold truncate">' + escapeHtml(p.name) + '</div>' +
                   '<div class="text-xs text-[var(--ink-muted)] kpi-muted truncate">' + escapeHtml(p.desc) + '</div>' +
                 '</div>' +
-                (active ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full brand-grad-bg shrink-0">Selected</span>' : "") +
+                '<span data-preset-badge="1" class="' + (active ? "" : "hidden ") + 'inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full brand-grad-bg shadow-xs shrink-0">' +
+                  '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' +
+                  'Selected' +
+                '</span>' +
               '</div>' +
             '</button>'
           );
@@ -6146,7 +6229,10 @@
               '</div>' +
               '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' + presetCardsHtml + '</div>' +
               '<div class="pt-3 border-t border-[var(--surface-border)]">' +
-                '<div class="text-xs font-semibold mb-2">Custom Colors</div>' +
+                '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">' +
+                  '<div class="text-xs font-semibold">Custom Colors</div>' +
+                  '<span id="settings-custom-indicator" class="' + (anyPresetMatched ? "hidden " : "") + 'inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full brand-grad-bg shadow-xs">Custom Palette Active</span>' +
+                '</div>' +
                 '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
                   '<label class="space-y-1">' +
                     '<span class="text-xs text-[var(--ink-muted)] block">Primary Color</span>' +
@@ -6246,6 +6332,7 @@
 
         if (state.showSettings) {
           container.innerHTML = renderSettingsPage();
+          applyTheme();
         } else if (activeTicket) {
           container.innerHTML = renderTicketDetailView(activeTicket);
         } else if (state.portal === "team") {
