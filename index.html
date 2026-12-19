@@ -3662,7 +3662,7 @@
             if (state.teamAssignedFilter !== "all") return t.status === state.teamAssignedFilter;
             return true;
           });
-          const sortedAssigned = sortTicketsList(filteredAssigned, state.teamAssignedSort);
+          const sortedAssigned = sortByKey(filteredAssigned, state.teamAssignedSort);
 
           const assignedCardsHtml = sortedAssigned.length === 0
             ? '<div class="rounded-2xl border border-dashed border-[var(--surface-border)] bg-[var(--surface-card)] p-8 text-center space-y-2">' +
