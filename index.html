@@ -5083,7 +5083,7 @@
           const allDeptTasks = state.projects.flatMap((p) => p.tasks.filter((t) => t.deptId === dept.id));
 
           const managerNodeHtml = headMember
-            ? '<div class="rounded-2xl border card-hero-grad p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">' +
+            ? '<div data-org-drop-member-dept="' + dept.id + '" data-org-drop-member-name="' + escapeHtml(headMember.name) + '" class="rounded-2xl border card-hero-grad p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 transition-all">' +
                 '<div class="flex items-center gap-3 min-w-0">' +
                   '<div class="w-10 h-10 rounded-xl bg-white/20 border border-white/25 flex items-center justify-center font-bold text-sm shrink-0">' + escapeHtml(getInitials(headMember.name)) + '</div>' +
                   '<div class="min-w-0">' +
@@ -5118,9 +5118,16 @@
                     "mgr-mem-" + m.id,
                     '<button type="button" data-remove-member-dept="' + dept.id + '" data-remove-member-id="' + escapeHtml(m.id) + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-500/10 cursor-pointer">Remove Member</button>'
                   );
+                  const gripHandleHtml =
+                    '<span title="Drag to move ' + escapeHtml(m.name) + ' under another manager or supervisor" class="org-drag-handle w-5 h-5 inline-flex items-center justify-center rounded text-[var(--ink-muted)] hover:text-[var(--brand)] hover:bg-[var(--surface-muted)] cursor-grab active:cursor-grabbing shrink-0" aria-label="Drag ' + escapeHtml(m.name) + '">' +
+                      '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>' +
+                    '</span>';
                   return (
-                    '<div class="' + rowPadClass + ' py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--surface-muted)]/45 transition-colors">' +
-                      '<div class="flex items-center gap-3 min-w-0">' +
+                    '<div draggable="true" data-org-drag-member="' + escapeHtml(m.id) + '" data-org-drag-member-dept="' + dept.id + '" ' +
+                      'data-org-drop-member-dept="' + dept.id + '" data-org-drop-member-name="' + escapeHtml(m.name) + '" ' +
+                      'class="' + rowPadClass + ' py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--surface-muted)]/45 transition-all">' +
+                      '<div class="flex items-center gap-2.5 min-w-0">' +
+                        gripHandleHtml +
                         indentArrow +
                         '<div class="w-9 h-9 rounded-full brand-soft border flex items-center justify-center font-bold text-xs shrink-0">' + escapeHtml(getInitials(m.name)) + '</div>' +
                         '<div class="min-w-0">' +
@@ -5177,7 +5184,7 @@
               '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
                 '<div>' +
                   '<h1 class="text-xl font-bold tracking-tight">' + escapeHtml(dept.name) + ' Team</h1>' +
-                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Manage and organize everyone reporting under <strong>' + escapeHtml(dept.head) + '</strong>.</p>' +
+                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Manage and organize everyone reporting under <strong>' + escapeHtml(dept.head) + '</strong>. Drag any team member onto a manager, supervisor, or the lead card to update who they report to.</p>' +
                 '</div>' +
                 '<button type="button" id="manager-invite-member-btn" class="btn-press brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer self-start">+ Invite Team Member</button>' +
               '</div>' +
