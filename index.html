@@ -7725,7 +7725,7 @@
                       '<div class="flex items-center gap-2 flex-wrap">' +
                         '<span class="text-xs font-bold truncate">' + escapeHtml(pf.title) + '</span>' +
                         getProofStatusPill(pf.status) +
-                        '<span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--surface-muted)] border border-[var(--surface-border)] font-semibold">v' + (latest ? latest.version : 1) + '</span>' +
+                        '<span class="text-[11px] px-2 py-0.5 rounded bg-[var(--surface-muted)] border border-[var(--surface-border)] font-semibold">Version ' + (latest ? latest.version : 1) + '</span>' +
                       '</div>' +
                       '<div class="text-[11px] text-[var(--ink-muted)]">' + escapeHtml(latest ? latest.fileName : "") + ' · ' + openPins + ' open note' + (openPins === 1 ? "" : "s") + '</div>' +
                     '</div>' +
@@ -7761,7 +7761,7 @@
             '<div class="space-y-1">' +
               '<div class="inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Creative Review</div>' +
               '<h1 class="text-xl font-bold tracking-tight">Proofs &amp; Review</h1>' +
-              '<p class="text-xs opacity-90 hero-sub">Upload PDFs or flyers, pin notes directly on the file, track versions (v1, v2…), and approve changes.</p>' +
+              '<p class="text-xs opacity-90 hero-sub">Upload PDFs or flyers, pin notes directly on the file, track versions (Version 1, Version 2…), and approve changes.</p>' +
             '</div>' +
             '<button type="button" data-open-new-proof-modal="" class="hero-cta px-4 py-2.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0">+ Upload New Proof</button>' +
           '</div>';
@@ -7786,13 +7786,13 @@
                     '<button type="button" data-open-proof="' + escapeHtml(pf.id) + '" class="shrink-0 cursor-pointer group">' +
                       (latest && latest.fileType === "image"
                         ? '<img src="' + latest.dataUrl + '" alt="' + escapeHtml(pf.title) + '" class="w-24 h-32 object-cover rounded-xl border border-[var(--surface-border)] shadow-sm group-hover:scale-[1.03] transition" />'
-                        : '<div class="w-24 h-32 rounded-xl border border-[var(--surface-border)] bg-rose-500/10 text-rose-600 flex flex-col items-center justify-center gap-1 font-bold text-xs"><span class="text-lg">PDF</span><span class="text-[10px] font-medium">' + escapeHtml(latest ? "v" + latest.version : "v1") + '</span></div>') +
+                        : '<div class="w-24 h-32 rounded-xl border border-[var(--surface-border)] bg-rose-500/10 text-rose-600 flex flex-col items-center justify-center gap-1 font-bold text-xs"><span class="text-lg">PDF</span><span class="text-[10px] font-medium">' + escapeHtml(latest ? "Version " + latest.version : "Version 1") + '</span></div>') +
                     '</button>' +
                     '<div class="min-w-0 flex-1 space-y-2">' +
                       '<div class="flex flex-wrap items-center gap-1.5">' +
                         getProofStatusPill(pf.status) +
                         '<span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[var(--surface-muted)] border border-[var(--surface-border)]">' + escapeHtml(pf.id) + '</span>' +
-                        '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md brand-soft border">v' + (latest ? latest.version : 1) + '</span>' +
+                        '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md brand-soft border">Version ' + (latest ? latest.version : 1) + '</span>' +
                       '</div>' +
                       '<button type="button" data-open-proof="' + escapeHtml(pf.id) + '" class="block text-left font-bold text-sm hover:text-[var(--brand)] hover:underline cursor-pointer leading-snug">' + escapeHtml(pf.title) + '</button>' +
                       (pf.description ? '<p class="text-xs text-[var(--ink-muted)] line-clamp-2">' + escapeHtml(pf.description) + '</p>' : "") +
@@ -7844,7 +7844,7 @@
 
         const versionBtnsHtml = proof.versions.map((v, idx) =>
           '<button type="button" data-proof-version-idx="' + idx + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' +
-          (idx === vIdx ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">v' + v.version + (idx === maxIdx ? " (Latest)" : "") + '</button>'
+          (idx === vIdx ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">Version ' + v.version + (idx === maxIdx ? " (Latest)" : "") + '</button>'
         ).join("");
 
         const pinsOverlayHtml = !state.proofShowPins
@@ -7946,7 +7946,7 @@
                     '<button type="button" id="proof-toggle-pins-btn" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] cursor-pointer">' + (state.proofShowPins ? "Hide Pins" : "Show Pins") + '</button>' +
                   '</div>' +
                 '</div>' +
-                (!isLatest ? '<div class="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-sky-700 font-medium">Viewing earlier version <strong>v' + ver.version + '</strong> (' + escapeHtml(ver.uploadedAt) + '). Switch to <strong>v' + proof.versions[maxIdx].version + ' (Latest)</strong> for the newest draft.</div>' : "") +
+                (!isLatest ? '<div class="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-sky-700 font-medium">Viewing earlier <strong>Version ' + ver.version + '</strong> (' + escapeHtml(ver.uploadedAt) + '). Switch to <strong>Version ' + proof.versions[maxIdx].version + ' (Latest)</strong> for the newest draft.</div>' : "") +
                 '<div class="rounded-xl bg-[var(--surface-muted)]/60 p-3 sm:p-4">' +
                   '<div class="text-[11px] text-[var(--ink-muted)] text-center mb-2.5">' + (state.proofDropMode ? "Click anywhere on the flyer to drop a numbered comment pin." : (isPdf ? "Drop Pin Mode is off — scroll and zoom the PDF freely." : "Turn on Drop Pin Mode to add notes on the flyer.")) + '</div>' +
                   mediaHtml +
@@ -7972,7 +7972,7 @@
 
                 '<div class="rounded-2xl border card-grad p-4 space-y-3 shadow-sm">' +
                   '<div class="flex items-center justify-between gap-2">' +
-                    '<h2 class="text-sm font-bold">Review Notes (v' + ver.version + ')</h2>' +
+                    '<h2 class="text-sm font-bold">Review Notes (Version ' + ver.version + ')</h2>' +
                     '<span class="text-xs text-[var(--ink-muted)]">' + openPinsCount + ' open</span>' +
                   '</div>' +
                   '<div class="flex flex-wrap items-center gap-1.5">' +
@@ -8033,7 +8033,7 @@
             '</div>' +
             '<div>' +
               '<label class="block text-xs font-semibold mb-1">Designer Note</label>' +
-              '<textarea name="notes" rows="2" placeholder="What should reviewers check on v1?" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs"></textarea>' +
+              '<textarea name="notes" rows="2" placeholder="What should reviewers check on Version 1?" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs"></textarea>' +
             '</div>' +
             '<div class="flex justify-end gap-2 pt-1">' +
               '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-semibold cursor-pointer">Cancel</button>' +
@@ -8083,7 +8083,7 @@
                 pushEmailNotification(
                   "Proof Review Requested",
                   (reviewers.length ? reviewers : ["Amanda Woods"]).join(", "),
-                  "[Review Needed] " + newId + ": " + title + " (v1)",
+                  "[Review Needed] " + newId + ": " + title + " (Version 1)",
                   actor + " uploaded " + fileName + " for review. Click anywhere on the file to pin change requests or approve it.",
                   newId + " Sent for Review"
                 );
@@ -8113,7 +8113,7 @@
         if (!proof) return;
         const nextVer = proof.versions.length + 1;
         openModal(
-          "Upload Version v" + nextVer + " — " + proof.title,
+          "Upload Version " + nextVer + " — " + proof.title,
           '<form id="new-proof-ver-form" class="space-y-4">' +
             '<div>' +
               '<label class="block text-xs font-semibold mb-1">Upload Revised PDF or Image (.pdf, .png, .jpg)</label>' +
@@ -8148,7 +8148,7 @@
                   dataUrl,
                   uploadedBy: actor,
                   uploadedAt: formatShortNow(),
-                  notes: notes || ("Revised version v" + nextVer + " uploaded for review."),
+                  notes: notes || ("Revised Version " + nextVer + " uploaded for review."),
                   pins: []
                 });
                 proof.status = "In Review";
@@ -8159,7 +8159,7 @@
                   "New Proof Version",
                   (proof.reviewers || []).join(", "),
                   "[v" + nextVer + " Ready] " + proof.id + ": " + proof.title,
-                  actor + " uploaded version v" + nextVer + " (" + fileName + "). " + (notes || "Please review and approve."),
+                  actor + " uploaded Version " + nextVer + " (" + fileName + "). " + (notes || "Please review and approve."),
                   proof.id + " Updated to v" + nextVer
                 );
                 closeModal();
@@ -12599,7 +12599,7 @@
                   curVer.pins = curVer.pins.filter((x) => x.id !== pinId);
                   curVer.pins.forEach((p, idx) => { p.num = idx + 1; });
                   if (state.proofSelectedPinId === pinId) state.proofSelectedPinId = null;
-                  showToast("Note Deleted", "Pin removed from v" + curVer.version + ".");
+                  showToast("Note Deleted", "Pin removed from Version " + curVer.version + ".");
                   render();
                 }
               });
@@ -12616,7 +12616,7 @@
                 pushEmailNotification(
                   "Proof Approved",
                   [activeProofObj.designer].concat(activeProofObj.reviewers || []).filter((v, i, a) => a.indexOf(v) === i).join(", "),
-                  "[Approved] " + activeProofObj.id + ": " + activeProofObj.title + " (v" + curVer.version + ")",
+                  "[Approved] " + activeProofObj.id + ": " + activeProofObj.title + " (Version " + curVer.version + ")",
                   actor + " approved " + curVer.fileName + " for printing/publishing!",
                   activeProofObj.id + " Approved"
                 );
@@ -12624,7 +12624,7 @@
                 pushEmailNotification(
                   "Changes Requested",
                   activeProofObj.designer + ", " + (activeProofObj.reviewers || []).join(", "),
-                  "[Changes Requested] " + activeProofObj.id + ": " + activeProofObj.title + " (v" + curVer.version + ")",
+                  "[Changes Requested] " + activeProofObj.id + ": " + activeProofObj.title + " (Version " + curVer.version + ")",
                   actor + " requested edits on " + curVer.fileName + " (" + openCnt + " open pinned note" + (openCnt === 1 ? "" : "s") + ").",
                   "Changes Requested on " + activeProofObj.id
                 );
@@ -12639,7 +12639,7 @@
               pushEmailNotification(
                 "Proof Review Reminder",
                 (activeProofObj.reviewers || []).join(", "),
-                "[Reminder] Please Review " + activeProofObj.id + ": " + activeProofObj.title + " (v" + curVer.version + ")",
+                "[Reminder] Please Review " + activeProofObj.id + ": " + activeProofObj.title + " (Version " + curVer.version + ")",
                 getActiveActorName() + " sent a reminder to review " + curVer.fileName + " and leave notes or approve.",
                 "Reminder Sent to Reviewers"
               );
