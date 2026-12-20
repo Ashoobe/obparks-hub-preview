@@ -533,6 +533,46 @@
       cursor: not-allowed;
     }
 
+    /* GoProof-style creative proofing pins & artboard */
+    .proof-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.32);
+      cursor: pointer;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms ease;
+      z-index: 15;
+    }
+    .proof-pin:hover,
+    .proof-pin.is-selected {
+      transform: translate(-50%, -50%) scale(1.22);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 35%, transparent), 0 6px 16px rgba(15, 23, 42, 0.35);
+      z-index: 25;
+    }
+    .proof-pin.is-open {
+      background: linear-gradient(135deg, #d97706, #ea580c);
+    }
+    .proof-pin.is-resolved {
+      background: linear-gradient(135deg, #059669, #10b981);
+    }
+    .proof-pin.is-pending {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      animation: proofPulse 1.3s ease-in-out infinite;
+    }
+    @keyframes proofPulse {
+      0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent); }
+      50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--brand) 0%, transparent); }
+    }
+
     .thin-scroll {
       scrollbar-width: thin;
       scrollbar-color: color-mix(in srgb, var(--ink-muted) 30%, transparent) transparent;
@@ -1369,6 +1409,16 @@
         expandedSponsorId: "sp-1",
         sponsorChecklistSort: "default",
         activeTicketId: null,
+        activeProofId: null,
+        proofVersionIdx: null,
+        proofShowPins: true,
+        proofDropMode: true,
+        proofNoteFilter: "all", // "all" | "open" | "resolved"
+        proofStatusFilter: "all", // "all" | "In Review" | "Changes Requested" | "Approved"
+        proofSelectedPinId: null,
+        proofPendingPin: null, // { x, y }
+        proofDraftNote: "",
+        proofs: [],
         ticketCommentDraft: "",
         ticketCommentInternal: false,
         ticketCommentFilter: "all", // "all" | "public" | "internal"
@@ -3569,6 +3619,13 @@
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'
             },
             {
+              id: "proofs",
+              section: "Projects & Alerts",
+              label: "Proofs & Review",
+              badge: (state.proofs || []).filter((p) => p.status !== "Approved").length,
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>'
+            },
+            {
               id: "overdue",
               section: "Projects & Alerts",
               label: "Overdue & Alerts",
@@ -3651,6 +3708,13 @@
               label: "Sponsorship",
               badge: state.sponsors.length,
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'
+            },
+            {
+              id: "proofs",
+              section: "Organization",
+              label: "Proofs & Review",
+              badge: (state.proofs || []).filter((p) => p.status !== "Approved").length,
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>'
             },
             {
               id: "rollup",
@@ -4974,6 +5038,9 @@
         if (state.managerTab === "sponsorship") {
           return renderSponsorshipView();
         }
+        if (state.managerTab === "proofs") {
+          return renderProofsListView();
+        }
         const dept = getDept(state.selectedDeptId);
         syncDeptMembers(dept);
         const dStats = calcSingleDeptOverall(dept.id);
@@ -5612,6 +5679,9 @@
         }
         if (state.adminTab === "sponsorship") {
           return renderSponsorshipView();
+        }
+        if (state.adminTab === "proofs") {
+          return renderProofsListView();
         }
         if (state.adminTab === "request_types") {
           const allDetails = state.departments.map((d) => ({
@@ -7012,6 +7082,8 @@
                   filesListHtml +
                 '</div>' +
 
+                renderTicketProofsSection(ticket) +
+
                 '<div class="rounded-2xl border card-grad p-5 space-y-4 shadow-sm">' +
                   '<div class="flex flex-wrap items-center justify-between gap-2">' +
                     '<h2 class="text-sm font-bold">Messages &amp; Updates (' + visibleAll.length + ')</h2>' +
@@ -7202,6 +7274,7 @@
 
       function getCurrentRouteKey() {
         if (state.showSettings) return "settings";
+        if (state.activeProofId) return "proof:" + state.activeProofId;
         if (state.activeTicketId) return "ticket:" + state.portal + ":" + state.activeTicketId;
         const sub = state.portal === "team" ? state.teamTab : state.portal === "manager" ? state.managerTab : state.adminTab;
         return state.portal + ":" + sub;
@@ -7485,6 +7558,628 @@
         closeCustomSelectPopover(false);
       }, true);
 
+      // ====================================
+      // GOPROOF-STYLE CREATIVE PROOFS & REVIEW
+      // ====================================
+      function buildSampleFlyerSvgDataUrl(variant) {
+        if (variant === "pink5k") {
+          const svg =
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 776" width="600" height="776">' +
+              '<defs><linearGradient id="pk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#be185d"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>' +
+              '<rect width="600" height="776" fill="#fff1f2"/>' +
+              '<rect width="600" height="250" fill="url(#pk)"/>' +
+              '<circle cx="520" cy="40" r="95" fill="rgba(255,255,255,0.12)"/>' +
+              '<circle cx="70" cy="220" r="65" fill="rgba(255,255,255,0.1)"/>' +
+              '<text x="300" y="66" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="rgba(255,255,255,0.9)" text-anchor="middle" letter-spacing="3">OAK BROOK PARK DISTRICT</text>' +
+              '<text x="300" y="138" font-family="Inter,Arial,sans-serif" font-size="64" font-weight="900" fill="#ffffff" text-anchor="middle">PINK 5K</text>' +
+              '<text x="300" y="178" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="600" fill="#fce7f3" text-anchor="middle">Annual Charity Run &amp; Community Expo</text>' +
+              '<rect x="205" y="200" width="190" height="34" rx="17" fill="#ffffff"/>' +
+              '<text x="300" y="222" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="800" fill="#be185d" text-anchor="middle">DEC 22, 2026 · 8:00 AM</text>' +
+              '<rect x="40" y="280" width="520" height="175" rx="18" fill="#ffffff" stroke="#fbcfe8" stroke-width="2"/>' +
+              '<text x="72" y="322" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="800" fill="#831843">EVENT HIGHLIGHTS</text>' +
+              '<text x="72" y="356" font-family="Inter,Arial,sans-serif" font-size="15" fill="#475569">• Chip-timed 5K Course at Central Park Loop Trail</text>' +
+              '<text x="72" y="384" font-family="Inter,Arial,sans-serif" font-size="15" fill="#475569">• Packet Pickup at Family Recreation Center (1450 Forest Gate Rd)</text>' +
+              '<text x="72" y="412" font-family="Inter,Arial,sans-serif" font-size="15" fill="#475569">• Community Sponsor Booths, Warm-Up Zone &amp; Race T-Shirt</text>' +
+              '<text x="72" y="438" font-family="Inter,Arial,sans-serif" font-size="15" fill="#475569">• Registration Fee: $35 Adults · $20 Youth</text>' +
+              '<rect x="40" y="482" width="520" height="142" rx="18" fill="#ffffff" stroke="#fbcfe8" stroke-width="2"/>' +
+              '<text x="300" y="514" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#9d174d" text-anchor="middle" letter-spacing="2">GOLD SPONSORS</text>' +
+              '<rect x="70" y="532" width="215" height="68" rx="12" fill="#fdf2f8" stroke="#f9a8d4" stroke-dasharray="5,4"/>' +
+              '<text x="177" y="563" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#be185d" text-anchor="middle">Community Pediatric Dental</text>' +
+              '<text x="177" y="582" font-family="Inter,Arial,sans-serif" font-size="11" fill="#9d174d" text-anchor="middle">[Logo Placement Slot]</text>' +
+              '<rect x="315" y="532" width="215" height="68" rx="12" fill="#fdf2f8" stroke="#f9a8d4" stroke-dasharray="5,4"/>' +
+              '<text x="422" y="563" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#be185d" text-anchor="middle">Oak Brook Health Partners</text>' +
+              '<text x="422" y="582" font-family="Inter,Arial,sans-serif" font-size="11" fill="#9d174d" text-anchor="middle">[Logo Placement Slot]</text>' +
+              '<rect x="135" y="655" width="330" height="54" rx="27" fill="url(#pk)"/>' +
+              '<text x="300" y="688" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="800" fill="#ffffff" text-anchor="middle">REGISTER AT OBPARKS.ORG</text>' +
+              '<text x="300" y="742" font-family="Inter,Arial,sans-serif" font-size="12" fill="#64748b" text-anchor="middle">Oak Brook Park District · 1450 Forest Gate Rd, Oak Brook, IL 60523</text>' +
+            '</svg>';
+          return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        }
+        const isV1 = variant === "basketball-v1";
+        const bgGrad1 = isV1 ? "#1e3a8a" : "#0f4c81";
+        const bgGrad2 = isV1 ? "#3b82f6" : "#0ea5e9";
+        const subText = isV1 ? "Oak Brook Gym · Grades 3–5" : "Family Recreation Center · Grades 3–6";
+        const timeText = isV1 ? "Saturdays · 9:30 AM – 11:00 AM" : "Saturdays · 9:30 AM – 11:00 AM";
+        const deadlineText = isV1 ? "Register by Jan 3" : "Register by Jan 3, 2027 · Limited Spots!";
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 776" width="600" height="776">' +
+            '<defs><linearGradient id="bb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + bgGrad1 + '"/><stop offset="100%" stop-color="' + bgGrad2 + '"/></linearGradient></defs>' +
+            '<rect width="600" height="776" fill="#f0f9ff"/>' +
+            '<rect width="600" height="255" fill="url(#bb)"/>' +
+            '<circle cx="515" cy="180" r="95" fill="rgba(255,255,255,0.1)"/>' +
+            '<circle cx="85" cy="50" r="70" fill="rgba(255,255,255,0.08)"/>' +
+            '<text x="300" y="58" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#bae6fd" text-anchor="middle" letter-spacing="3">OAK BROOK PARK DISTRICT</text>' +
+            '<text x="300" y="122" font-family="Inter,Arial,sans-serif" font-size="42" font-weight="900" fill="#ffffff" text-anchor="middle">YOUTH WINTER</text>' +
+            '<text x="300" y="172" font-family="Inter,Arial,sans-serif" font-size="44" font-weight="900" fill="#fbbf24" text-anchor="middle">BASKETBALL CAMP</text>' +
+            '<text x="300" y="216" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="600" fill="#e0f2fe" text-anchor="middle">' + subText + '</text>' +
+            '<rect x="42" y="286" width="516" height="205" rx="18" fill="#ffffff" stroke="#bae6fd" stroke-width="2"/>' +
+            '<text x="74" y="328" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="800" fill="#0f4c81">CAMP DETAILS</text>' +
+            '<text x="74" y="366" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="600" fill="#1e293b">When:  ' + timeText + '</text>' +
+            '<text x="74" y="398" font-family="Inter,Arial,sans-serif" font-size="15" fill="#475569">Dates:  Jan 9 – Feb 13, 2027 (6 Weeks)</text>' +
+            '<text x="74" y="428" font-family="Inter,Arial,sans-serif" font-size="15" fill="#475569">Location:  Family Recreation Center — Court A &amp; B</text>' +
+            '<text x="74" y="458" font-family="Inter,Arial,sans-serif" font-size="15" fill="#475569">Fee:  $95 Resident / $115 Non-Resident (Includes Jersey)</text>' +
+            '<rect x="42" y="518" width="516" height="104" rx="18" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>' +
+            '<text x="300" y="560" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="700" fill="#92400e" text-anchor="middle">REGISTRATION DEADLINE</text>' +
+            '<text x="300" y="594" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="800" fill="#78350f" text-anchor="middle">' + deadlineText + '</text>' +
+            '<rect x="135" y="652" width="330" height="54" rx="27" fill="url(#bb)"/>' +
+            '<text x="300" y="685" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="800" fill="#ffffff" text-anchor="middle">SIGN UP AT OBPARKS.ORG</text>' +
+            '<text x="300" y="742" font-family="Inter,Arial,sans-serif" font-size="12" fill="#64748b" text-anchor="middle">Questions? Contact Recreation Desk · (630) 990-4233</text>' +
+          '</svg>';
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+
+      function buildDefaultProofs() {
+        return [
+          {
+            id: "PRF-101",
+            title: "Youth Winter Basketball Camp Flyer",
+            description: "Print PDF + Instagram flyer for Recreation winter camp registration.",
+            ticketId: "REQ-109",
+            projectId: "",
+            deptId: "dept-gfx",
+            designer: "Holly O'Brien",
+            reviewers: ["Amanda Woods", "Brian DeWolf"],
+            status: "Changes Requested",
+            due: "2026-12-18",
+            versions: [
+              {
+                version: 1,
+                fileName: "basketball-camp-flyer-v1.pdf",
+                fileType: "image",
+                dataUrl: buildSampleFlyerSvgDataUrl("basketball-v1"),
+                uploadedBy: "Holly O'Brien",
+                uploadedAt: "Dec 14, 1:20 PM",
+                notes: "Initial draft layout using winter athletics colors.",
+                pins: [
+                  { id: "pin-101-1", num: 1, x: 50, y: 28, author: "Brian DeWolf", time: "Dec 14, 2:45 PM", text: "Change gym name to Family Recreation Center and extend ages to Grades 3–6.", resolved: true },
+                  { id: "pin-101-2", num: 2, x: 50, y: 74, author: "Amanda Woods", time: "Dec 14, 3:10 PM", text: "Add year 2027 to registration deadline so parents don't confuse dates.", resolved: true }
+                ]
+              },
+              {
+                version: 2,
+                fileName: "basketball-camp-flyer-v2.pdf",
+                fileType: "image",
+                dataUrl: buildSampleFlyerSvgDataUrl("basketball-v2"),
+                uploadedBy: "Holly O'Brien",
+                uploadedAt: "Dec 16, 10:05 AM",
+                notes: "Updated gym title, Grades 3–6, and added 2027 deadline.",
+                pins: [
+                  { id: "pin-101-3", num: 1, x: 50, y: 47, author: "Brian DeWolf", time: "Dec 16, 2:15 PM", text: "Double-check Saturday start time — should be 9:00 AM – 10:30 AM instead of 9:30 AM.", resolved: false },
+                  { id: "pin-101-4", num: 2, x: 50, y: 76, author: "Amanda Woods", time: "Dec 16, 4:02 PM", text: "Make \"Limited Spots!\" slightly larger and add the QR code next to the registration button.", resolved: false }
+                ]
+              }
+            ]
+          },
+          {
+            id: "PRF-102",
+            title: "PINK 5K Sponsor Event Flyer",
+            description: "Charity run flyer showcasing Gold Sponsor logo placements before printing.",
+            ticketId: "REQ-100",
+            projectId: "proj-pink5k",
+            deptId: "dept-gfx",
+            designer: "Holly O'Brien",
+            reviewers: ["Amanda Woods", "Rachel Jones"],
+            status: "In Review",
+            due: "2026-12-20",
+            versions: [
+              {
+                version: 1,
+                fileName: "pink-5k-sponsor-flyer-v1.pdf",
+                fileType: "image",
+                dataUrl: buildSampleFlyerSvgDataUrl("pink5k"),
+                uploadedBy: "Holly O'Brien",
+                uploadedAt: "Dec 18, 11:30 AM",
+                notes: "Ready for Marketing & Sponsorship logo check.",
+                pins: [
+                  { id: "pin-102-1", num: 1, x: 30, y: 73, author: "Rachel Jones", time: "Dec 18, 2:05 PM", text: "Confirm Community Pediatric Dental high-res SVG logo is placed in this left Gold Sponsor box.", resolved: false }
+                ]
+              }
+            ]
+          }
+        ];
+      }
+
+      function getProofStatusPill(status) {
+        if (status === "Approved") return '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 border border-emerald-500/30">Approved</span>';
+        if (status === "Changes Requested") return '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 border border-amber-500/30">Changes Requested</span>';
+        return '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-700 border border-sky-500/30">In Review</span>';
+      }
+
+      function renderTicketProofsSection(ticket) {
+        const linkedProofs = (state.proofs || []).filter((p) => p.ticketId === ticket.id);
+        const showBox = linkedProofs.length > 0 || ticket.deptId === "dept-gfx" || ticket.deptId === "dept-mkt" || ticket.deptId === "dept-ccr";
+        if (!showBox) return "";
+
+        const itemsHtml = linkedProofs.length === 0
+          ? '<div class="rounded-xl border border-dashed border-[var(--surface-border)] px-4 py-4 text-center text-xs text-[var(--ink-muted)]">No proofs uploaded for this ticket yet. Upload a PDF or flyer image so reviewers can pin notes directly on it.</div>'
+          : linkedProofs.map((pf) => {
+              const latest = pf.versions[pf.versions.length - 1];
+              const openPins = latest ? latest.pins.filter((pn) => !pn.resolved).length : 0;
+              return (
+                '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] p-3 flex flex-wrap items-center justify-between gap-3">' +
+                  '<div class="flex items-center gap-3 min-w-0">' +
+                    (latest && latest.fileType === "image"
+                      ? '<img src="' + latest.dataUrl + '" alt="' + escapeHtml(pf.title) + '" class="w-11 h-14 object-cover rounded-lg border border-[var(--surface-border)] shrink-0" />'
+                      : '<div class="w-11 h-14 rounded-lg border border-[var(--surface-border)] bg-rose-500/10 text-rose-600 flex items-center justify-center text-[10px] font-bold shrink-0">PDF</div>') +
+                    '<div class="min-w-0 space-y-1">' +
+                      '<div class="flex items-center gap-2 flex-wrap">' +
+                        '<span class="text-xs font-bold truncate">' + escapeHtml(pf.title) + '</span>' +
+                        getProofStatusPill(pf.status) +
+                        '<span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--surface-muted)] border border-[var(--surface-border)] font-semibold">v' + (latest ? latest.version : 1) + '</span>' +
+                      '</div>' +
+                      '<div class="text-[11px] text-[var(--ink-muted)]">' + escapeHtml(latest ? latest.fileName : "") + ' · ' + openPins + ' open note' + (openPins === 1 ? "" : "s") + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<button type="button" data-open-proof="' + escapeHtml(pf.id) + '" class="btn-press brand-grad-bg px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer shrink-0">Open Proof Review →</button>' +
+                '</div>'
+              );
+            }).join("");
+
+        return (
+          '<div class="rounded-2xl border card-grad p-5 space-y-3 shadow-sm">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<h2 class="text-sm font-bold">Creative Proofs &amp; Review (' + linkedProofs.length + ')</h2>' +
+              '<button type="button" data-open-new-proof-modal="' + escapeHtml(ticket.id) + '" class="btn-press px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">+ Upload Proof</button>' +
+            '</div>' +
+            itemsHtml +
+          '</div>'
+        );
+      }
+
+      function renderProofsListView() {
+        const proofs = state.proofs || [];
+        const inRev = proofs.filter((p) => p.status === "In Review").length;
+        const chgReq = proofs.filter((p) => p.status === "Changes Requested").length;
+        const appr = proofs.filter((p) => p.status === "Approved").length;
+
+        const filtered = state.proofStatusFilter === "all"
+          ? proofs
+          : proofs.filter((p) => p.status === state.proofStatusFilter);
+
+        const heroHtml =
+          '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+            '<div class="space-y-1">' +
+              '<div class="inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Creative Review</div>' +
+              '<h1 class="text-xl font-bold tracking-tight">Proofs &amp; Review</h1>' +
+              '<p class="text-xs opacity-90 hero-sub">Upload PDFs or flyers, pin notes directly on the file, track versions (v1, v2…), and approve changes.</p>' +
+            '</div>' +
+            '<button type="button" data-open-new-proof-modal="" class="hero-cta px-4 py-2.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0">+ Upload New Proof</button>' +
+          '</div>';
+
+        const kpiHtml =
+          '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
+            renderKpiCard({ i: 0, attrs: 'data-proof-status-filter="all"', active: state.proofStatusFilter === "all", label: "Total Proofs", value: proofs.length, sub: "All creative files", icon: "inbox" }) +
+            renderKpiCard({ i: 1, attrs: 'data-proof-status-filter="In Review"', active: state.proofStatusFilter === "In Review", label: "In Review", value: inRev, sub: "Awaiting feedback", icon: "bolt" }) +
+            renderKpiCard({ i: 2, attrs: 'data-proof-status-filter="Changes Requested"', active: state.proofStatusFilter === "Changes Requested", label: "Changes Requested", value: chgReq, sub: "Edits pinned on file", icon: "clock" }) +
+            renderKpiCard({ i: 3, attrs: 'data-proof-status-filter="Approved"', active: state.proofStatusFilter === "Approved", label: "Approved", value: appr, sub: "Ready to print / post", icon: "check" }) +
+          '</div>';
+
+        const cardsHtml = filtered.length === 0
+          ? '<div class="rounded-2xl border border-dashed border-[var(--surface-border)] bg-[var(--surface-card)] p-8 text-center text-xs text-[var(--ink-muted)]">No proofs in this status yet. Click <strong>+ Upload New Proof</strong> to start a review.</div>'
+          : '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' + filtered.map((pf, idx) => {
+              const latest = pf.versions[pf.versions.length - 1];
+              const openNotes = latest ? latest.pins.filter((pn) => !pn.resolved).length : 0;
+              const proj = pf.projectId ? getProject(pf.projectId) : null;
+              return (
+                '<div class="interactive-card rounded-2xl border overflow-hidden shadow-sm flex flex-col ' + (idx % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
+                  '<div class="p-4 flex gap-4 items-start flex-1">' +
+                    '<button type="button" data-open-proof="' + escapeHtml(pf.id) + '" class="shrink-0 cursor-pointer group">' +
+                      (latest && latest.fileType === "image"
+                        ? '<img src="' + latest.dataUrl + '" alt="' + escapeHtml(pf.title) + '" class="w-24 h-32 object-cover rounded-xl border border-[var(--surface-border)] shadow-sm group-hover:scale-[1.03] transition" />'
+                        : '<div class="w-24 h-32 rounded-xl border border-[var(--surface-border)] bg-rose-500/10 text-rose-600 flex flex-col items-center justify-center gap-1 font-bold text-xs"><span class="text-lg">PDF</span><span class="text-[10px] font-medium">' + escapeHtml(latest ? "v" + latest.version : "v1") + '</span></div>') +
+                    '</button>' +
+                    '<div class="min-w-0 flex-1 space-y-2">' +
+                      '<div class="flex flex-wrap items-center gap-1.5">' +
+                        getProofStatusPill(pf.status) +
+                        '<span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[var(--surface-muted)] border border-[var(--surface-border)]">' + escapeHtml(pf.id) + '</span>' +
+                        '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md brand-soft border">v' + (latest ? latest.version : 1) + '</span>' +
+                      '</div>' +
+                      '<button type="button" data-open-proof="' + escapeHtml(pf.id) + '" class="block text-left font-bold text-sm hover:text-[var(--brand)] hover:underline cursor-pointer leading-snug">' + escapeHtml(pf.title) + '</button>' +
+                      (pf.description ? '<p class="text-xs text-[var(--ink-muted)] line-clamp-2">' + escapeHtml(pf.description) + '</p>' : "") +
+                      '<div class="text-[11px] text-[var(--ink-muted)] space-y-0.5">' +
+                        '<div>Designer: <strong class="text-[var(--ink)]">' + escapeHtml(pf.designer) + '</strong></div>' +
+                        '<div>Reviewers: <strong class="text-[var(--ink)]">' + escapeHtml((pf.reviewers || []).join(", ") || "None") + '</strong></div>' +
+                        (pf.ticketId ? '<div>Ticket: <strong class="font-mono text-[var(--ink)]">' + escapeHtml(pf.ticketId) + '</strong>' + (proj ? ' · ' + escapeHtml(proj.name) : "") + '</div>' : (proj ? '<div>Project: <strong class="text-[var(--ink)]">' + escapeHtml(proj.name) + '</strong></div>' : "")) +
+                      '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="px-4 py-3 border-t border-[var(--surface-border)]/70 flex flex-wrap items-center justify-between gap-2 text-xs">' +
+                    '<span class="font-medium ' + (openNotes > 0 ? "text-amber-700" : "text-emerald-600") + '">' +
+                      (openNotes > 0 ? (openNotes + " open note" + (openNotes === 1 ? "" : "s")) : "All notes resolved") +
+                      ' · Due ' + escapeHtml(pf.due || "TBD") +
+                    '</span>' +
+                    '<button type="button" data-open-proof="' + escapeHtml(pf.id) + '" class="btn-press brand-grad-bg px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Open Review →</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join("") + '</div>';
+
+        return (
+          '<div class="space-y-5">' +
+            heroHtml +
+            kpiHtml +
+            cardsHtml +
+          '</div>'
+        );
+      }
+
+      function renderProofReviewView(proof) {
+        if (!proof || !Array.isArray(proof.versions) || proof.versions.length === 0) return renderProofsListView();
+        const maxIdx = proof.versions.length - 1;
+        const vIdx = (state.proofVersionIdx !== null && state.proofVersionIdx >= 0 && state.proofVersionIdx <= maxIdx)
+          ? state.proofVersionIdx
+          : maxIdx;
+        const ver = proof.versions[vIdx];
+        const isLatest = vIdx === maxIdx;
+        const openPinsCount = ver.pins.filter((p) => !p.resolved).length;
+        const resolvedPinsCount = ver.pins.filter((p) => p.resolved).length;
+
+        const visiblePins = state.proofNoteFilter === "open"
+          ? ver.pins.filter((p) => !p.resolved)
+          : state.proofNoteFilter === "resolved"
+            ? ver.pins.filter((p) => p.resolved)
+            : ver.pins;
+
+        const backLabel = state.activeTicketId ? ("← Back to " + state.activeTicketId) : "← Back to Proofs & Review";
+
+        const versionBtnsHtml = proof.versions.map((v, idx) =>
+          '<button type="button" data-proof-version-idx="' + idx + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' +
+          (idx === vIdx ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">v' + v.version + (idx === maxIdx ? " (Latest)" : "") + '</button>'
+        ).join("");
+
+        const pinsOverlayHtml = !state.proofShowPins
+          ? ""
+          : ver.pins.map((pn) => {
+              const sel = state.proofSelectedPinId === pn.id;
+              return (
+                '<button type="button" data-select-pin="' + escapeHtml(pn.id) + '" ' +
+                'style="left:' + pn.x + '%; top:' + pn.y + '%;" ' +
+                'title="#' + pn.num + ' (' + escapeHtml(pn.author) + '): ' + escapeHtml(pn.text) + '" ' +
+                'class="proof-pin ' + (pn.resolved ? "is-resolved" : "is-open") + (sel ? " is-selected" : "") + '">' +
+                  (pn.resolved ? "✓" : pn.num) +
+                '</button>'
+              );
+            }).join("") +
+            (state.proofPendingPin
+              ? '<div style="left:' + state.proofPendingPin.x + '%; top:' + state.proofPendingPin.y + '%;" class="proof-pin is-pending">+</div>'
+              : "");
+
+        const isPdf = ver.fileType === "pdf";
+        const mediaHtml = isPdf
+          ? '<div class="relative w-full h-[640px] bg-slate-100 rounded-xl overflow-hidden border border-[var(--surface-border)]">' +
+              '<embed src="' + ver.dataUrl + '#toolbar=1&view=FitH" type="application/pdf" class="w-full h-full" />' +
+              '<div id="proof-canvas-surface" class="absolute inset-0 ' + (state.proofDropMode ? "cursor-crosshair pointer-events-auto" : "pointer-events-none") + '">' +
+                pinsOverlayHtml +
+              '</div>' +
+            '</div>'
+          : '<div id="proof-canvas-surface" class="relative w-full max-w-[600px] mx-auto select-none ' + (state.proofDropMode ? "cursor-crosshair" : "") + '">' +
+              '<img src="' + ver.dataUrl + '" alt="' + escapeHtml(proof.title) + '" draggable="false" class="w-full h-auto block rounded-xl shadow-lg border border-[var(--surface-border)] pointer-events-none" />' +
+              pinsOverlayHtml +
+            '</div>';
+
+        const pendingComposerHtml = state.proofPendingPin
+          ? '<form id="proof-pin-form" class="rounded-xl border border-[var(--brand)] p-3 space-y-2.5 shadow-sm" style="background: color-mix(in srgb, var(--brand) 6%, var(--surface-card));">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="text-xs font-bold text-[var(--brand)]">New Pin #' + (ver.pins.length + 1) + '</span>' +
+                '<button type="button" id="proof-cancel-pin-btn" class="text-[11px] font-semibold text-[var(--ink-muted)] hover:text-rose-600 cursor-pointer">Cancel</button>' +
+              '</div>' +
+              '<textarea id="proof-pin-note-input" rows="3" required placeholder="Describe what needs to change at this spot..." class="w-full px-2.5 py-2 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs text-[var(--ink)]">' + escapeHtml(state.proofDraftNote || "") + '</textarea>' +
+              '<div class="flex justify-end gap-1.5">' +
+                '<button type="submit" class="btn-press brand-grad-bg px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm cursor-pointer">Post Note Pin</button>' +
+              '</div>' +
+            '</form>'
+          : "";
+
+        const notesListHtml = visiblePins.length === 0
+          ? '<div class="rounded-xl border border-dashed border-[var(--surface-border)] px-3 py-6 text-center text-xs text-[var(--ink-muted)]">No notes in this filter. Click anywhere on the flyer to pin a note.</div>'
+          : visiblePins.map((pn) => {
+              const sel = state.proofSelectedPinId === pn.id;
+              return (
+                '<div data-note-card="' + escapeHtml(pn.id) + '" class="rounded-xl border p-3 space-y-2 transition cursor-pointer ' +
+                (sel ? "border-[var(--brand)] shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] hover:border-[var(--brand-border)]") + '"' +
+                (sel ? ' style="background: color-mix(in srgb, var(--brand) 5%, var(--surface-card));"' : "") + '>' +
+                  '<div class="flex items-start justify-between gap-2">' +
+                    '<div class="flex items-center gap-2 min-w-0">' +
+                      '<span class="w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0 ' + (pn.resolved ? "bg-emerald-600" : "bg-amber-600") + '">' + (pn.resolved ? "✓" : pn.num) + '</span>' +
+                      '<div class="min-w-0">' +
+                        '<div class="text-xs font-bold truncate">' + escapeHtml(pn.author) + '</div>' +
+                        '<div class="text-[10px] text-[var(--ink-muted)]">' + escapeHtml(pn.time) + '</div>' +
+                      '</div>' +
+                    '</div>' +
+                    '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full ' + (pn.resolved ? "bg-emerald-500/15 text-emerald-700" : "bg-amber-500/15 text-amber-700") + '">' + (pn.resolved ? "Resolved" : "Open") + '</span>' +
+                  '</div>' +
+                  '<p class="text-xs text-[var(--ink)] leading-relaxed">' + escapeHtml(pn.text) + '</p>' +
+                  '<div class="flex items-center justify-end gap-1.5 pt-1">' +
+                    '<button type="button" data-toggle-pin-resolved="' + escapeHtml(pn.id) + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[11px] font-semibold cursor-pointer">' + (pn.resolved ? "Reopen" : "Mark Resolved") + '</button>' +
+                    '<button type="button" data-delete-pin="' + escapeHtml(pn.id) + '" class="px-2 py-1 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-[11px] font-semibold cursor-pointer">Delete</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join("");
+
+        return (
+          '<div class="space-y-4">' +
+            '<div class="flex flex-wrap items-center justify-between gap-3">' +
+              '<div class="flex flex-wrap items-center gap-2.5">' +
+                '<button type="button" id="proof-back-btn" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + escapeHtml(backLabel) + '</button>' +
+                '<div>' +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<h1 class="text-base sm:text-lg font-bold tracking-tight">' + escapeHtml(proof.title) + '</h1>' +
+                    getProofStatusPill(proof.status) +
+                  '</div>' +
+                  '<div class="text-xs text-[var(--ink-muted)]">Designer: <strong class="text-[var(--ink)]">' + escapeHtml(proof.designer) + '</strong> · File: <span class="font-mono">' + escapeHtml(ver.fileName) + '</span>' + (proof.ticketId ? ' · Ticket: <strong class="font-mono text-[var(--ink)]">' + escapeHtml(proof.ticketId) + '</strong>' : "") + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<button type="button" id="proof-new-version-btn" class="btn-press px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">+ New Version</button>' +
+                '<button type="button" data-proof-decision="Changes Requested" class="btn-press px-3.5 py-2 rounded-xl border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 text-xs font-semibold cursor-pointer">Request Changes</button>' +
+                '<button type="button" data-proof-decision="Approved" class="btn-press px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm cursor-pointer">✓ Approve Proof</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">' +
+              '<div class="lg:col-span-8 rounded-2xl border card-grad p-4 space-y-3 shadow-sm">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--surface-border)]">' +
+                  '<div class="flex flex-wrap items-center gap-1.5">' + versionBtnsHtml + '</div>' +
+                  '<div class="flex flex-wrap items-center gap-1.5">' +
+                    '<button type="button" id="proof-toggle-drop-btn" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' + (state.proofDropMode ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)]") + '">' + (state.proofDropMode ? "● Drop Pin Mode On" : "Drop Pin Mode Off") + '</button>' +
+                    '<button type="button" id="proof-toggle-pins-btn" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] cursor-pointer">' + (state.proofShowPins ? "Hide Pins" : "Show Pins") + '</button>' +
+                  '</div>' +
+                '</div>' +
+                (!isLatest ? '<div class="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-sky-700 font-medium">Viewing earlier version <strong>v' + ver.version + '</strong> (' + escapeHtml(ver.uploadedAt) + '). Switch to <strong>v' + proof.versions[maxIdx].version + ' (Latest)</strong> for the newest draft.</div>' : "") +
+                '<div class="rounded-xl bg-[var(--surface-muted)]/60 p-3 sm:p-4">' +
+                  '<div class="text-[11px] text-[var(--ink-muted)] text-center mb-2.5">' + (state.proofDropMode ? "Click anywhere on the flyer to drop a numbered comment pin." : (isPdf ? "Drop Pin Mode is off — scroll and zoom the PDF freely." : "Turn on Drop Pin Mode to add notes on the flyer.")) + '</div>' +
+                  mediaHtml +
+                '</div>' +
+                (ver.notes ? '<div class="text-xs text-[var(--ink-muted)]"><strong>Version Note (' + escapeHtml(ver.uploadedBy) + ', ' + escapeHtml(ver.uploadedAt) + '):</strong> ' + escapeHtml(ver.notes) + '</div>' : "") +
+              '</div>' +
+
+              '<div class="lg:col-span-4 space-y-4">' +
+                '<div class="rounded-2xl border card-grad p-4 space-y-3 shadow-sm">' +
+                  '<div class="flex items-center justify-between gap-2">' +
+                    '<h2 class="text-sm font-bold">Reviewers</h2>' +
+                    '<button type="button" id="proof-send-review-btn" class="text-[11px] font-semibold text-[var(--brand)] hover:underline cursor-pointer">Send Reminder Email</button>' +
+                  '</div>' +
+                  '<div class="flex flex-wrap gap-1.5">' +
+                    (proof.reviewers || []).map((r) =>
+                      '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-medium">' +
+                        '<span class="w-4 h-4 rounded-full brand-soft border text-[9px] font-bold inline-flex items-center justify-center">' + escapeHtml(getInitials(r)) + '</span>' +
+                        escapeHtml(r) +
+                      '</span>'
+                    ).join("") +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="rounded-2xl border card-grad p-4 space-y-3 shadow-sm">' +
+                  '<div class="flex items-center justify-between gap-2">' +
+                    '<h2 class="text-sm font-bold">Review Notes (v' + ver.version + ')</h2>' +
+                    '<span class="text-xs text-[var(--ink-muted)]">' + openPinsCount + ' open</span>' +
+                  '</div>' +
+                  '<div class="flex flex-wrap items-center gap-1.5">' +
+                    [
+                      { id: "all", label: "All (" + ver.pins.length + ")" },
+                      { id: "open", label: "Open (" + openPinsCount + ")" },
+                      { id: "resolved", label: "Resolved (" + resolvedPinsCount + ")" }
+                    ].map((f) =>
+                      '<button type="button" data-proof-note-filter="' + f.id + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' +
+                      (state.proofNoteFilter === f.id ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)]") + '">' + escapeHtml(f.label) + '</button>'
+                    ).join("") +
+                  '</div>' +
+                  pendingComposerHtml +
+                  '<div class="space-y-2.5 max-h-[500px] overflow-y-auto thin-scroll pr-0.5">' + notesListHtml + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function openNewProofModal(prefillTicketId) {
+        const staffOpts = getAllStaffProfiles().map((s) => s.name);
+        const ticketOpts = '<option value="">None (Standalone Proof)</option>' +
+          state.tickets.slice(0, 40).map((tk) => '<option value="' + escapeHtml(tk.id) + '"' + (prefillTicketId === tk.id ? " selected" : "") + '>' + escapeHtml(tk.id + " — " + tk.title) + '</option>').join("");
+        const reviewerChecks = staffOpts.filter((n) => ["Amanda Woods", "Rachel Jones", "Brian DeWolf", "Holly O'Brien", "Robert Pechous", "Valerie Louthan"].includes(n)).map((name) =>
+          '<label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 text-xs font-medium cursor-pointer">' +
+            '<input type="checkbox" name="reviewers" value="' + escapeHtml(name) + '"' + ((name === "Amanda Woods" || name === "Brian DeWolf") ? " checked" : "") + ' class="accent-[var(--brand)]" />' +
+            escapeHtml(name) +
+          '</label>'
+        ).join("");
+
+        openModal(
+          "Upload New Creative Proof",
+          '<form id="new-proof-form" class="space-y-4">' +
+            '<div>' +
+              '<label class="block text-xs font-semibold mb-1">Proof Title *</label>' +
+              '<input name="title" required placeholder="e.g., Summer Camp Brochure Proof" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              '<div>' +
+                '<label class="block text-xs font-semibold mb-1">Link to Ticket (Optional)</label>' +
+                '<select name="ticketId" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' + ticketOpts + '</select>' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-semibold mb-1">Review Due Date</label>' +
+                '<input name="due" type="date" value="' + addDaysIso(TODAY, 3) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs" />' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-semibold mb-1">Upload PDF or Image File (.pdf, .png, .jpg)</label>' +
+              '<input name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" class="w-full text-xs text-[var(--ink-muted)] file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border file:border-[var(--surface-border)] file:bg-[var(--surface-card)] file:text-xs file:font-semibold file:cursor-pointer" />' +
+              '<p class="text-[11px] text-[var(--ink-muted)] mt-1">If no file is chosen, a sample flyer template will be loaded so you can test pin-on-proof reviews right away.</p>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-semibold mb-1.5">Assign Reviewers (Receives Email Notification)</label>' +
+              '<div class="flex flex-wrap gap-1.5">' + reviewerChecks + '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-semibold mb-1">Designer Note</label>' +
+              '<textarea name="notes" rows="2" placeholder="What should reviewers check on v1?" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs"></textarea>' +
+            '</div>' +
+            '<div class="flex justify-end gap-2 pt-1">' +
+              '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-semibold cursor-pointer">Cancel</button>' +
+              '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Upload &amp; Send for Review</button>' +
+            '</div>' +
+          '</form>',
+          () => {
+            document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+            document.getElementById("new-proof-form").addEventListener("submit", (e) => {
+              e.preventDefault();
+              const form = e.target;
+              const fd = new FormData(form);
+              const title = String(fd.get("title") || "").trim();
+              if (!title) return;
+              const ticketId = String(fd.get("ticketId") || "");
+              const due = String(fd.get("due") || addDaysIso(TODAY, 3));
+              const notes = String(fd.get("notes") || "").trim();
+              const reviewers = Array.from(form.querySelectorAll('input[name="reviewers"]:checked')).map((el) => el.value);
+              const fileInput = form.querySelector('input[name="file"]');
+              const file = fileInput && fileInput.files && fileInput.files[0];
+
+              const finalize = (fileName, fileType, dataUrl) => {
+                const newId = "PRF-" + (101 + state.proofs.length + Math.floor(Math.random() * 20));
+                const actor = getActiveActorName();
+                state.proofs.unshift({
+                  id: newId,
+                  title,
+                  description: notes || "Creative proof ready for stakeholder feedback.",
+                  ticketId,
+                  projectId: "",
+                  deptId: state.selectedDeptId || "dept-gfx",
+                  designer: actor,
+                  reviewers: reviewers.length ? reviewers : ["Amanda Woods"],
+                  status: "In Review",
+                  due,
+                  versions: [{
+                    version: 1,
+                    fileName,
+                    fileType,
+                    dataUrl,
+                    uploadedBy: actor,
+                    uploadedAt: formatShortNow(),
+                    notes: notes || "Initial version uploaded for review.",
+                    pins: []
+                  }]
+                });
+                pushEmailNotification(
+                  "Proof Review Requested",
+                  (reviewers.length ? reviewers : ["Amanda Woods"]).join(", "),
+                  "[Review Needed] " + newId + ": " + title + " (v1)",
+                  actor + " uploaded " + fileName + " for review. Click anywhere on the file to pin change requests or approve it.",
+                  newId + " Sent for Review"
+                );
+                state.activeProofId = newId;
+                state.proofVersionIdx = 0;
+                state.proofPendingPin = null;
+                state.proofSelectedPinId = null;
+                closeModal();
+                render();
+              };
+
+              if (file) {
+                const reader = new FileReader();
+                const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+                reader.onload = () => finalize(file.name, isPdf ? "pdf" : "image", String(reader.result));
+                reader.readAsDataURL(file);
+              } else {
+                finalize(title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-v1.pdf", "image", buildSampleFlyerSvgDataUrl("basketball-v2"));
+              }
+            });
+          }
+        );
+      }
+
+      function openNewProofVersionModal(proofId) {
+        const proof = (state.proofs || []).find((p) => p.id === proofId);
+        if (!proof) return;
+        const nextVer = proof.versions.length + 1;
+        openModal(
+          "Upload Version v" + nextVer + " — " + proof.title,
+          '<form id="new-proof-ver-form" class="space-y-4">' +
+            '<div>' +
+              '<label class="block text-xs font-semibold mb-1">Upload Revised PDF or Image (.pdf, .png, .jpg)</label>' +
+              '<input name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" class="w-full text-xs text-[var(--ink-muted)] file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border file:border-[var(--surface-border)] file:bg-[var(--surface-card)] file:text-xs file:font-semibold file:cursor-pointer" />' +
+              '<p class="text-[11px] text-[var(--ink-muted)] mt-1">Leave blank to upload a sample revised draft (v' + nextVer + ').</p>' +
+            '</div>' +
+            '<div>' +
+              '<label class="block text-xs font-semibold mb-1">What Changed in v' + nextVer + '?</label>' +
+              '<textarea name="notes" rows="3" placeholder="e.g., Fixed Saturday start time and enlarged registration deadline." class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs"></textarea>' +
+            '</div>' +
+            '<div class="flex justify-end gap-2 pt-1">' +
+              '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-semibold cursor-pointer">Cancel</button>' +
+              '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Upload v' + nextVer + ' &amp; Notify Reviewers</button>' +
+            '</div>' +
+          '</form>',
+          () => {
+            document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+            document.getElementById("new-proof-ver-form").addEventListener("submit", (e) => {
+              e.preventDefault();
+              const form = e.target;
+              const fd = new FormData(form);
+              const notes = String(fd.get("notes") || "").trim();
+              const fileInput = form.querySelector('input[name="file"]');
+              const file = fileInput && fileInput.files && fileInput.files[0];
+
+              const finalize = (fileName, fileType, dataUrl) => {
+                const actor = getActiveActorName();
+                proof.versions.push({
+                  version: nextVer,
+                  fileName,
+                  fileType,
+                  dataUrl,
+                  uploadedBy: actor,
+                  uploadedAt: formatShortNow(),
+                  notes: notes || ("Revised version v" + nextVer + " uploaded for review."),
+                  pins: []
+                });
+                proof.status = "In Review";
+                state.proofVersionIdx = proof.versions.length - 1;
+                state.proofPendingPin = null;
+                state.proofSelectedPinId = null;
+                pushEmailNotification(
+                  "New Proof Version",
+                  (proof.reviewers || []).join(", "),
+                  "[v" + nextVer + " Ready] " + proof.id + ": " + proof.title,
+                  actor + " uploaded version v" + nextVer + " (" + fileName + "). " + (notes || "Please review and approve."),
+                  proof.id + " Updated to v" + nextVer
+                );
+                closeModal();
+                render();
+              };
+
+              if (file) {
+                const reader = new FileReader();
+                const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+                reader.onload = () => finalize(file.name, isPdf ? "pdf" : "image", String(reader.result));
+                reader.readAsDataURL(file);
+              } else {
+                const prev = proof.versions[proof.versions.length - 1];
+                finalize(prev.fileName.replace(/v\d+/i, "v" + nextVer), prev.fileType, prev.dataUrl);
+              }
+            });
+          }
+        );
+      }
+
       function render() {
         closeCustomSelectPopover(false);
         closeAllActionMenus();
@@ -7503,9 +8198,13 @@
         const routeChanged = routeKey !== lastRouteKey;
         lastRouteKey = routeKey;
 
+        const activeProof = state.activeProofId ? (state.proofs || []).find((x) => x.id === state.activeProofId) : null;
+        if (state.activeProofId && !activeProof) state.activeProofId = null;
         if (state.showSettings) {
           container.innerHTML = renderSettingsPage();
           applyTheme();
+        } else if (activeProof) {
+          container.innerHTML = renderProofReviewView(activeProof);
         } else if (activeTicket) {
           container.innerHTML = renderTicketDetailView(activeTicket);
         } else if (state.portal === "team") {
@@ -11729,6 +12428,226 @@
           });
         });
 
+        document.querySelectorAll("[data-open-proof]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeProofId = btn.getAttribute("data-open-proof");
+            state.proofVersionIdx = null;
+            state.proofPendingPin = null;
+            state.proofSelectedPinId = null;
+            state.proofNoteFilter = "all";
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-open-new-proof-modal]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            openNewProofModal(btn.getAttribute("data-open-new-proof-modal") || "");
+          });
+        });
+
+        document.querySelectorAll("[data-proof-status-filter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.proofStatusFilter = btn.getAttribute("data-proof-status-filter");
+            render();
+          });
+        });
+
+        const proofBackBtn = document.getElementById("proof-back-btn");
+        if (proofBackBtn) {
+          proofBackBtn.addEventListener("click", () => {
+            state.activeProofId = null;
+            state.proofPendingPin = null;
+            state.proofSelectedPinId = null;
+            render();
+          });
+        }
+
+        const activeProofObj = state.activeProofId ? (state.proofs || []).find((p) => p.id === state.activeProofId) : null;
+        if (activeProofObj) {
+          const maxIdx = activeProofObj.versions.length - 1;
+          const vIdx = (state.proofVersionIdx !== null && state.proofVersionIdx >= 0 && state.proofVersionIdx <= maxIdx) ? state.proofVersionIdx : maxIdx;
+          const curVer = activeProofObj.versions[vIdx];
+
+          document.querySelectorAll("[data-proof-version-idx]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.proofVersionIdx = parseInt(btn.getAttribute("data-proof-version-idx"), 10);
+              state.proofPendingPin = null;
+              state.proofSelectedPinId = null;
+              render();
+            });
+          });
+
+          const newVerBtn = document.getElementById("proof-new-version-btn");
+          if (newVerBtn) newVerBtn.addEventListener("click", () => openNewProofVersionModal(activeProofObj.id));
+
+          const toggleDropBtn = document.getElementById("proof-toggle-drop-btn");
+          if (toggleDropBtn) {
+            toggleDropBtn.addEventListener("click", () => {
+              state.proofDropMode = !state.proofDropMode;
+              if (!state.proofDropMode) state.proofPendingPin = null;
+              render();
+            });
+          }
+
+          const togglePinsBtn = document.getElementById("proof-toggle-pins-btn");
+          if (togglePinsBtn) {
+            togglePinsBtn.addEventListener("click", () => {
+              state.proofShowPins = !state.proofShowPins;
+              render();
+            });
+          }
+
+          const canvasSurface = document.getElementById("proof-canvas-surface");
+          if (canvasSurface) {
+            canvasSurface.addEventListener("click", (e) => {
+              if (!state.proofDropMode || e.target.closest("[data-select-pin]")) return;
+              const rect = canvasSurface.getBoundingClientRect();
+              const x = Math.min(96, Math.max(4, ((e.clientX - rect.left) / rect.width) * 100));
+              const y = Math.min(96, Math.max(4, ((e.clientY - rect.top) / rect.height) * 100));
+              state.proofPendingPin = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+              state.proofSelectedPinId = null;
+              state.proofDraftNote = "";
+              state.proofShowPins = true;
+              render();
+              const inp = document.getElementById("proof-pin-note-input");
+              if (inp) inp.focus();
+            });
+          }
+
+          const cancelPinBtn = document.getElementById("proof-cancel-pin-btn");
+          if (cancelPinBtn) {
+            cancelPinBtn.addEventListener("click", () => {
+              state.proofPendingPin = null;
+              state.proofDraftNote = "";
+              render();
+            });
+          }
+
+          const pinForm = document.getElementById("proof-pin-form");
+          if (pinForm) {
+            pinForm.addEventListener("submit", (e) => {
+              e.preventDefault();
+              const inp = document.getElementById("proof-pin-note-input");
+              const text = String((inp && inp.value) || "").trim();
+              if (!text || !state.proofPendingPin) return;
+              const newPin = {
+                id: "pin-" + Date.now(),
+                num: curVer.pins.length + 1,
+                x: state.proofPendingPin.x,
+                y: state.proofPendingPin.y,
+                author: getActiveActorName(),
+                time: formatShortNow(),
+                text,
+                resolved: false
+              };
+              curVer.pins.push(newPin);
+              state.proofSelectedPinId = newPin.id;
+              state.proofPendingPin = null;
+              state.proofDraftNote = "";
+              showToast("Note Pin #" + newPin.num + " Added", "Pinned directly on " + curVer.fileName + ".");
+              render();
+            });
+          }
+
+          document.querySelectorAll("[data-select-pin]").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              state.proofSelectedPinId = btn.getAttribute("data-select-pin");
+              render();
+              const card = document.querySelector('[data-note-card="' + state.proofSelectedPinId + '"]');
+              if (card && typeof card.scrollIntoView === "function") card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            });
+          });
+
+          document.querySelectorAll("[data-note-card]").forEach((card) => {
+            card.addEventListener("click", (e) => {
+              if (e.target.closest("button")) return;
+              state.proofSelectedPinId = card.getAttribute("data-note-card");
+              state.proofShowPins = true;
+              render();
+            });
+          });
+
+          document.querySelectorAll("[data-proof-note-filter]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.proofNoteFilter = btn.getAttribute("data-proof-note-filter");
+              render();
+            });
+          });
+
+          document.querySelectorAll("[data-toggle-pin-resolved]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const pn = curVer.pins.find((x) => x.id === btn.getAttribute("data-toggle-pin-resolved"));
+              if (!pn) return;
+              pn.resolved = !pn.resolved;
+              showToast(pn.resolved ? "Note Resolved" : "Note Reopened", "Pin #" + pn.num + " updated.");
+              render();
+            });
+          });
+
+          document.querySelectorAll("[data-delete-pin]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const pinId = btn.getAttribute("data-delete-pin");
+              const pn = curVer.pins.find((x) => x.id === pinId);
+              if (!pn) return;
+              openConfirmDeleteModal({
+                title: "Delete Review Note",
+                itemName: "Pin #" + pn.num + " — " + pn.text,
+                message: "Are you sure you want to delete this pinned review note?",
+                confirmLabel: "Yes, Delete Note",
+                onConfirm: () => {
+                  curVer.pins = curVer.pins.filter((x) => x.id !== pinId);
+                  curVer.pins.forEach((p, idx) => { p.num = idx + 1; });
+                  if (state.proofSelectedPinId === pinId) state.proofSelectedPinId = null;
+                  showToast("Note Deleted", "Pin removed from v" + curVer.version + ".");
+                  render();
+                }
+              });
+            });
+          });
+
+          document.querySelectorAll("[data-proof-decision]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const decision = btn.getAttribute("data-proof-decision");
+              const actor = getActiveActorName();
+              const openCnt = curVer.pins.filter((p) => !p.resolved).length;
+              activeProofObj.status = decision;
+              if (decision === "Approved") {
+                pushEmailNotification(
+                  "Proof Approved",
+                  [activeProofObj.designer].concat(activeProofObj.reviewers || []).filter((v, i, a) => a.indexOf(v) === i).join(", "),
+                  "[Approved] " + activeProofObj.id + ": " + activeProofObj.title + " (v" + curVer.version + ")",
+                  actor + " approved " + curVer.fileName + " for printing/publishing!",
+                  activeProofObj.id + " Approved"
+                );
+              } else {
+                pushEmailNotification(
+                  "Changes Requested",
+                  activeProofObj.designer + ", " + (activeProofObj.reviewers || []).join(", "),
+                  "[Changes Requested] " + activeProofObj.id + ": " + activeProofObj.title + " (v" + curVer.version + ")",
+                  actor + " requested edits on " + curVer.fileName + " (" + openCnt + " open pinned note" + (openCnt === 1 ? "" : "s") + ").",
+                  "Changes Requested on " + activeProofObj.id
+                );
+              }
+              render();
+            });
+          });
+
+          const sendRevBtn = document.getElementById("proof-send-review-btn");
+          if (sendRevBtn) {
+            sendRevBtn.addEventListener("click", () => {
+              pushEmailNotification(
+                "Proof Review Reminder",
+                (activeProofObj.reviewers || []).join(", "),
+                "[Reminder] Please Review " + activeProofObj.id + ": " + activeProofObj.title + " (v" + curVer.version + ")",
+                getActiveActorName() + " sent a reminder to review " + curVer.fileName + " and leave notes or approve.",
+                "Reminder Sent to Reviewers"
+              );
+              render();
+            });
+          }
+        }
+
         document.querySelectorAll("[data-toggle-dept]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const deptId = btn.getAttribute("data-toggle-dept");
@@ -11860,6 +12779,7 @@
           state.showSettings = false;
         }
         state.activeTicketId = null;
+        state.activeProofId = null;
         state.ticketPauseComposerOpen = false;
         state.portal = btn.getAttribute("data-switch-portal");
         closeMobileSidebar();
@@ -11874,6 +12794,7 @@
           state.showSettings = false;
         }
         state.activeTicketId = null;
+        state.activeProofId = null;
         state.ticketPauseComposerOpen = false;
         const tab = btn.getAttribute("data-subtab");
         if (state.portal === "team") state.teamTab = tab;
@@ -11885,6 +12806,7 @@
 
       document.getElementById("open-settings-btn").addEventListener("click", () => {
         state.activeTicketId = null;
+        state.activeProofId = null;
         state.ticketPauseComposerOpen = false;
         state.showSettings = true;
         closeMobileSidebar();
@@ -11974,6 +12896,7 @@
       const spInit = loadSponsorshipData();
       state.sponsorTemplates = spInit.templates;
       state.sponsors = spInit.sponsors;
+      state.proofs = buildDefaultProofs();
       state.userPrefsMap = loadAllSavedPrefs();
       state.deptRequestTypesMap = loadSavedRequestTypes();
       const lastUser = loadLastUser();
