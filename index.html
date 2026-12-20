@@ -1439,6 +1439,7 @@
         proofVersionIdx: null,
         proofShowPins: true,
         proofShowWatermark: true,
+        proofShowPrevNotes: true,
         proofDropMode: true,
         proofNoteFilter: "all", // "all" | "open" | "resolved"
         proofStatusFilter: "all", // "all" | "In Review" | "Changes Requested" | "Approved"
@@ -8121,6 +8122,44 @@
                   pendingComposerHtml +
                   '<div class="space-y-2.5 max-h-[500px] overflow-y-auto thin-scroll pr-0.5">' + notesListHtml + '</div>' +
                 '</div>' +
+                (vIdx > 0 && proof.versions[vIdx - 1] && (proof.versions[vIdx - 1].pins || []).length > 0
+                  ? (() => {
+                      const prevVer = proof.versions[vIdx - 1];
+                      const prevPins = prevVer.pins || [];
+                      const prevResolved = prevPins.filter((p) => p.resolved).length;
+                      const prevAllDone = prevResolved === prevPins.length;
+                      return (
+                        '<div class="rounded-2xl border card-grad p-4 space-y-2.5 shadow-sm">' +
+                          '<div class="flex items-center justify-between gap-2">' +
+                            '<div class="min-w-0">' +
+                              '<h2 class="text-sm font-bold">Previous Version Notes (Version ' + prevVer.version + ')</h2>' +
+                              '<div class="text-[11px] font-semibold ' + (prevAllDone ? "text-emerald-600" : "text-amber-700") + '">' + prevResolved + ' of ' + prevPins.length + ' resolved</div>' +
+                            '</div>' +
+                            '<button type="button" id="proof-toggle-prev-notes-btn" class="text-[11px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] px-2 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] cursor-pointer shrink-0">' + (state.proofShowPrevNotes ? "Hide" : "Show") + '</button>' +
+                          '</div>' +
+                          (state.proofShowPrevNotes
+                            ? '<div class="space-y-2 max-h-[260px] overflow-y-auto thin-scroll pr-0.5">' +
+                                prevPins.map((pn) =>
+                                  '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/45 p-2.5 space-y-1">' +
+                                    '<div class="flex items-center justify-between gap-2">' +
+                                      '<div class="flex items-center gap-1.5 min-w-0">' +
+                                        '<span class="w-4 h-4 rounded-full text-white text-[9px] font-bold inline-flex items-center justify-center shrink-0 ' + (pn.resolved ? "bg-emerald-600" : "bg-amber-600") + '">' + (pn.resolved ? "✓" : pn.num) + '</span>' +
+                                        '<span class="text-[11px] font-bold truncate">' + escapeHtml(pn.author) + '</span>' +
+                                      '</div>' +
+                                      '<span class="text-[10px] font-semibold ' + (pn.resolved ? "text-emerald-700" : "text-amber-700") + '">' + (pn.resolved ? "Resolved" : "Open") + '</span>' +
+                                    '</div>' +
+                                    '<p class="text-[11px] text-[var(--ink-muted)] leading-snug">' + escapeHtml(pn.text) + '</p>' +
+                                  '</div>'
+                                ).join("") +
+                              '</div>' +
+                              '<div class="pt-1 flex justify-end">' +
+                                '<button type="button" data-proof-version-idx="' + (vIdx - 1) + '" class="text-[11px] font-semibold text-[var(--brand)] hover:underline cursor-pointer">View Version ' + prevVer.version + ' Flyer →</button>' +
+                              '</div>'
+                            : "") +
+                        '</div>'
+                      );
+                    })()
+                  : "") +
               '</div>' +
             '</div>' +
           '</div>'
@@ -12620,6 +12659,14 @@
 
           const newVerBtn = document.getElementById("proof-new-version-btn");
           if (newVerBtn) newVerBtn.addEventListener("click", () => openNewProofVersionModal(activeProofObj.id));
+
+          const togglePrevNotesBtn = document.getElementById("proof-toggle-prev-notes-btn");
+          if (togglePrevNotesBtn) {
+            togglePrevNotesBtn.addEventListener("click", () => {
+              state.proofShowPrevNotes = !state.proofShowPrevNotes;
+              render();
+            });
+          }
 
           const toggleWmBtn = document.getElementById("proof-toggle-wm-btn");
           if (toggleWmBtn) {
