@@ -31,11 +31,11 @@
       --brand-soft: color-mix(in srgb, var(--brand) 12%, transparent);
       --brand-border: color-mix(in srgb, var(--brand) 30%, transparent);
 
-      --surface-bg: #f6f8fc;
+      --surface-bg: color-mix(in srgb, var(--brand) 3.5%, #f5f6fb);
       --surface-card: #ffffff;
       --surface-sidebar: #f0f4fa;
-      --surface-muted: #f1f5f9;
-      --surface-border: #e2e8f0;
+      --surface-muted: #f1f4f9;
+      --surface-border: color-mix(in srgb, var(--brand) 10%, #e5e9f2);
       --ink: #0f172a;
       --ink-muted: #64748b;
     }
@@ -54,11 +54,11 @@
 
     #app-shell[data-surface="light"] {
       color-scheme: light;
-      --surface-bg: #f6f8fc;
+      --surface-bg: color-mix(in srgb, var(--brand) 3.5%, #f5f6fb);
       --surface-card: #ffffff;
       --surface-sidebar: #f0f4fa;
-      --surface-muted: #f1f5f9;
-      --surface-border: #e2e8f0;
+      --surface-muted: #f1f4f9;
+      --surface-border: color-mix(in srgb, var(--brand) 10%, #e5e9f2);
       --ink: #0f172a;
       --ink-muted: #64748b;
     }
@@ -218,16 +218,11 @@
       color: var(--ink);
     }
 
-    /* Standard surface gradient cards (calm executive tint) */
+    /* Standard floating white cards (Musicale/Dashy soft elevation, minimal border) */
     .card-grad {
-      background: linear-gradient(
-        160deg,
-        var(--surface-card) 0%,
-        color-mix(in srgb, var(--brand) 2%, var(--surface-card)) 65%,
-        color-mix(in srgb, var(--brand-2) 4%, var(--surface-card)) 100%
-      );
-      border-color: var(--surface-border);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 16px -10px rgba(15, 23, 42, 0.08);
+      background: var(--surface-card);
+      border-color: color-mix(in srgb, var(--surface-border) 62%, transparent);
+      box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.04), 0 10px 26px -14px rgba(15, 23, 42, 0.11);
     }
     #app-shell[data-surface="dark"] .card-grad {
       background: linear-gradient(
@@ -291,16 +286,11 @@
       background-color: var(--surface-muted);
     }
 
-    /* Sticky header elevation, interactive cards, accordions, popovers & transitions */
+    /* Airy clean white top header (lets the rich colored sidebar anchor the UI) */
     .app-header {
-      background: linear-gradient(
-        115deg,
-        color-mix(in srgb, var(--brand) 12%, var(--surface-card)) 0%,
-        color-mix(in srgb, var(--brand-2) 16%, var(--surface-card)) 54%,
-        color-mix(in srgb, var(--brand) 22%, var(--surface-card)) 100%
-      );
-      border-bottom: 1px solid color-mix(in srgb, var(--brand) 28%, var(--surface-border));
-      box-shadow: 0 2px 14px -8px color-mix(in srgb, var(--brand) 36%, rgba(15, 23, 42, 0.12));
+      background: color-mix(in srgb, var(--surface-card) 92%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--surface-border) 75%, transparent);
+      box-shadow: 0 1px 10px -6px rgba(15, 23, 42, 0.08);
       transition: box-shadow 200ms ease, background 200ms ease, border-color 200ms ease;
     }
     .app-header::before {
@@ -311,33 +301,46 @@
       background: linear-gradient(90deg, var(--brand) 0%, var(--brand-2) 100%);
     }
     #app-shell[data-surface="dark"] .app-header {
-      background: linear-gradient(
-        115deg,
-        color-mix(in srgb, var(--brand) 22%, var(--surface-card)) 0%,
-        color-mix(in srgb, var(--brand-2) 24%, var(--surface-card)) 55%,
-        color-mix(in srgb, var(--brand) 30%, var(--surface-card)) 100%
-      );
+      background: color-mix(in srgb, var(--surface-card) 92%, transparent);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
     }
     @media (prefers-color-scheme: dark) {
       #app-shell[data-surface="auto"] .app-header {
-        background: linear-gradient(
-          115deg,
-          color-mix(in srgb, var(--brand) 22%, var(--surface-card)) 0%,
-          color-mix(in srgb, var(--brand-2) 24%, var(--surface-card)) 55%,
-          color-mix(in srgb, var(--brand) 30%, var(--surface-card)) 100%
-        );
+        background: color-mix(in srgb, var(--surface-card) 92%, transparent);
+        border-bottom-color: rgba(255, 255, 255, 0.08);
       }
     }
     .app-header.is-scrolled {
-      box-shadow: 0 10px 28px -12px color-mix(in srgb, var(--brand) 42%, rgba(15, 23, 42, 0.22));
+      box-shadow: 0 10px 28px -14px rgba(15, 23, 42, 0.16);
     }
+    /* Rich solid-gradient sidebar (Musicale + Dashy style, follows user theme color) */
     .app-sidebar {
       background: linear-gradient(
         180deg,
-        color-mix(in srgb, var(--brand) 5%, var(--surface-sidebar)) 0%,
-        var(--surface-sidebar) 46%,
-        color-mix(in srgb, var(--brand-2) 6%, var(--surface-sidebar)) 100%
+        color-mix(in srgb, var(--brand) 84%, #0f172a) 0%,
+        color-mix(in srgb, var(--brand) 60%, var(--brand-2)) 58%,
+        color-mix(in srgb, var(--brand-2) 78%, #0f172a) 100%
       );
+      border-right-color: transparent !important;
+      box-shadow: 4px 0 24px -14px color-mix(in srgb, var(--brand) 55%, rgba(15, 23, 42, 0.35));
+    }
+    #app-shell[data-surface="dark"] .app-sidebar {
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--brand) 44%, #090e1c) 0%,
+        color-mix(in srgb, var(--brand-2) 32%, #070b14) 100%
+      );
+      border-right-color: rgba(255, 255, 255, 0.06) !important;
+    }
+    @media (prefers-color-scheme: dark) {
+      #app-shell[data-surface="auto"] .app-sidebar {
+        background: linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--brand) 44%, #090e1c) 0%,
+          color-mix(in srgb, var(--brand-2) 32%, #070b14) 100%
+        );
+        border-right-color: rgba(255, 255, 255, 0.06) !important;
+      }
     }
     .org-drag-handle {
       cursor: grab;
@@ -618,21 +621,17 @@
       }
     }
 
-    /* KPI tinted gradient cards (Soft) & Bold vibrant gradient cards (Bold) */
+    /* Floating pure white KPI cards with circular pastel icons (Musicale style) */
     .card-kpi-grad {
-      background: linear-gradient(
-        145deg,
-        var(--surface-card) 0%,
-        color-mix(in srgb, var(--brand) 7%, var(--surface-card)) 60%,
-        color-mix(in srgb, var(--brand-2) 9%, var(--surface-card)) 100%
-      );
-      border-color: color-mix(in srgb, var(--brand) 22%, var(--surface-border));
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 18px -12px rgba(15, 23, 42, 0.1);
+      background: var(--surface-card);
+      border-color: color-mix(in srgb, var(--surface-border) 55%, transparent);
+      box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.04), 0 10px 26px -14px rgba(15, 23, 42, 0.11);
     }
     .kpi-icon-tile {
-      background: color-mix(in srgb, var(--brand) 12%, var(--surface-card));
+      border-radius: 9999px !important;
+      background: color-mix(in srgb, var(--brand) 13%, var(--surface-card));
       color: var(--brand);
-      border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
+      border: 1px solid color-mix(in srgb, var(--brand) 16%, transparent);
     }
     #app-shell[data-card-style="bold"] .card-kpi-grad .kpi-icon-tile {
       background: rgba(255, 255, 255, 0.2);
@@ -724,46 +723,54 @@
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
     }
 
-    /* Beautified sidebar navigation & profile card */
+    /* Beautified sidebar navigation on rich colored sidebar (Musicale/Dashy style) */
+    .sidebar-workspace-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      backdrop-filter: blur(8px);
+    }
     .sidebar-nav-btn {
       position: relative;
       overflow: hidden;
       transition: background-color 160ms ease, color 160ms ease, transform 150ms ease, box-shadow 160ms ease, border-color 160ms ease;
     }
     .sidebar-nav-btn.is-active {
-      box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.7), 0 8px 20px -8px color-mix(in srgb, var(--brand) 65%, transparent);
+      background: rgba(255, 255, 255, 0.22) !important;
+      color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.28) !important;
+      box-shadow: inset 3px 0 0 #ffffff, 0 8px 20px -10px rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(6px);
     }
     .sidebar-nav-btn:not(.is-active):hover {
-      background-color: color-mix(in srgb, var(--surface-card) 92%, var(--brand) 8%);
-      color: var(--ink);
-      box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.08);
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
       transform: translateX(2px);
     }
     .sidebar-nav-icon {
       transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
     }
     .sidebar-nav-btn:not(.is-active):hover .sidebar-nav-icon {
-      color: var(--brand);
-      border-color: var(--brand-border);
-      background-color: color-mix(in srgb, var(--brand) 12%, var(--surface-card));
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.32);
+      background-color: rgba(255, 255, 255, 0.18);
     }
     .sidebar-section-label {
       display: flex;
       align-items: center;
       gap: 0.45rem;
-      padding: 0.25rem 0.625rem 0.15rem;
+      padding: 0.35rem 0.625rem 0.15rem;
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--ink-muted);
-      opacity: 0.88;
+      color: rgba(255, 255, 255, 0.68);
     }
     .sidebar-section-label::after {
       content: "";
       flex: 1;
       height: 1px;
-      background: linear-gradient(90deg, var(--surface-border), transparent);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.25), transparent);
     }
 
     .brand-logo-wrap {
@@ -815,7 +822,7 @@
         </div>
 
         <!-- Center: 3-Portal Switcher -->
-        <div id="portal-switcher" class="order-3 md:order-2 w-full md:w-auto grid grid-cols-3 md:flex items-center gap-1 p-1 rounded-xl border border-[var(--brand-border)] bg-[var(--surface-card)]/75 backdrop-blur-sm shadow-xs">
+        <div id="portal-switcher" class="order-3 md:order-2 w-full md:w-auto grid grid-cols-3 md:flex items-center gap-1 p-1 rounded-full border border-[var(--surface-border)] bg-[var(--surface-muted)]/90 shadow-inner">
           <!-- Rendered by JS -->
         </div>
 
@@ -834,32 +841,32 @@
       <!-- Sidebar -->
       <aside id="sidebar" class="app-sidebar fixed md:sticky inset-y-0 md:inset-y-auto md:top-[var(--header-h,65px)] md:self-start md:h-[calc(100vh-var(--header-h,65px))] md:overflow-y-auto thin-scroll left-0 z-40 w-64 lg:w-[276px] shrink-0 border-r border-[var(--surface-border)] transform -translate-x-full invisible pointer-events-none md:translate-x-0 md:visible md:pointer-events-auto transition-transform duration-200 flex flex-col justify-between p-3.5 gap-3.5">
         <div class="space-y-4">
-          <div class="flex items-center justify-between md:hidden px-1 pt-1">
+          <div class="flex items-center justify-between md:hidden px-1 pt-1 text-white">
             <span class="font-semibold text-sm">Menu</span>
-            <button id="close-sidebar-btn" type="button" class="text-xs px-2 py-1 rounded border border-[var(--surface-border)] cursor-pointer">Close</button>
+            <button id="close-sidebar-btn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-white/15 border border-white/25 text-white cursor-pointer">Close</button>
           </div>
 
-          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl border border-[var(--brand-border)]/70 bg-[var(--surface-card)]/70 shadow-xs">
-            <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[var(--ink)]">
-              <span class="w-2 h-2 rounded-full brand-grad-bg shrink-0"></span>
+          <div class="sidebar-workspace-pill flex items-center justify-between px-3 py-2 rounded-xl border shadow-xs">
+            <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-white">
+              <span class="w-2 h-2 rounded-full bg-white shrink-0 shadow-xs"></span>
               <span id="sidebar-nav-heading">Workspace</span>
             </span>
-            <span class="text-[10px] font-semibold text-[var(--ink-muted)]">OBParks</span>
+            <span class="text-[10px] font-semibold text-white/75">OBParks</span>
           </div>
 
           <nav id="nav-tabs" class="space-y-1" aria-label="Portal navigation">
             <!-- Rendered by JS -->
           </nav>
 
-          <div id="sidebar-context-card" class="rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] overflow-hidden shadow-sm">
+          <div id="sidebar-context-card" class="rounded-2xl border border-white/20 bg-[var(--surface-card)] overflow-hidden shadow-lg">
             <!-- Rendered by JS -->
           </div>
         </div>
 
-        <div class="pt-3 mt-auto border-t border-[var(--surface-border)]/80 shrink-0">
-          <button id="open-settings-btn" type="button" class="sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-[13px] font-medium cursor-pointer shadow-xs">
+        <div class="pt-3 mt-auto border-t border-white/15 shrink-0">
+          <button id="open-settings-btn" type="button" class="sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-white/20 bg-white/12 text-white text-[13px] font-medium cursor-pointer backdrop-blur-sm">
             <span class="flex items-center gap-2.5 min-w-0">
-              <span class="sidebar-nav-icon w-7 h-7 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)] flex items-center justify-center shrink-0">
+              <span class="sidebar-nav-icon w-7 h-7 rounded-lg border border-white/20 bg-white/15 text-white flex items-center justify-center shrink-0">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               </span>
               <span class="min-w-0 text-left leading-tight">
@@ -3534,13 +3541,13 @@
         if (settingsBtn) {
           const activeSettings = !!state.showSettings;
           settingsBtn.className = activeSettings
-            ? "sidebar-nav-btn is-active btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-transparent brand-grad-bg shadow-md text-[13px] font-semibold cursor-pointer"
-            : "sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-[13px] font-medium text-[var(--ink)] cursor-pointer";
+            ? "sidebar-nav-btn is-active btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-white/30 bg-white/22 text-white shadow-md text-[13px] font-semibold cursor-pointer backdrop-blur-sm"
+            : "sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-white/20 bg-white/12 text-white/95 text-[13px] font-medium cursor-pointer backdrop-blur-sm";
           const iconWrap = settingsBtn.querySelector(".sidebar-nav-icon");
           if (iconWrap) {
             iconWrap.className = activeSettings
-              ? "sidebar-nav-icon w-7 h-7 rounded-lg bg-white/20 text-white flex items-center justify-center shrink-0"
-              : "sidebar-nav-icon w-7 h-7 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)] text-[var(--ink-muted)] flex items-center justify-center shrink-0";
+              ? "sidebar-nav-icon w-7 h-7 rounded-lg bg-white/25 border border-white/30 text-white flex items-center justify-center shrink-0"
+              : "sidebar-nav-icon w-7 h-7 rounded-lg border border-white/20 bg-white/15 text-white flex items-center justify-center shrink-0";
           }
         }
       }
@@ -3845,13 +3852,13 @@
           return (
             sectionHtml +
             '<button type="button" data-subtab="' + item.id + '" ' +
-            'class="sidebar-nav-btn w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-[13px] font-medium cursor-pointer ' +
-            (active ? "is-active brand-grad-bg text-white font-semibold" : "text-[var(--ink-muted)]") + '">' +
+            'class="sidebar-nav-btn w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-[13px] font-medium border border-transparent cursor-pointer ' +
+            (active ? "is-active font-semibold" : "text-white/85 hover:text-white") + '">' +
               '<span class="flex items-center gap-2.5 min-w-0">' +
-                '<span class="sidebar-nav-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ' + (active ? "bg-white/20 text-white" : "border border-[var(--surface-border)]/80 bg-[var(--surface-card)] text-[var(--ink-muted)]") + '">' + item.icon + '</span>' +
+                '<span class="sidebar-nav-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ' + (active ? "bg-white/25 text-white border border-white/25" : "bg-white/10 text-white/90 border border-white/10") + '">' + item.icon + '</span>' +
                 '<span class="truncate">' + escapeHtml(item.label) + '</span>' +
               '</span>' +
-              '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ' + (active ? "bg-white/22 text-white" : "bg-[var(--surface-card)] text-[var(--ink-muted)] border border-[var(--surface-border)]") + '">' + escapeHtml(item.badge) + '</span>' +
+              '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ' + (active ? "bg-white text-slate-900 shadow-xs" : "bg-white/15 text-white border border-white/15") + '">' + escapeHtml(item.badge) + '</span>' +
             '</button>'
           );
         }).join("");
