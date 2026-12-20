@@ -7462,7 +7462,7 @@
                     '<input id="custom-text-hex" type="text" aria-label="Custom text hex code" value="' + escapeHtml(state.textColor ? state.textColor.toUpperCase() : "AUTO") + '" maxlength="7" placeholder="#020617" class="w-24 px-2 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-mono uppercase" />' +
                   '</div>' +
                 '</div>' +
-                '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">' +
+                '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">' +
                   TEXT_COLOR_PRESETS.map((tc) => {
                     const on = (state.textColor || "").toLowerCase() === tc.id.toLowerCase();
                     return (
