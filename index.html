@@ -963,6 +963,7 @@
         "Website / Remote"
       ];
 
+      const STORAGE_LOCATIONS_KEY = "obparks_locations_v1";
       const STORAGE_REQ_TYPES_KEY = "obparks_dept_request_types_v1";
       const STORAGE_SPONSORS_KEY = "obparks_sponsorship_v1";
       const SPONSOR_LEAD_NAME = "Rachel Jones";
@@ -1265,6 +1266,30 @@
       };
 
       const FALLBACK_REQUEST_TYPES = ["General Request", "Event Support", "Equipment / Access", "Other"];
+
+      function loadSavedLocations() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_LOCATIONS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed.map((x) => String(x || "").trim()).filter(Boolean);
+            }
+          }
+        } catch (err) {}
+        return OBP_LOCATIONS.slice();
+      }
+
+      function persistSavedLocations(list) {
+        try {
+          window.localStorage.setItem(STORAGE_LOCATIONS_KEY, JSON.stringify(list));
+        } catch (err) {}
+      }
+
+      function getLocationsList() {
+        if (!Array.isArray(state.locations) || state.locations.length === 0) return OBP_LOCATIONS.slice();
+        return state.locations;
+      }
 
       function loadSavedRequestTypes() {
         try {
@@ -1602,6 +1627,9 @@
         draftRequestType: "",
         draftCustomRequestType: "",
         draftLocation: "",
+        draftCustomLocation: "",
+        draftSaveCustomLocation: false,
+        locations: OBP_LOCATIONS.slice(),
         draftTitle: "",
         draftNotes: "",
         draftProjectId: "",
@@ -3897,6 +3925,13 @@
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>'
             },
             {
+              id: "locations",
+              section: "Organization",
+              label: "Locations",
+              badge: getLocationsList().length,
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
+            },
+            {
               id: "sponsorship",
               section: "Organization",
               label: "Sponsorship",
@@ -4133,8 +4168,10 @@
                   : "") +
               '</div>';
 
+          const liveLocations = getLocationsList();
           const locationOptions = '<option value=""' + (state.draftLocation === "" ? " selected" : "") + '>Select facility or location...</option>' +
-            OBP_LOCATIONS.map((loc) => '<option value="' + escapeHtml(loc) + '"' + (state.draftLocation === loc ? " selected" : "") + '>' + escapeHtml(loc) + '</option>').join("");
+            liveLocations.map((loc) => '<option value="' + escapeHtml(loc) + '"' + (state.draftLocation === loc ? " selected" : "") + '>' + escapeHtml(loc) + '</option>').join("") +
+            '<option value="__other__"' + (state.draftLocation === "__other__" ? " selected" : "") + '>Other (Type location…)</option>';
 
           const activeProjects = getActiveOpenProjects();
           const projOptions = '<option value=""' + (state.draftProjectId === "" ? " selected" : "") + '>Everyday Request (None)</option>' +
@@ -4245,7 +4282,18 @@
                 '<div>' +
                   '<label for="draft-location" class="block text-xs font-semibold mb-1">Facility / Location <span class="text-rose-600">*</span></label>' +
                   '<select id="draft-location" class="w-full px-2.5 py-2 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.location ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '">' + locationOptions + '</select>' +
-                  (errs.location ? '<div class="text-xs text-rose-600 mt-1 font-medium">Select a facility or location.</div>' : "") +
+                  (state.draftLocation === "__other__"
+                    ? '<div class="mt-2 p-3 rounded-xl border border-[var(--brand-border)] bg-[var(--surface-muted)]/50 space-y-2">' +
+                        '<label for="draft-custom-location" class="block text-xs font-semibold">Enter Facility or Location <span class="text-rose-600">*</span></label>' +
+                        '<input id="draft-custom-location" type="text" value="' + escapeHtml(state.draftCustomLocation || "") + '" placeholder="e.g., Central Park Parking Lot, North Trail, Tennis Court #4" ' +
+                          'class="w-full px-3 py-2 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.location ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '" />' +
+                        '<label class="inline-flex items-center gap-2 text-[11px] text-[var(--ink-muted)] cursor-pointer select-none">' +
+                          '<input id="draft-save-custom-location" type="checkbox"' + (state.draftSaveCustomLocation ? " checked" : "") + ' class="rounded border-[var(--surface-border)]" />' +
+                          '<span>Save this location to the list for future tickets</span>' +
+                        '</label>' +
+                      '</div>'
+                    : "") +
+                  (errs.location ? '<div class="text-xs text-rose-600 mt-1 font-medium">' + escapeHtml(state.draftLocation === "__other__" ? "Please type the facility or location." : "Select a facility or location.") + '</div>' : "") +
                 '</div>' +
 
                 '<div>' +
@@ -5923,6 +5971,71 @@
         if (state.adminTab === "proofs") {
           return renderProofsListView();
         }
+        // Admin Tab: Facilities & Locations
+        if (state.adminTab === "locations") {
+          const locList = getLocationsList();
+          const lowerSet = new Set(locList.map((l) => l.toLowerCase()));
+          const customTypedCount = state.tickets.filter((tk) => tk.location && !lowerSet.has(tk.location.toLowerCase())).length;
+          const usedTicketCount = state.tickets.filter((tk) => tk.location && lowerSet.has(tk.location.toLowerCase())).length;
+
+          const locRowsHtml = locList.length === 0
+            ? '<div class="p-6 text-center text-xs text-[var(--ink-muted)]">No locations added yet. Use the form above to add a facility or outdoor area.</div>'
+            : locList.map((loc, idx) => {
+                const count = state.tickets.filter((tk) => tk.location === loc).length;
+                return (
+                  '<div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 hover:bg-[var(--surface-muted)]/45 transition-colors ' + (idx % 2 === 1 ? "row-alt" : "") + '">' +
+                    '<div class="flex items-center gap-2.5 min-w-0">' +
+                      '<span class="w-7 h-7 rounded-full brand-soft border inline-flex items-center justify-center shrink-0">' +
+                        '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
+                      '</span>' +
+                      '<div class="min-w-0">' +
+                        '<div class="text-sm font-semibold truncate">' + escapeHtml(loc) + '</div>' +
+                        '<div class="text-[11px] text-[var(--ink-muted)]">' + count + ' ticket' + (count === 1 ? "" : "s") + ' using this location</div>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-1.5 shrink-0">' +
+                      '<button type="button" data-edit-location-idx="' + idx + '" class="px-3 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Edit</button>' +
+                      '<button type="button" data-delete-location-idx="' + idx + '" class="px-3 py-1 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-xs font-semibold cursor-pointer">Delete</button>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join("");
+
+          return (
+            '<div class="space-y-5">' +
+              '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+                '<div class="space-y-1">' +
+                  '<div class="inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Admin Setup</div>' +
+                  '<h1 class="text-xl font-bold tracking-tight">Facilities &amp; Locations</h1>' +
+                  '<p class="text-xs opacity-90 hero-sub">Manage the dropdown list for new tickets. Staff can also choose <strong>Other</strong> and type a one-off spot like a parking lot or trail.</p>' +
+                '</div>' +
+                '<button type="button" id="reset-locations-btn" class="hero-cta px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0">Reset Defaults</button>' +
+              '</div>' +
+
+              '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
+                renderKpiCard({ i: 0, label: "Listed Locations", value: locList.length, sub: "Shown in ticket dropdown", icon: "tag" }) +
+                renderKpiCard({ i: 1, label: "Tickets at Listed Spots", value: usedTicketCount, sub: "Using standard list", icon: "inbox" }) +
+                renderKpiCard({ i: 2, label: "Custom Typed Locations", value: customTypedCount, sub: "Entered via Other option", icon: "bolt" }) +
+              '</div>' +
+
+              '<div class="rounded-2xl border card-grad p-4 shadow-sm">' +
+                '<form id="admin-add-location-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">' +
+                  '<input id="admin-new-location-input" type="text" required placeholder="Add a facility or location (e.g., Central Park Parking Lot, Soccer Field #2)..." class="flex-1 px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs sm:text-sm" />' +
+                  '<button type="submit" class="btn-press brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer shrink-0">+ Add Location</button>' +
+                '</form>' +
+              '</div>' +
+
+              '<div class="rounded-2xl border card-grad overflow-hidden shadow-sm">' +
+                '<div class="px-4 py-3 border-b border-[var(--surface-border)] flex items-center justify-between gap-2">' +
+                  '<h2 class="text-sm font-bold">Active Facilities &amp; Locations (' + locList.length + ')</h2>' +
+                  '<span class="text-[11px] text-[var(--ink-muted)]">Plus “Other (Type location…)” always available</span>' +
+                '</div>' +
+                '<div class="divide-y divide-[var(--surface-border)]">' + locRowsHtml + '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
         if (state.adminTab === "request_types") {
           const allDetails = state.departments.map((d) => ({
             dept: d,
@@ -9994,7 +10107,11 @@
               '<div>' +
                 '<label class="block text-xs font-medium mb-1">Facility / Location</label>' +
                 '<select name="location" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-xs">' +
-                  OBP_LOCATIONS.map((loc) => '<option value="' + escapeHtml(loc) + '"' + (tk.location === loc ? " selected" : "") + '>' + escapeHtml(loc) + '</option>').join("") +
+                  (() => {
+                    const locs = getLocationsList().slice();
+                    if (tk.location && !locs.includes(tk.location)) locs.push(tk.location);
+                    return locs.map((loc) => '<option value="' + escapeHtml(loc) + '"' + (tk.location === loc ? " selected" : "") + '>' + escapeHtml(loc) + '</option>').join("");
+                  })() +
                 '</select>' +
               '</div>' +
               '<div>' +
@@ -11030,10 +11147,28 @@
         if (draftLocationEl) {
           draftLocationEl.addEventListener("change", () => {
             state.draftLocation = draftLocationEl.value;
-            if (state.draftLocation) {
-              delete state.formErrors.location;
-              render();
+            if (state.draftLocation !== "__other__") state.draftCustomLocation = "";
+            if (state.draftLocation && state.draftLocation !== "__other__") delete state.formErrors.location;
+            render();
+            if (state.draftLocation === "__other__") {
+              const inp = document.getElementById("draft-custom-location");
+              if (inp) inp.focus();
             }
+          });
+        }
+
+        const draftCustomLocationEl = document.getElementById("draft-custom-location");
+        if (draftCustomLocationEl) {
+          draftCustomLocationEl.addEventListener("input", () => {
+            state.draftCustomLocation = draftCustomLocationEl.value;
+            if (state.draftCustomLocation.trim()) delete state.formErrors.location;
+          });
+        }
+
+        const draftSaveCustomLocationEl = document.getElementById("draft-save-custom-location");
+        if (draftSaveCustomLocationEl) {
+          draftSaveCustomLocationEl.addEventListener("change", () => {
+            state.draftSaveCustomLocation = !!draftSaveCustomLocationEl.checked;
           });
         }
 
@@ -11160,7 +11295,7 @@
             const errors = {};
             if (!state.ticketDraftDeptId) errors.dept = "Department";
             if (!state.draftRequestType) errors.requestType = "Request Type";
-            if (!state.draftLocation) errors.location = "Facility / Location";
+            if (!state.draftLocation || (state.draftLocation === "__other__" && !String(state.draftCustomLocation || "").trim())) errors.location = "Facility / Location";
             if (!state.draftTitle.trim()) errors.title = "Ticket Title";
             if (!state.draftNotes.trim()) errors.notes = "Description / Details";
             if (!state.draftDue) errors.due = "Needed By Date";
@@ -11195,7 +11330,14 @@
             const notes = state.draftNotes.trim();
             const customType = state.draftRequestType === "Other" ? String(state.draftCustomRequestType || "").trim() : "";
             const requestType = customType || state.draftRequestType;
-            const location = state.draftLocation;
+            const location = state.draftLocation === "__other__" ? String(state.draftCustomLocation || "").trim() : state.draftLocation;
+            if (state.draftLocation === "__other__" && state.draftSaveCustomLocation && location) {
+              const cur = getLocationsList();
+              if (!cur.some((l) => l.toLowerCase() === location.toLowerCase())) {
+                state.locations = cur.concat([location]);
+                persistSavedLocations(state.locations);
+              }
+            }
             const projectId = state.draftProjectId || null;
             const sponsorId = state.draftSponsorId || null;
             const due = state.draftDue;
@@ -11261,6 +11403,8 @@
             state.draftRequestType = "";
             state.draftCustomRequestType = "";
             state.draftLocation = "";
+            state.draftCustomLocation = "";
+            state.draftSaveCustomLocation = false;
             state.draftTitle = "";
             state.draftNotes = "";
             state.draftProjectId = "";
@@ -12030,6 +12174,106 @@
             });
           });
         });
+
+        const addLocForm = document.getElementById("admin-add-location-form");
+        if (addLocForm) {
+          addLocForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const inp = document.getElementById("admin-new-location-input");
+            const val = String((inp && inp.value) || "").trim();
+            if (!val) return;
+            const cur = getLocationsList();
+            if (cur.some((l) => l.toLowerCase() === val.toLowerCase())) {
+              showToast("Already Exists", val + " is already in the locations list.", "error");
+              return;
+            }
+            state.locations = cur.concat([val]);
+            persistSavedLocations(state.locations);
+            showToast("Location Added", val + " is now available in the ticket form.");
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-edit-location-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = parseInt(btn.getAttribute("data-edit-location-idx"), 10);
+            const cur = getLocationsList();
+            const existing = cur[idx];
+            if (!existing) return;
+            openModal(
+              "Edit Facility / Location",
+              '<form id="edit-loc-form" class="space-y-4">' +
+                '<div>' +
+                  '<label class="block text-xs font-semibold mb-1">Location Name</label>' +
+                  '<input id="edit-loc-input" type="text" required value="' + escapeHtml(existing) + '" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)] text-sm" />' +
+                '</div>' +
+                '<div class="flex justify-end gap-2">' +
+                  '<button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl border border-[var(--surface-border)] text-xs font-semibold cursor-pointer">Cancel</button>' +
+                  '<button type="submit" class="brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">Save Changes</button>' +
+                '</div>' +
+              '</form>',
+              () => {
+                document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+                document.getElementById("edit-loc-form").addEventListener("submit", (ev) => {
+                  ev.preventDefault();
+                  const next = String(document.getElementById("edit-loc-input").value || "").trim();
+                  if (!next) return;
+                  if (cur.some((l, i) => i !== idx && l.toLowerCase() === next.toLowerCase())) {
+                    showToast("Duplicate Name", next + " already exists.", "error");
+                    return;
+                  }
+                  const updated = cur.slice();
+                  updated[idx] = next;
+                  state.locations = updated;
+                  persistSavedLocations(state.locations);
+                  state.tickets.forEach((tk) => { if (tk.location === existing) tk.location = next; });
+                  showToast("Location Updated", "Renamed to " + next + ".");
+                  closeModal();
+                  render();
+                });
+              }
+            );
+          });
+        });
+
+        document.querySelectorAll("[data-delete-location-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = parseInt(btn.getAttribute("data-delete-location-idx"), 10);
+            const cur = getLocationsList();
+            const target = cur[idx];
+            if (!target) return;
+            openConfirmDeleteModal({
+              title: "Delete Location",
+              itemName: target,
+              message: "Are you sure you want to remove this location from the ticket dropdown? Existing tickets will keep their saved location text.",
+              confirmLabel: "Yes, Delete Location",
+              onConfirm: () => {
+                state.locations = cur.filter((_, i) => i !== idx);
+                persistSavedLocations(state.locations);
+                showToast("Location Removed", target + " removed from dropdown.");
+                render();
+              }
+            });
+          });
+        });
+
+        const resetLocBtn = document.getElementById("reset-locations-btn");
+        if (resetLocBtn) {
+          resetLocBtn.addEventListener("click", () => {
+            openConfirmDeleteModal({
+              title: "Reset Locations to Default",
+              itemName: "Facilities & Locations List",
+              message: "Restore the default 6 Oak Brook Park District locations? Existing tickets will keep their saved location text.",
+              confirmLabel: "Yes, Reset Defaults",
+              onConfirm: () => {
+                state.locations = OBP_LOCATIONS.slice();
+                persistSavedLocations(state.locations);
+                showToast("Locations Reset", "Default Park District locations restored.");
+                render();
+              }
+            });
+          });
+        }
 
         document.querySelectorAll("[data-dept-quick-add-form]").forEach((form) => {
           form.addEventListener("submit", (e) => {
@@ -13470,6 +13714,7 @@
       state.sponsors = spInit.sponsors;
       state.proofs = buildDefaultProofs();
       state.userPrefsMap = loadAllSavedPrefs();
+      state.locations = loadSavedLocations();
       state.deptRequestTypesMap = loadSavedRequestTypes();
       const lastUser = loadLastUser();
       if (lastUser && getAllStaffProfiles().some((s) => s.name === lastUser)) {
