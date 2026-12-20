@@ -7,15 +7,18 @@
   <link rel="icon" type="image/png" href="https://www.obparks.org/favicon-32x32.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     html {
       scroll-behavior: smooth;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--app-font, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    }
+    body, #app-shell {
+      font-family: var(--app-font, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
     }
     h1, h2, h3, .font-display {
-      font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--app-display-font, "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
     }
     .font-mono {
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1405,7 +1408,28 @@
       }
 
       const PRIORITY_RANK = { Critical: 4, High: 3, Medium: 2, Low: 1 };
-      const DEFAULT_PREFS = { brand1: "#15803d", brand2: "#0d9488", cardStyle: "soft", surfaceMode: "light" };
+      const DEFAULT_PREFS = { brand1: "#15803d", brand2: "#0d9488", cardStyle: "soft", surfaceMode: "light", fontStyle: "inter", fontSize: "md", textColor: "" };
+      const FONT_STYLES = [
+        { id: "inter", label: "Modern Sans", sample: "Aa", css: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif', display: '"Plus Jakarta Sans", "Inter", sans-serif', desc: "Clean default" },
+        { id: "atkinson", label: "ADA High-Legibility", sample: "Aa", css: '"Atkinson Hyperlegible", Verdana, sans-serif', display: '"Atkinson Hyperlegible", Verdana, sans-serif', desc: "Built for low vision" },
+        { id: "jakarta", label: "Geometric", sample: "Aa", css: '"Plus Jakarta Sans", "Inter", sans-serif', display: '"Plus Jakarta Sans", "Inter", sans-serif', desc: "Soft rounded feel" },
+        { id: "verdana", label: "Classic Readable", sample: "Aa", css: 'Verdana, Tahoma, Geneva, sans-serif', display: 'Verdana, Tahoma, sans-serif', desc: "Wide letter spacing" },
+        { id: "serif", label: "Editorial Serif", sample: "Aa", css: 'Georgia, "Times New Roman", serif', display: 'Georgia, "Times New Roman", serif', desc: "Traditional print style" }
+      ];
+      const FONT_SIZES = [
+        { id: "sm", label: "Small", rootPct: "92%", desc: "Compact" },
+        { id: "md", label: "Normal", rootPct: "100%", desc: "Default" },
+        { id: "lg", label: "Large", rootPct: "110%", desc: "Easy read" },
+        { id: "xl", label: "Extra Large", rootPct: "120%", desc: "ADA+" }
+      ];
+      const TEXT_COLOR_PRESETS = [
+        { id: "", label: "Auto (Default)", hex: "", swatch: "linear-gradient(135deg, #0f172a 50%, #f8fafc 50%)" },
+        { id: "#020617", label: "High-Contrast Black", hex: "#020617", swatch: "#020617" },
+        { id: "#0b2545", label: "Deep Navy", hex: "#0b2545", swatch: "#0b2545" },
+        { id: "#1e293b", label: "Soft Charcoal", hex: "#1e293b", swatch: "#1e293b" },
+        { id: "#ffffff", label: "High-Contrast White", hex: "#ffffff", swatch: "#ffffff" },
+        { id: "#fefce8", label: "Warm Cream", hex: "#fefce8", swatch: "#fefce8" }
+      ];
       const STORAGE_PREFS_KEY = "obparks_user_prefs_v1";
       const STORAGE_USER_KEY = "obparks_last_user_v1";
 
@@ -1539,6 +1563,9 @@
         cardStyle: "soft",
         brand1: "#15803d",
         brand2: "#0d9488",
+        fontStyle: "inter",
+        fontSize: "md",
+        textColor: "",
 
         // Team ticket form draft & validation state
         ticketDraftDeptId: "",
@@ -3336,7 +3363,10 @@
           brand1: entry.brand1 || DEFAULT_PREFS.brand1,
           brand2: entry.brand2 || DEFAULT_PREFS.brand2,
           cardStyle: entry.cardStyle || DEFAULT_PREFS.cardStyle,
-          surfaceMode: entry.surfaceMode || DEFAULT_PREFS.surfaceMode
+          surfaceMode: entry.surfaceMode || DEFAULT_PREFS.surfaceMode,
+          fontStyle: entry.fontStyle || DEFAULT_PREFS.fontStyle,
+          fontSize: entry.fontSize || DEFAULT_PREFS.fontSize,
+          textColor: typeof entry.textColor === "string" ? entry.textColor : DEFAULT_PREFS.textColor
         };
       }
 
@@ -3346,6 +3376,9 @@
         state.brand2 = prefs.brand2;
         state.cardStyle = prefs.cardStyle;
         state.surfaceMode = prefs.surfaceMode;
+        state.fontStyle = prefs.fontStyle;
+        state.fontSize = prefs.fontSize;
+        state.textColor = prefs.textColor;
         state.hasUnsavedSettings = false;
       }
 
@@ -3355,7 +3388,10 @@
           state.brand1.toLowerCase() !== saved.brand1.toLowerCase() ||
           state.brand2.toLowerCase() !== saved.brand2.toLowerCase() ||
           state.cardStyle !== saved.cardStyle ||
-          state.surfaceMode !== saved.surfaceMode
+          state.surfaceMode !== saved.surfaceMode ||
+          state.fontStyle !== saved.fontStyle ||
+          state.fontSize !== saved.fontSize ||
+          (state.textColor || "").toLowerCase() !== (saved.textColor || "").toLowerCase()
         );
       }
 
@@ -3369,10 +3405,50 @@
           brand1: state.brand1,
           brand2: state.brand2,
           cardStyle: state.cardStyle,
-          surfaceMode: state.surfaceMode
+          surfaceMode: state.surfaceMode,
+          fontStyle: state.fontStyle,
+          fontSize: state.fontSize,
+          textColor: state.textColor || ""
         };
         persistAllSavedPrefs(state.userPrefsMap);
         state.hasUnsavedSettings = false;
+      }
+
+      function getHexLuminance(hex) {
+        const clean = String(hex || "").replace("#", "");
+        if (!/^[0-9a-fA-F]{6}$/.test(clean)) return 0;
+        const rgb = [0, 2, 4].map((i) => {
+          const v = parseInt(clean.slice(i, i + 2), 16) / 255;
+          return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+      }
+
+      function calcContrastRatio(fgHex, bgHex) {
+        const l1 = getHexLuminance(fgHex);
+        const l2 = getHexLuminance(bgHex);
+        const bright = Math.max(l1, l2);
+        const dark = Math.min(l1, l2);
+        return (bright + 0.05) / (dark + 0.05);
+      }
+
+      function getEffectiveCardBgHex() {
+        if (state.surfaceMode === "dark") return "#0f172a";
+        if (state.surfaceMode === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) return "#0f172a";
+        return "#ffffff";
+      }
+
+      function getEffectiveInkHex() {
+        if (state.textColor && /^#[0-9A-Fa-f]{6}$/.test(state.textColor)) return state.textColor;
+        return getEffectiveCardBgHex() === "#0f172a" ? "#f8fafc" : "#0f172a";
+      }
+
+      function getWcagBadgeHtml() {
+        const ratio = calcContrastRatio(getEffectiveInkHex(), getEffectiveCardBgHex());
+        const txt = ratio.toFixed(1) + ":1";
+        if (ratio >= 7) return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 border border-emerald-500/30">Contrast ' + txt + ' · WCAG AAA</span>';
+        if (ratio >= 4.5) return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-700 border border-sky-500/30">Contrast ' + txt + ' · WCAG AA</span>';
+        return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-600 border border-rose-500/35">Contrast ' + txt + ' · Low Contrast</span>';
       }
 
       function applyTheme() {
@@ -3382,6 +3458,29 @@
         shell.style.setProperty("--brand", state.brand1);
         shell.style.setProperty("--brand-2", state.brand2);
         shell.style.setProperty("--brand-hover", darkenHex(state.brand1, 18));
+
+        const fsObj = FONT_STYLES.find((f) => f.id === state.fontStyle) || FONT_STYLES[0];
+        const szObj = FONT_SIZES.find((s) => s.id === state.fontSize) || FONT_SIZES[1];
+        document.documentElement.style.setProperty("--app-font", fsObj.css);
+        document.documentElement.style.setProperty("--app-display-font", fsObj.display);
+        document.documentElement.style.fontSize = szObj.rootPct;
+
+        if (state.textColor && /^#[0-9A-Fa-f]{6}$/.test(state.textColor)) {
+          shell.style.setProperty("--ink", state.textColor);
+          shell.style.setProperty("--ink-muted", "color-mix(in srgb, " + state.textColor + " 72%, var(--surface-card))");
+        } else {
+          shell.style.removeProperty("--ink");
+          shell.style.removeProperty("--ink-muted");
+        }
+
+        const textHexInp = document.getElementById("custom-text-hex");
+        const textPickInp = document.getElementById("custom-text-color");
+        const effInk = getEffectiveInkHex();
+        if (textHexInp && document.activeElement !== textHexInp) textHexInp.value = state.textColor ? state.textColor.toUpperCase() : "AUTO";
+        if (textPickInp) textPickInp.value = effInk;
+
+        const wcagSlot = document.getElementById("settings-wcag-badge");
+        if (wcagSlot) wcagSlot.innerHTML = getWcagBadgeHtml();
 
         const hex1 = document.getElementById("custom-hex-1");
         const pick1 = document.getElementById("custom-color-1");
@@ -7307,8 +7406,81 @@
               '</div>' +
             '</div>' +
 
+            '<div class="rounded-2xl border card-grad p-5 shadow-sm space-y-5">' +
+              '<div class="flex flex-wrap items-start justify-between gap-2">' +
+                '<div>' +
+                  '<h2 class="text-base font-bold">3. Text &amp; Accessibility (ADA)</h2>' +
+                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Adjust font style, text size, and text color contrast for easier reading. Saved just for your account.</p>' +
+                '</div>' +
+                '<div id="settings-wcag-badge">' + getWcagBadgeHtml() + '</div>' +
+              '</div>' +
+
+              '<div>' +
+                '<div class="text-xs font-semibold mb-2">Font Style</div>' +
+                '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">' +
+                  FONT_STYLES.map((f) => {
+                    const on = state.fontStyle === f.id;
+                    return (
+                      '<button type="button" data-font-style="' + f.id + '" aria-pressed="' + (on ? "true" : "false") + '" ' +
+                      'style="font-family:' + escapeHtml(f.css) + ';" ' +
+                      'class="text-left rounded-xl border p-3 transition cursor-pointer space-y-1 ' +
+                      (on ? "border-[var(--brand)] ring-2 ring-[var(--brand)] card-kpi-grad shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] hover:border-[var(--brand-border)]") + '">' +
+                        '<div class="flex items-center justify-between gap-1">' +
+                          '<span class="text-lg font-bold leading-none">' + f.sample + '</span>' +
+                          (on ? '<span class="w-4 h-4 rounded-full brand-grad-bg text-white text-[10px] font-bold inline-flex items-center justify-center">✓</span>' : "") +
+                        '</div>' +
+                        '<div class="text-xs font-bold leading-snug">' + escapeHtml(f.label) + '</div>' +
+                        '<div class="text-[11px] text-[var(--ink-muted)] leading-snug">' + escapeHtml(f.desc) + '</div>' +
+                      '</button>'
+                    );
+                  }).join("") +
+                '</div>' +
+              '</div>' +
+
+              '<div>' +
+                '<div class="text-xs font-semibold mb-2">Text Size</div>' +
+                '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">' +
+                  FONT_SIZES.map((s) => {
+                    const on = state.fontSize === s.id;
+                    return (
+                      '<button type="button" data-font-size="' + s.id + '" aria-pressed="' + (on ? "true" : "false") + '" ' +
+                      'class="px-3 py-2.5 rounded-xl border text-center transition cursor-pointer ' +
+                      (on ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] hover:border-[var(--brand-border)]") + '">' +
+                        '<div class="font-bold leading-tight" style="font-size:' + s.rootPct + ';">' + escapeHtml(s.label) + '</div>' +
+                        '<div class="text-[10px] mt-0.5 ' + (on ? "text-white/85" : "text-[var(--ink-muted)]") + '">' + escapeHtml(s.desc) + ' (' + s.rootPct + ')</div>' +
+                      '</button>'
+                    );
+                  }).join("") +
+                '</div>' +
+              '</div>' +
+
+              '<div class="pt-3 border-t border-[var(--surface-border)] space-y-3">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                  '<div class="text-xs font-semibold">Text Color &amp; Contrast</div>' +
+                  '<div class="flex items-center gap-2">' +
+                    '<input id="custom-text-color" type="color" aria-label="Custom text color" value="' + escapeHtml(getEffectiveInkHex()) + '" class="w-8 h-8 rounded-lg border border-[var(--surface-border)] bg-transparent cursor-pointer p-0.5 shrink-0" />' +
+                    '<input id="custom-text-hex" type="text" aria-label="Custom text hex code" value="' + escapeHtml(state.textColor ? state.textColor.toUpperCase() : "AUTO") + '" maxlength="7" placeholder="#020617" class="w-24 px-2 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-mono uppercase" />' +
+                  '</div>' +
+                '</div>' +
+                '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">' +
+                  TEXT_COLOR_PRESETS.map((tc) => {
+                    const on = (state.textColor || "").toLowerCase() === tc.id.toLowerCase();
+                    return (
+                      '<button type="button" data-text-color="' + escapeHtml(tc.id) + '" aria-pressed="' + (on ? "true" : "false") + '" ' +
+                      'class="flex items-center gap-2 px-2.5 py-2 rounded-xl border text-left transition cursor-pointer ' +
+                      (on ? "border-[var(--brand)] ring-2 ring-[var(--brand)] bg-[var(--surface-card)] shadow-xs" : "border-[var(--surface-border)] bg-[var(--surface-card)] hover:border-[var(--brand-border)]") + '">' +
+                        '<span class="w-5 h-5 rounded-full border border-slate-300 shrink-0" style="background:' + tc.swatch + ';"></span>' +
+                        '<span class="text-[11px] font-semibold leading-tight truncate">' + escapeHtml(tc.label) + '</span>' +
+                      '</button>'
+                    );
+                  }).join("") +
+                '</div>' +
+                '<p class="text-[11px] text-[var(--ink-muted)]">Tip: Use <strong>High-Contrast Black</strong> on Light mode or <strong>High-Contrast White</strong> on Dark mode for maximum <strong>WCAG AAA</strong> legibility.</p>' +
+              '</div>' +
+            '</div>' +
+
             '<div class="rounded-2xl border card-grad p-5 shadow-sm space-y-3">' +
-              '<div class="text-xs font-semibold text-[var(--ink-muted)] uppercase tracking-wider">3. Live Preview</div>' +
+              '<div class="text-xs font-semibold text-[var(--ink-muted)] uppercase tracking-wider">4. Live Preview</div>' +
               '<div class="rounded-2xl border card-hero-grad p-4 flex flex-wrap items-center justify-between gap-3">' +
                 '<div>' +
                   '<div class="text-sm font-bold">Oak Brook Park District</div>' +
@@ -10515,8 +10687,11 @@
             state.brand2 = DEFAULT_PREFS.brand2;
             state.cardStyle = DEFAULT_PREFS.cardStyle;
             state.surfaceMode = DEFAULT_PREFS.surfaceMode;
+            state.fontStyle = DEFAULT_PREFS.fontStyle;
+            state.fontSize = DEFAULT_PREFS.fontSize;
+            state.textColor = DEFAULT_PREFS.textColor;
             saveCurrentPrefsForUser(state.currentStaff);
-            showToast("Default Theme Restored", "Default color preferences saved for " + state.currentStaff + ".");
+            showToast("Default Theme Restored", "Default color and text preferences saved for " + state.currentStaff + ".");
             render();
           });
         }
@@ -10555,6 +10730,51 @@
             render();
           });
         });
+
+        document.querySelectorAll("[data-font-style]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.fontStyle = btn.getAttribute("data-font-style");
+            state.hasUnsavedSettings = isPrefsDirty();
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-font-size]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.fontSize = btn.getAttribute("data-font-size");
+            state.hasUnsavedSettings = isPrefsDirty();
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-text-color]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.textColor = btn.getAttribute("data-text-color") || "";
+            state.hasUnsavedSettings = isPrefsDirty();
+            render();
+          });
+        });
+
+        const customTextColor = document.getElementById("custom-text-color");
+        if (customTextColor) {
+          customTextColor.addEventListener("input", (e) => {
+            state.textColor = e.target.value;
+            syncSettingsUnsavedUi();
+          });
+        }
+        const customTextHex = document.getElementById("custom-text-hex");
+        if (customTextHex) {
+          customTextHex.addEventListener("input", (e) => {
+            const val = e.target.value.trim();
+            if (val.toUpperCase() === "AUTO" || val === "") {
+              state.textColor = "";
+              syncSettingsUnsavedUi();
+            } else if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+              state.textColor = val;
+              syncSettingsUnsavedUi();
+            }
+          });
+        }
 
         const customColor1 = document.getElementById("custom-color-1");
         if (customColor1) {
