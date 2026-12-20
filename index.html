@@ -5587,6 +5587,12 @@
               const deptTaskSectionsHtml = stats.deptStats.map((d, dIdx) => {
                 const rowsHtml = d.tasks.map((task, tIdx) => {
                   const overdue = isOverdue(task.due, task.status);
+                  const ledTaskMenu = renderMoreMenu(
+                    "mgr-led-task-" + task.id,
+                    '<button type="button" data-edit-task="' + task.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer">Edit Task</button>' +
+                    '<div class="my-1 border-t border-[var(--surface-border)]"></div>' +
+                    '<button type="button" data-delete-task="' + task.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-500/10 cursor-pointer">Delete Task</button>'
+                  );
                   return (
                     '<div class="p-3.5 border-t border-[var(--surface-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 ' + (tIdx % 2 === 1 ? "row-alt" : "") + '">' +
                       '<div class="min-w-0 space-y-1">' +
@@ -5597,7 +5603,10 @@
                         '</div>' +
                         '<div class="text-xs text-[var(--ink-muted)]">Owner: <strong class="text-[var(--ink)]">' + escapeHtml(task.assignee) + '</strong> · Due ' + escapeHtml(task.due) + ' · ' + task.pct + '%</div>' +
                       '</div>' +
-                      '<button type="button" data-nudge-task="' + task.id + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold shrink-0 cursor-pointer">Send Reminder</button>' +
+                      '<div class="flex items-center gap-2 shrink-0">' +
+                        '<button type="button" data-nudge-task="' + task.id + '" class="px-3 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Send Reminder</button>' +
+                        ledTaskMenu +
+                      '</div>' +
                     '</div>'
                   );
                 }).join("");
@@ -5641,9 +5650,15 @@
                         '</div>' +
                       '</div>' +
                     '</div>' +
-                    (getProjectLifecycle(activeLedProj) !== "past"
-                      ? '<button type="button" data-open-project-ticket="' + escapeHtml(activeLedProj.id) + '" class="hero-cta px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-semibold shadow-sm cursor-pointer shrink-0">+ Open Ticket for Project</button>'
-                      : "") +
+                    '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                      '<button type="button" data-edit-project="' + escapeHtml(activeLedProj.id) + '" class="btn-press px-3.5 py-2 rounded-xl border border-white/30 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer hero-pill">Edit Project</button>' +
+                      (state.projects.length > 1
+                        ? '<button type="button" data-delete-project="' + escapeHtml(activeLedProj.id) + '" class="btn-press px-3 py-2 rounded-xl border border-rose-200/50 bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-semibold cursor-pointer">Delete</button>'
+                        : "") +
+                      (getProjectLifecycle(activeLedProj) !== "past"
+                        ? '<button type="button" data-open-project-ticket="' + escapeHtml(activeLedProj.id) + '" class="hero-cta px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-semibold shadow-sm cursor-pointer">+ Open Ticket for Project</button>'
+                        : "") +
+                    '</div>' +
                   '</div>' +
                   '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' + deptCardsHtml + '</div>' +
                   '<div class="space-y-3">' + deptTaskSectionsHtml + '</div>' +
@@ -5689,6 +5704,13 @@
                       rosterNames
                     });
 
+                    const taskMoreMenu = renderMoreMenu(
+                      "mgr-dept-task-" + task.id,
+                      '<button type="button" data-edit-task="' + task.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer">Edit Task</button>' +
+                      '<div class="my-1 border-t border-[var(--surface-border)]"></div>' +
+                      '<button type="button" data-delete-task="' + task.id + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-500/10 cursor-pointer">Delete Task</button>'
+                    );
+
                     return (
                       '<div class="p-4 border-t border-[var(--surface-border)] flex flex-col lg:flex-row lg:items-center justify-between gap-3 ' + (tIdx % 2 === 1 ? "row-alt" : "") + '">' +
                         '<div class="space-y-1 min-w-0">' +
@@ -5709,11 +5731,23 @@
                             '<input type="range" min="0" max="100" step="5" value="' + task.pct + '" style="--pct:' + task.pct + '%" data-any-task-slider="' + task.id + '" class="brand-slider flex-1 min-w-0 cursor-pointer" />' +
                             '<span class="text-xs font-bold tabular-nums w-10 shrink-0 text-right">' + task.pct + '%</span>' +
                           '</div>' +
+                          taskMoreMenu +
                         '</div>' +
                       '</div>'
                     );
                   }).join("");
 
+              const isDeptLead = p.lead === dept.head || dept.roster.some((m) => (m.accessLevel === "Lead Manager" || m.accessLevel === "Manager") && m.name === p.lead);
+              const projMenu = isDeptLead
+                ? renderMoreMenu(
+                    "mgr-proj-" + p.id,
+                    '<button type="button" data-edit-project="' + escapeHtml(p.id) + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer">Edit Project</button>' +
+                    (state.projects.length > 1
+                      ? '<div class="my-1 border-t border-[var(--surface-border)]"></div>' +
+                        '<button type="button" data-delete-project="' + escapeHtml(p.id) + '" role="menuitem" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-500/10 cursor-pointer">Delete Project</button>'
+                      : "")
+                  )
+                : "";
               return (
                 '<div class="rounded-2xl border overflow-hidden shadow-sm ' + (pIdx % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
                   '<div class="p-4 flex flex-wrap items-center justify-between gap-3">' +
@@ -5721,9 +5755,10 @@
                       '<div class="font-bold text-base">' + escapeHtml(p.name) + '</div>' +
                       '<div class="text-xs text-[var(--ink-muted)]">Project Lead: ' + escapeHtml(p.lead) + ' · Update assignees and progress below.</div>' +
                     '</div>' +
-                    '<div class="flex items-center gap-3">' +
+                    '<div class="flex items-center gap-2.5">' +
                       '<div class="w-28 h-2.5 rounded-full bg-[var(--surface-muted)] overflow-hidden"><div class="h-full rounded-full brand-grad-bar" style="width:' + pct + '%;"></div></div>' +
                       '<span class="text-xs font-bold px-2.5 py-1 rounded-lg brand-soft border tabular-nums">' + pct + '%</span>' +
+                      projMenu +
                     '</div>' +
                   '</div>' +
                   rows +
@@ -12068,6 +12103,38 @@
 
         const editProjBtn = document.getElementById("open-edit-project-btn");
         if (editProjBtn) editProjBtn.addEventListener("click", () => openEditProjectModal(state.activeProjectId));
+
+        document.querySelectorAll("[data-edit-project]").forEach((btn) => {
+          btn.addEventListener("click", () => openEditProjectModal(btn.getAttribute("data-edit-project")));
+        });
+
+        document.querySelectorAll("[data-delete-project]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (state.projects.length <= 1) return;
+            const pid = btn.getAttribute("data-delete-project");
+            const deleted = state.projects.find((p) => p.id === pid);
+            if (!deleted) return;
+            openConfirmDeleteModal({
+              title: "Delete Project",
+              itemName: deleted.name,
+              message: "Are you sure you want to delete this project and unlink its tasks from any tickets? This action cannot be undone.",
+              confirmLabel: "Yes, Delete Project",
+              onConfirm: () => {
+                state.projects = state.projects.filter((p) => p.id !== deleted.id);
+                state.tickets.forEach((tk) => {
+                  if (tk.projectId === deleted.id) {
+                    tk.projectId = null;
+                    tk.taskId = null;
+                  }
+                });
+                if (state.activeProjectId === deleted.id) state.activeProjectId = state.projects[0].id;
+                if (state.managerLedProjectId === deleted.id) state.managerLedProjectId = "";
+                showToast("Project Deleted", deleted.name + " was removed.");
+                render();
+              }
+            });
+          });
+        });
 
         const deleteProjBtn = document.getElementById("delete-project-btn");
         if (deleteProjBtn) {
