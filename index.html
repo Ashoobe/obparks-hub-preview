@@ -265,6 +265,36 @@
       border-color: var(--surface-border);
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
+    /* Distinct tinted department/project header bands for instant visual grouping */
+    .dept-band-card {
+      border-left-width: 4px !important;
+      background: var(--surface-card);
+    }
+    .dept-band-0 { border-left-color: #4f46e5 !important; }
+    .dept-band-0 > .dept-band-header { background: color-mix(in srgb, #4f46e5 13%, var(--surface-card)); border-bottom: 1px solid color-mix(in srgb, #4f46e5 24%, var(--surface-border)); }
+    .dept-band-1 { border-left-color: #059669 !important; }
+    .dept-band-1 > .dept-band-header { background: color-mix(in srgb, #059669 13%, var(--surface-card)); border-bottom: 1px solid color-mix(in srgb, #059669 24%, var(--surface-border)); }
+    .dept-band-2 { border-left-color: #0284c7 !important; }
+    .dept-band-2 > .dept-band-header { background: color-mix(in srgb, #0284c7 13%, var(--surface-card)); border-bottom: 1px solid color-mix(in srgb, #0284c7 24%, var(--surface-border)); }
+    .dept-band-3 { border-left-color: #d97706 !important; }
+    .dept-band-3 > .dept-band-header { background: color-mix(in srgb, #d97706 14%, var(--surface-card)); border-bottom: 1px solid color-mix(in srgb, #d97706 26%, var(--surface-border)); }
+    .dept-band-4 { border-left-color: #9333ea !important; }
+    .dept-band-4 > .dept-band-header { background: color-mix(in srgb, #9333ea 13%, var(--surface-card)); border-bottom: 1px solid color-mix(in srgb, #9333ea 24%, var(--surface-border)); }
+    .dept-band-5 { border-left-color: #e11d48 !important; }
+    .dept-band-5 > .dept-band-header { background: color-mix(in srgb, #e11d48 12%, var(--surface-card)); border-bottom: 1px solid color-mix(in srgb, #e11d48 24%, var(--surface-border)); }
+    #app-shell[data-surface="dark"] .dept-band-0 > .dept-band-header { background: color-mix(in srgb, #6366f1 24%, var(--surface-card)); }
+    #app-shell[data-surface="dark"] .dept-band-1 > .dept-band-header { background: color-mix(in srgb, #10b981 22%, var(--surface-card)); }
+    #app-shell[data-surface="dark"] .dept-band-2 > .dept-band-header { background: color-mix(in srgb, #0ea5e9 22%, var(--surface-card)); }
+    #app-shell[data-surface="dark"] .dept-band-3 > .dept-band-header { background: color-mix(in srgb, #f59e0b 22%, var(--surface-card)); }
+    #app-shell[data-surface="dark"] .dept-band-4 > .dept-band-header { background: color-mix(in srgb, #a855f7 24%, var(--surface-card)); }
+    #app-shell[data-surface="dark"] .dept-band-5 > .dept-band-header { background: color-mix(in srgb, #f43f5e 22%, var(--surface-card)); }
+    .dept-band-dot-0 { background: #4f46e5; }
+    .dept-band-dot-1 { background: #059669; }
+    .dept-band-dot-2 { background: #0284c7; }
+    .dept-band-dot-3 { background: #d97706; }
+    .dept-band-dot-4 { background: #9333ea; }
+    .dept-band-dot-5 { background: #e11d48; }
+
     .row-alt {
       background-color: color-mix(in srgb, var(--brand) 4%, var(--surface-muted));
     }
@@ -5611,15 +5641,17 @@
                   );
                 }).join("");
 
+                const band = dIdx % 6;
                 return (
-                  '<div class="rounded-2xl border overflow-hidden shadow-sm ' + (dIdx % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
-                    '<div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2">' +
-                      '<div class="flex items-center gap-2 flex-wrap">' +
-                        '<span class="font-bold text-sm">' + escapeHtml(d.dept.name) + '</span>' +
+                  '<div class="dept-band-card dept-band-' + band + ' rounded-2xl border border-[var(--surface-border)] overflow-hidden shadow-sm">' +
+                    '<div class="dept-band-header px-4 py-3 flex flex-wrap items-center justify-between gap-2">' +
+                      '<div class="flex items-center gap-2.5 flex-wrap">' +
+                        '<span class="w-2.5 h-2.5 rounded-full shrink-0 dept-band-dot-' + band + '"></span>' +
+                        '<span class="font-bold text-sm text-[var(--ink)]">' + escapeHtml(d.dept.name) + '</span>' +
                         '<span class="text-xs text-[var(--ink-muted)]">Manager: ' + escapeHtml(d.dept.head) + '</span>' +
                       '</div>' +
                       '<div class="flex items-center gap-2">' +
-                        '<span class="text-xs font-bold px-2.5 py-0.5 rounded-lg brand-soft border tabular-nums">' + d.pct + '%</span>' +
+                        '<span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-[var(--surface-card)] border border-[var(--surface-border)] tabular-nums">' + d.pct + '%</span>' +
                         '<button type="button" data-add-dept-task="' + d.dept.id + '" data-task-proj-id="' + activeLedProj.id + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">+ Task</button>' +
                       '</div>' +
                     '</div>' +
@@ -5748,16 +5780,20 @@
                       : "")
                   )
                 : "";
+              const pBand = pIdx % 6;
               return (
-                '<div class="rounded-2xl border overflow-hidden shadow-sm ' + (pIdx % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
-                  '<div class="p-4 flex flex-wrap items-center justify-between gap-3">' +
-                    '<div>' +
-                      '<div class="font-bold text-base">' + escapeHtml(p.name) + '</div>' +
-                      '<div class="text-xs text-[var(--ink-muted)]">Project Lead: ' + escapeHtml(p.lead) + ' · Update assignees and progress below.</div>' +
+                '<div class="dept-band-card dept-band-' + pBand + ' rounded-2xl border border-[var(--surface-border)] overflow-hidden shadow-sm">' +
+                  '<div class="dept-band-header p-4 flex flex-wrap items-center justify-between gap-3">' +
+                    '<div class="flex items-center gap-2.5">' +
+                      '<span class="w-2.5 h-2.5 rounded-full shrink-0 dept-band-dot-' + pBand + '"></span>' +
+                      '<div>' +
+                        '<div class="font-bold text-base">' + escapeHtml(p.name) + '</div>' +
+                        '<div class="text-xs text-[var(--ink-muted)]">Project Lead: ' + escapeHtml(p.lead) + ' · Update assignees and progress below.</div>' +
+                      '</div>' +
                     '</div>' +
                     '<div class="flex items-center gap-2.5">' +
-                      '<div class="w-28 h-2.5 rounded-full bg-[var(--surface-muted)] overflow-hidden"><div class="h-full rounded-full brand-grad-bar" style="width:' + pct + '%;"></div></div>' +
-                      '<span class="text-xs font-bold px-2.5 py-1 rounded-lg brand-soft border tabular-nums">' + pct + '%</span>' +
+                      '<div class="w-28 h-2.5 rounded-full bg-[var(--surface-card)]/90 border border-[var(--surface-border)] overflow-hidden"><div class="h-full rounded-full brand-grad-bar" style="width:' + pct + '%;"></div></div>' +
+                      '<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--surface-card)] border border-[var(--surface-border)] tabular-nums">' + pct + '%</span>' +
                       projMenu +
                     '</div>' +
                   '</div>' +
@@ -6623,23 +6659,25 @@
                   );
                 }).join("");
 
+            const treeBand = treeCards.length % 6;
             treeCards.push(
-              '<div class="rounded-2xl border overflow-hidden shadow-sm ' + (treeCards.length % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
-                '<div class="w-full px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-[var(--surface-muted)]/35 transition">' +
+              '<div class="dept-band-card dept-band-' + treeBand + ' rounded-2xl border border-[var(--surface-border)] overflow-hidden shadow-sm">' +
+                '<div class="dept-band-header w-full px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition">' +
                   '<button type="button" data-toggle-dept="' + d.dept.id + '" aria-expanded="' + (expanded ? "true" : "false") + '" class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer">' +
                     '<svg data-tree-chevron="' + d.dept.id + '" class="w-4 h-4 text-[var(--ink-muted)] shrink-0 transition-transform duration-200 ' + (expanded ? "rotate-90" : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>' +
+                    '<span class="w-2.5 h-2.5 rounded-full shrink-0 dept-band-dot-' + treeBand + '"></span>' +
                     '<div class="min-w-0 flex items-center gap-2 flex-wrap">' +
-                      '<span class="font-semibold text-sm">' + escapeHtml(d.dept.name) + '</span>' +
+                      '<span class="font-bold text-sm">' + escapeHtml(d.dept.name) + '</span>' +
                       '<span class="text-xs text-[var(--ink-muted)]">Manager: ' + escapeHtml(d.dept.head) + '</span>' +
                       (d.overdueCount > 0 ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600">' + d.overdueCount + ' overdue</span>' : "") +
                     '</div>' +
                   '</button>' +
                   '<div class="flex items-center gap-2.5 shrink-0">' +
                     '<span class="text-xs text-[var(--ink-muted)] tabular-nums">' + d.doneCount + '/' + d.tasks.length + ' tasks</span>' +
-                    '<div class="w-24 h-1.5 rounded-full bg-[var(--surface-muted)] overflow-hidden hidden sm:block">' +
+                    '<div class="w-24 h-1.5 rounded-full bg-[var(--surface-card)]/90 border border-[var(--surface-border)] overflow-hidden hidden sm:block">' +
                       '<div class="h-full rounded-full brand-grad-bar" style="width:' + d.pct + '%;"></div>' +
                     '</div>' +
-                    '<span class="text-xs font-bold tabular-nums px-2.5 py-1 rounded-lg brand-soft border">' + d.pct + '%</span>' +
+                    '<span class="text-xs font-bold tabular-nums px-2.5 py-1 rounded-lg bg-[var(--surface-card)] border border-[var(--surface-border)]">' + d.pct + '%</span>' +
                     '<button type="button" data-add-dept-task="' + d.dept.id + '" data-task-proj-id="' + project.id + '" class="btn-press px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">+ Task</button>' +
                   '</div>' +
                 '</div>' +
