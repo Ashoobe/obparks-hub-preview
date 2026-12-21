@@ -4083,6 +4083,8 @@
         tag: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>'
       };
 
+      let allowKpiStagger = true;
+
       function renderKpiCard(opts) {
         const tag = opts.attrs ? "button" : "div";
         const typeAttr = opts.attrs ? (' type="button" ' + opts.attrs) : "";
@@ -4097,8 +4099,9 @@
         const subHtml = opts.sub
           ? '<div class="text-[11px] mt-1 truncate ' + (isOverdueCard ? "text-rose-600/90 font-medium" : "text-[var(--ink-muted)] kpi-muted") + '">' + opts.sub + '</div>'
           : "";
+        const animCls = allowKpiStagger ? "stagger-in " : "";
         return (
-          '<' + tag + typeAttr + ' style="--stagger-i:' + (opts.i || 0) + '" class="interactive-card ' + (opts.attrs ? "btn-press text-left cursor-pointer " : "") + 'stagger-in rounded-2xl border ' + cardSurface + ' p-4 shadow-sm flex flex-col justify-between' + ringCls + '">' +
+          '<' + tag + typeAttr + (allowKpiStagger ? ' style="--stagger-i:' + (opts.i || 0) + '"' : "") + ' class="interactive-card ' + (opts.attrs ? "btn-press text-left cursor-pointer " : "") + animCls + 'rounded-2xl border ' + cardSurface + ' p-4 shadow-sm flex flex-col justify-between' + ringCls + '">' +
             '<div class="flex items-start justify-between gap-2">' +
               '<span class="text-xs leading-snug ' + labelCls + '">' + opts.label + '</span>' +
               '<span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ' + iconTileCls + '">' + (KPI_ICONS[opts.icon] || KPI_ICONS.layers) + '</span>' +
@@ -8742,6 +8745,7 @@
         const routeKey = getCurrentRouteKey();
         const routeChanged = routeKey !== lastRouteKey;
         lastRouteKey = routeKey;
+        allowKpiStagger = routeChanged;
 
         const activeProof = state.activeProofId ? (state.proofs || []).find((x) => x.id === state.activeProofId) : null;
         if (state.activeProofId && !activeProof) state.activeProofId = null;
