@@ -8844,9 +8844,14 @@
                         '<select data-proof-role-user="' + escapeHtml(r) + '" class="px-2 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 text-[10px] font-semibold cursor-pointer">' +
                           ["Final Approver", "Reviewer", "Observer"].map((rl) => '<option value="' + rl + '"' + (role === rl ? " selected" : "") + '>' + rl + '</option>').join("") +
                         '</select>' +
-                        (reviewersList.length > 1
-                          ? '<button type="button" data-remove-proof-reviewer="' + escapeHtml(r) + '" class="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer">Remove</button>'
-                          : "") +
+                        '<div class="flex items-center gap-2 shrink-0">' +
+                          ((!isApproved && rs.status !== "Finished" && rs.status !== "Approved")
+                            ? '<button type="button" data-remind-proof-user="' + escapeHtml(r) + '" class="px-2 py-0.5 rounded-lg border border-[var(--brand-border)] brand-soft text-[10px] font-semibold cursor-pointer hover:opacity-90">Remind</button>'
+                            : "") +
+                          (reviewersList.length > 1
+                            ? '<button type="button" data-remove-proof-reviewer="' + escapeHtml(r) + '" class="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer">Remove</button>'
+                            : "") +
+                        '</div>' +
                       '</div>' +
                     '</div>'
                   );
@@ -14208,6 +14213,28 @@
               render();
             });
           }
+
+          document.querySelectorAll("[data-remind-proof-user]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const target = btn.getAttribute("data-remind-proof-user");
+              if (!target) return;
+              const rMap = ensureReviewerStatus(activeProofObj);
+              const curSt = (rMap[target] && rMap[target].status) || "Not Opened";
+              const msg = curSt === "Not Opened"
+                ? (getActiveActorName() + " sent a friendly reminder to open and review " + curVer.fileName + ".")
+                : (getActiveActorName() + " sent a reminder to finish reviewing " + curVer.fileName + " and sign off.");
+              logProofActivity(activeProofObj, getActiveActorName(), "sent a reminder to " + target, activeProofObj.status, curVer.version);
+              pushEmailNotification(
+                "Proof Review Reminder",
+                target,
+                "[Reminder] Please Review " + activeProofObj.id + ": " + activeProofObj.title + " (Version " + curVer.version + ")",
+                msg,
+                "Reminder Sent to " + target,
+                activeProofObj.id
+              );
+              render();
+            });
+          });
 
           const remindUnfinBtn = document.getElementById("proof-remind-unfinished-btn");
           if (remindUnfinBtn) {
