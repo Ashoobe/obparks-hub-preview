@@ -868,6 +868,51 @@
       height: 1px;
       background: linear-gradient(90deg, rgba(255, 255, 255, 0.25), transparent);
     }
+    /* Collapsible icon-only sidebar rail (more horizontal room for Compare Versions & tables) */
+    #sidebar {
+      transition: transform 200ms ease, width 200ms cubic-bezier(0.22, 1, 0.36, 1), padding 200ms ease;
+    }
+    @media (min-width: 768px) {
+      #sidebar.is-collapsed {
+        width: 72px !important;
+        padding-left: 0.6rem !important;
+        padding-right: 0.6rem !important;
+      }
+      #sidebar.is-collapsed .sidebar-hide-collapsed,
+      #sidebar.is-collapsed .sidebar-section-label {
+        display: none !important;
+      }
+      #sidebar.is-collapsed .sidebar-workspace-pill {
+        justify-content: center;
+        padding-left: 0.35rem;
+        padding-right: 0.35rem;
+      }
+      #sidebar.is-collapsed .sidebar-nav-btn {
+        justify-content: center;
+        padding-left: 0.35rem;
+        padding-right: 0.35rem;
+        overflow: visible;
+      }
+      #sidebar.is-collapsed .sidebar-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        padding: 0 4px;
+        min-width: 16px;
+        height: 16px;
+        font-size: 9px;
+        line-height: 16px;
+        text-align: center;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      }
+      #sidebar.is-collapsed #sidebar-context-card {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+        display: flex;
+        justify-content: center;
+      }
+    }
 
     .brand-logo-wrap {
       padding: 0;
@@ -942,12 +987,14 @@
             <button id="close-sidebar-btn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-white/15 border border-white/25 text-white cursor-pointer">Close</button>
           </div>
 
-          <div class="sidebar-workspace-pill flex items-center justify-between px-3 py-2 rounded-xl border shadow-xs">
-            <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-white">
+          <div class="sidebar-workspace-pill flex items-center justify-between gap-2 px-3 py-2 rounded-xl border shadow-xs">
+            <span class="sidebar-hide-collapsed inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-white min-w-0">
               <span class="w-2 h-2 rounded-full bg-white shrink-0 shadow-xs"></span>
-              <span id="sidebar-nav-heading">Workspace</span>
+              <span id="sidebar-nav-heading" class="truncate">Workspace</span>
             </span>
-            <span class="text-[10px] font-semibold text-white/75">OBParks</span>
+            <button id="toggle-sidebar-collapse-btn" type="button" title="Collapse menu to icons" aria-label="Collapse or expand side menu" class="hidden md:inline-flex items-center justify-center w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-white cursor-pointer transition shrink-0">
+              <svg id="sidebar-collapse-icon" class="w-3.5 h-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+            </button>
           </div>
 
           <nav id="nav-tabs" class="space-y-1" aria-label="Portal navigation">
@@ -960,17 +1007,17 @@
         </div>
 
         <div class="pt-3 mt-auto border-t border-white/15 shrink-0">
-          <button id="open-settings-btn" type="button" class="sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-white/20 bg-white/12 text-white text-[13px] font-medium cursor-pointer backdrop-blur-sm">
+          <button id="open-settings-btn" type="button" title="Settings — Colors, theme & accessibility" class="sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-white/20 bg-white/12 text-white text-[13px] font-medium cursor-pointer backdrop-blur-sm">
             <span class="flex items-center gap-2.5 min-w-0">
               <span class="sidebar-nav-icon w-7 h-7 rounded-lg border border-white/20 bg-white/15 text-white flex items-center justify-center shrink-0">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               </span>
-              <span class="min-w-0 text-left leading-tight">
+              <span class="sidebar-hide-collapsed min-w-0 text-left leading-tight">
                 <span class="block font-semibold truncate">Settings</span>
                 <span class="block text-[10px] opacity-75 truncate">Colors &amp; theme</span>
               </span>
             </span>
-            <span class="w-3.5 h-3.5 rounded-full border border-white/50 brand-grad-bg shadow-xs shrink-0"></span>
+            <span class="sidebar-hide-collapsed w-3.5 h-3.5 rounded-full border border-white/50 brand-grad-bg shadow-xs shrink-0"></span>
           </button>
         </div>
       </aside>
@@ -1026,6 +1073,7 @@
         "Website / Remote"
       ];
 
+      const STORAGE_SIDEBAR_KEY = "obparks_sidebar_collapsed_v1";
       const STORAGE_LOCATIONS_KEY = "obparks_locations_v1";
       const STORAGE_REQ_TYPES_KEY = "obparks_dept_request_types_v1";
       const STORAGE_SPONSORS_KEY = "obparks_sponsorship_v1";
@@ -1586,6 +1634,7 @@
         activeTicketId: null,
         activeProofId: null,
         proofVersionIdx: null,
+        sidebarCollapsed: false,
         proofCompareMode: false,
         proofCompareLeftIdx: 0,
         proofShowPins: true,
@@ -4072,6 +4121,13 @@
             '</div>';
         }
 
+        const sidebarEl = document.getElementById("sidebar");
+        if (sidebarEl) sidebarEl.classList.toggle("is-collapsed", !!state.sidebarCollapsed);
+        const collapseBtn = document.getElementById("toggle-sidebar-collapse-btn");
+        const collapseIcon = document.getElementById("sidebar-collapse-icon");
+        if (collapseBtn) collapseBtn.title = state.sidebarCollapsed ? "Expand menu" : "Collapse menu to icons";
+        if (collapseIcon) collapseIcon.style.transform = state.sidebarCollapsed ? "rotate(180deg)" : "";
+
         const navHeading = document.getElementById("sidebar-nav-heading");
         if (navHeading) {
           navHeading.textContent = state.portal === "team" ? "My Requests" : (state.portal === "manager" ? "Department" : "Organization");
@@ -4085,21 +4141,37 @@
             sectionHtml = '<div class="sidebar-section-label' + (prevSection ? ' mt-2.5' : '') + '">' + escapeHtml(item.section) + '</div>';
             prevSection = item.section;
           }
+          const badgeVal = String(item.badge);
           return (
             sectionHtml +
-            '<button type="button" data-subtab="' + item.id + '" ' +
+            '<button type="button" data-subtab="' + item.id + '" title="' + escapeHtml(item.label + (badgeVal ? " (" + badgeVal + ")" : "")) + '" ' +
             'class="sidebar-nav-btn w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-[13px] font-medium border border-transparent cursor-pointer ' +
             (active ? "is-active font-semibold" : "text-white/85 hover:text-white") + '">' +
               '<span class="flex items-center gap-2.5 min-w-0">' +
                 '<span class="sidebar-nav-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ' + (active ? "bg-white/25 text-white border border-white/25" : "bg-white/10 text-white/90 border border-white/10") + '">' + item.icon + '</span>' +
-                '<span class="truncate">' + escapeHtml(item.label) + '</span>' +
+                '<span class="sidebar-hide-collapsed truncate">' + escapeHtml(item.label) + '</span>' +
               '</span>' +
-              '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ' + (active ? "bg-white text-slate-900 shadow-xs" : "bg-white/15 text-white border border-white/15") + '">' + escapeHtml(item.badge) + '</span>' +
+              '<span class="sidebar-badge text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ' + (active ? "bg-white text-slate-900 shadow-xs" : "bg-white/15 text-white border border-white/15") + '">' + escapeHtml(item.badge) + '</span>' +
             '</button>'
           );
         }).join("");
 
-        document.getElementById("sidebar-context-card").innerHTML = contextHtml;
+        const ctxEl = document.getElementById("sidebar-context-card");
+        if (state.sidebarCollapsed) {
+          const avName = state.portal === "team" ? state.currentStaff : (state.portal === "manager" ? (getDept(state.selectedDeptId).head || "Manager") : state.org.executiveName);
+          ctxEl.innerHTML =
+            '<button type="button" id="sidebar-avatar-expand-btn" title="' + escapeHtml(avName + " — Click to expand menu") + '" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 border border-white/35 text-white text-xs font-bold flex items-center justify-center shadow-sm cursor-pointer transition">' +
+              escapeHtml(getInitials(avName)) +
+            '</button>';
+          const expBtn = document.getElementById("sidebar-avatar-expand-btn");
+          if (expBtn) expBtn.addEventListener("click", () => {
+            state.sidebarCollapsed = false;
+            try { window.localStorage.setItem(STORAGE_SIDEBAR_KEY, "0"); } catch (e) {}
+            render();
+          });
+        } else {
+          ctxEl.innerHTML = contextHtml;
+        }
       }
 
       function renderStatusPill(status) {
@@ -8963,9 +9035,14 @@
               ).join("") +
             '</div>' +
             (proof.versions.length >= 2
-              ? '<button type="button" id="proof-toggle-compare-btn" class="btn-press px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' + (state.proofCompareMode ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--brand-border)] brand-soft") + '">' +
-                  (state.proofCompareMode ? "✓ Comparing Side-by-Side" : "⇄ Compare Versions") +
-                '</button>'
+              ? '<div class="flex flex-wrap items-center gap-1.5">' +
+                  '<button type="button" id="proof-toggle-compare-btn" class="btn-press px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' + (state.proofCompareMode ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--brand-border)] brand-soft") + '">' +
+                    (state.proofCompareMode ? "✓ Comparing Side-by-Side" : "⇄ Compare Versions") +
+                  '</button>' +
+                  '<button type="button" id="proof-wide-toggle-btn" title="Collapse or expand left menu for more reading space" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] cursor-pointer">' +
+                    (state.sidebarCollapsed ? "⤡ Show Menu" : "⤢ More Space") +
+                  '</button>' +
+                '</div>'
               : '<span class="text-[11px] text-[var(--ink-muted)]">All future versions are saved here</span>') +
           '</div>';
 
@@ -9056,7 +9133,7 @@
             '</div>' +
 
             '<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">' +
-              '<div class="lg:col-span-8 rounded-2xl border card-grad p-3.5 space-y-3 shadow-sm">' +
+              '<div class="' + (state.proofCompareMode ? "lg:col-span-12" : "lg:col-span-8") + ' rounded-2xl border card-grad p-3.5 space-y-3 shadow-sm">' +
                 topVersionBarHtml +
                 (!state.proofCompareMode ? markupToolbarHtml : "") +
                 (isApproved
@@ -9077,7 +9154,7 @@
                 '</div>' +
               '</div>' +
 
-              '<div class="lg:col-span-4 rounded-2xl border card-grad p-3.5 space-y-3 shadow-sm">' +
+              '<div class="' + (state.proofCompareMode ? "lg:col-span-12" : "lg:col-span-4") + ' rounded-2xl border card-grad p-3.5 space-y-3 shadow-sm">' +
                 '<div class="grid grid-cols-5 gap-0.5 p-1 rounded-xl bg-[var(--surface-muted)] border border-[var(--surface-border)]">' +
                   [
                     { id: "notes", label: "Notes" },
@@ -9436,6 +9513,8 @@
         renderHeaderControls();
         renderSidebar();
         const container = document.getElementById("view-container");
+        const useFullWidth = !!state.sidebarCollapsed || (!!state.activeProofId && !!state.proofCompareMode);
+        container.className = (useFullWidth ? "max-w-none" : "max-w-6xl") + " mx-auto space-y-6";
         const routeKey = getCurrentRouteKey();
         const routeChanged = routeKey !== lastRouteKey;
         lastRouteKey = routeKey;
@@ -13969,6 +14048,14 @@
               render();
             });
           }
+          const proofWideBtn = document.getElementById("proof-wide-toggle-btn");
+          if (proofWideBtn) {
+            proofWideBtn.addEventListener("click", () => {
+              state.sidebarCollapsed = !state.sidebarCollapsed;
+              try { window.localStorage.setItem(STORAGE_SIDEBAR_KEY, state.sidebarCollapsed ? "1" : "0"); } catch (e) {}
+              render();
+            });
+          }
           const compareLeftSel = document.getElementById("proof-compare-left-select");
           if (compareLeftSel) {
             compareLeftSel.addEventListener("change", () => {
@@ -14736,6 +14823,14 @@
         sb.classList.add("-translate-x-full", "invisible", "pointer-events-none");
         document.getElementById("sidebar-backdrop").classList.add("hidden");
       }
+      const toggleSidebarCollapseBtn = document.getElementById("toggle-sidebar-collapse-btn");
+      if (toggleSidebarCollapseBtn) {
+        toggleSidebarCollapseBtn.addEventListener("click", () => {
+          state.sidebarCollapsed = !state.sidebarCollapsed;
+          try { window.localStorage.setItem(STORAGE_SIDEBAR_KEY, state.sidebarCollapsed ? "1" : "0"); } catch (e) {}
+          render();
+        });
+      }
       document.getElementById("mobile-menu-btn").addEventListener("click", openMobileSidebar);
       document.getElementById("close-sidebar-btn").addEventListener("click", closeMobileSidebar);
       document.getElementById("sidebar-backdrop").addEventListener("click", closeMobileSidebar);
@@ -14812,6 +14907,7 @@
       state.proofs = buildDefaultProofs();
       state.userPrefsMap = loadAllSavedPrefs();
       state.locations = loadSavedLocations();
+      try { state.sidebarCollapsed = window.localStorage.getItem(STORAGE_SIDEBAR_KEY) === "1"; } catch (e) {}
       state.deptRequestTypesMap = loadSavedRequestTypes();
       const lastUser = loadLastUser();
       if (lastUser && getAllStaffProfiles().some((s) => s.name === lastUser)) {
