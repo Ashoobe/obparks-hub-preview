@@ -13958,7 +13958,12 @@
             compareToggleBtn.addEventListener("click", () => {
               state.proofCompareMode = !state.proofCompareMode;
               if (state.proofCompareMode) {
-                state.proofCompareLeftIdx = Math.max(0, vIdx - 1);
+                if (vIdx === 0 && maxIdx >= 1) {
+                  state.proofCompareLeftIdx = 0;
+                  state.proofVersionIdx = maxIdx;
+                } else {
+                  state.proofCompareLeftIdx = Math.max(0, vIdx - 1);
+                }
                 state.proofPendingPin = null;
               }
               render();
