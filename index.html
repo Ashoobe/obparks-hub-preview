@@ -1586,6 +1586,8 @@
         activeTicketId: null,
         activeProofId: null,
         proofVersionIdx: null,
+        proofCompareMode: false,
+        proofCompareLeftIdx: 0,
         proofShowPins: true,
         proofShowWatermark: true,
         proofShowPrevNotes: true,
@@ -8948,6 +8950,73 @@
             '</div>';
         }
 
+        const topVersionBarHtml =
+          '<div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--surface-border)]">' +
+            '<div class="flex flex-wrap items-center gap-1.5">' +
+              '<span class="text-[11px] font-bold uppercase tracking-wide text-[var(--ink-muted)] mr-1">Versions:</span>' +
+              proof.versions.map((v, idx) =>
+                '<button type="button" data-proof-version-idx="' + idx + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' +
+                (!state.proofCompareMode && idx === vIdx ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
+                  'Version ' + v.version + (idx === maxIdx ? " (Latest)" : "") +
+                  ((v.pins && v.pins.length > 0) ? ' <span class="opacity-80">(' + v.pins.length + ')</span>' : "") +
+                '</button>'
+              ).join("") +
+            '</div>' +
+            (proof.versions.length >= 2
+              ? '<button type="button" id="proof-toggle-compare-btn" class="btn-press px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' + (state.proofCompareMode ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--brand-border)] brand-soft") + '">' +
+                  (state.proofCompareMode ? "✓ Comparing Side-by-Side" : "⇄ Compare Versions") +
+                '</button>'
+              : '<span class="text-[11px] text-[var(--ink-muted)]">All future versions are saved here</span>') +
+          '</div>';
+
+        const compareHtml = (() => {
+          if (!state.proofCompareMode || proof.versions.length < 2) return "";
+          const leftIdx = Math.max(0, Math.min(proof.versions.length - 1, (state.proofCompareLeftIdx !== undefined && state.proofCompareLeftIdx !== null) ? state.proofCompareLeftIdx : Math.max(0, vIdx - 1)));
+          const leftVer = proof.versions[leftIdx];
+          const rightVer = ver;
+          const renderSideCard = (vObj, labelTxt, sideKey) => {
+            const sidePins = vObj.pins || [];
+            const opts = proof.versions.map((pv, i) => '<option value="' + i + '"' + (i === (sideKey === "left" ? leftIdx : vIdx) ? " selected" : "") + '>Version ' + pv.version + (i === maxIdx ? " (Latest)" : "") + '</option>').join("");
+            const selAttr = sideKey === "left" ? 'id="proof-compare-left-select"' : 'id="proof-compare-right-select"';
+            return (
+              '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] overflow-hidden flex flex-col">' +
+                '<div class="px-3 py-2 border-b border-[var(--surface-border)] bg-[var(--surface-muted)]/50 flex items-center justify-between gap-2">' +
+                  '<span class="text-[11px] font-bold text-[var(--ink-muted)] uppercase">' + escapeHtml(labelTxt) + '</span>' +
+                  '<select ' + selAttr + ' class="px-2 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-semibold cursor-pointer">' + opts + '</select>' +
+                '</div>' +
+                '<div class="p-2.5 bg-[var(--surface-muted)]/35 flex-1">' +
+                  (vObj.fileType === "pdf"
+                    ? '<embed src="' + vObj.dataUrl + '#toolbar=0&view=FitH" type="application/pdf" class="w-full h-[380px] rounded-lg border border-[var(--surface-border)]" />'
+                    : '<img src="' + vObj.dataUrl + '" alt="Version ' + vObj.version + '" class="w-full h-auto block rounded-lg shadow-sm border border-[var(--surface-border)]" />') +
+                '</div>' +
+                '<div class="p-3 border-t border-[var(--surface-border)] space-y-1.5 text-xs">' +
+                  '<div class="flex items-center justify-between gap-2"><strong class="text-[var(--ink)]">Version ' + vObj.version + ' Requests (' + sidePins.length + ')</strong><span class="text-[10px] text-[var(--ink-muted)]">' + escapeHtml(vObj.uploadedAt) + '</span></div>' +
+                  (vObj.notes ? '<div class="text-[11px] text-[var(--ink-muted)]"><em>“' + escapeHtml(vObj.notes) + '”</em></div>' : "") +
+                  (sidePins.length === 0
+                    ? '<div class="text-[11px] text-[var(--ink-muted)]">No change notes on this version.</div>'
+                    : '<div class="space-y-1 pt-1 max-h-36 overflow-y-auto thin-scroll">' +
+                        sidePins.map((pn) =>
+                          '<div class="text-[11px] rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)]/40 px-2 py-1">' +
+                            '<div class="flex items-center justify-between gap-1"><strong>' + (pn.resolved ? "✓ " : "#" + pn.num + " ") + escapeHtml(pn.author) + '</strong><span class="text-[10px] font-semibold ' + (pn.resolved ? "text-emerald-700" : "text-amber-700") + '">' + (pn.resolved ? "Resolved" : "Open") + '</span></div>' +
+                            '<div class="text-[var(--ink-muted)] leading-snug">' + escapeHtml(pn.text) + '</div>' +
+                          '</div>'
+                        ).join("") +
+                      '</div>') +
+                '</div>' +
+              '</div>'
+            );
+          };
+          return (
+            '<div class="space-y-2.5">' +
+              '<div class="text-[11px] text-[var(--ink-muted)] text-center">Compare any two saved versions side-by-side to verify every past request was addressed.</div>' +
+              '<div class="grid grid-cols-1 md:grid-cols-2 gap-3">' +
+                renderSideCard(leftVer, "Previous", "left") +
+                renderSideCard(rightVer, "Compare With", "right") +
+              '</div>' +
+            '</div>'
+          );
+        })();
+
         return (
           '<div class="space-y-3.5">' +
             '<div class="flex flex-wrap items-center justify-between gap-3">' +
@@ -8988,17 +9057,20 @@
 
             '<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">' +
               '<div class="lg:col-span-8 rounded-2xl border card-grad p-3.5 space-y-3 shadow-sm">' +
-                markupToolbarHtml +
+                topVersionBarHtml +
+                (!state.proofCompareMode ? markupToolbarHtml : "") +
                 (isApproved
                   ? '<div class="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-700 font-semibold flex flex-wrap items-center justify-between gap-2"><span>✓ APPROVED FINAL · Version ' + ver.version + ' · Ready to Print &amp; Publish</span>' + (proof.approvedBy ? '<span class="font-medium">Approved by ' + escapeHtml(proof.approvedBy) + (proof.approvedAt ? " · " + escapeHtml(proof.approvedAt) : "") + '</span>' : "") + '</div>'
                   : (pSum.allFinished
                       ? '<div class="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-700 font-semibold">✓ All reviewers have finished! Click <strong>✓ Approve Proof</strong> to finalize Version ' + ver.version + '.</div>'
                       : '<div class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs text-rose-700 font-semibold flex flex-wrap items-center justify-between gap-2"><span>PROOF COPY · Version ' + ver.version + ' · Not Approved for Publishing</span><span class="font-medium">' + pSum.doneCount + '/' + pSum.total + ' reviewers finished</span></div>')) +
-                (!isLatest ? '<div class="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-sky-700 font-medium">Viewing earlier <strong>Version ' + ver.version + '</strong> (' + escapeHtml(ver.uploadedAt) + '). Switch to <strong>Version ' + proof.versions[maxIdx].version + ' (Latest)</strong> for the newest draft.</div>' : "") +
-                '<div class="rounded-xl bg-[var(--surface-muted)]/60 p-3 sm:p-4 overflow-auto thin-scroll">' +
-                  '<div class="text-[11px] text-[var(--ink-muted)] text-center mb-2">' + escapeHtml(toolHints[activeTool] || toolHints.pin) + '</div>' +
-                  mediaInnerHtml +
-                '</div>' +
+                (!state.proofCompareMode && !isLatest ? '<div class="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-sky-700 font-medium">Viewing earlier <strong>Version ' + ver.version + '</strong> (' + escapeHtml(ver.uploadedAt) + '). Switch to <strong>Version ' + proof.versions[maxIdx].version + ' (Latest)</strong> for the newest draft.</div>' : "") +
+                (state.proofCompareMode
+                  ? compareHtml
+                  : '<div class="rounded-xl bg-[var(--surface-muted)]/60 p-3 sm:p-4 overflow-auto thin-scroll">' +
+                      '<div class="text-[11px] text-[var(--ink-muted)] text-center mb-2">' + escapeHtml(toolHints[activeTool] || toolHints.pin) + '</div>' +
+                      mediaInnerHtml +
+                    '</div>') +
                 '<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)]">' +
                   '<button type="button" id="proof-info-chip-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] font-semibold cursor-pointer">Version ' + ver.version + ' · ' + escapeHtml(ver.fileSize || "PDF") + ' · ' + ver.pins.length + ' markup' + (ver.pins.length === 1 ? "" : "s") + '</button>' +
                   (ver.notes ? '<span class="truncate"><strong>Note:</strong> ' + escapeHtml(ver.notes) + '</span>' : "") +
@@ -13824,6 +13896,7 @@
               }
             }
             state.proofVersionIdx = null;
+            state.proofCompareMode = false;
             state.proofPendingPin = null;
             state.proofSelectedPinId = null;
             state.proofNoteFilter = "all";
@@ -13873,11 +13946,38 @@
           document.querySelectorAll("[data-proof-version-idx]").forEach((btn) => {
             btn.addEventListener("click", () => {
               state.proofVersionIdx = parseInt(btn.getAttribute("data-proof-version-idx"), 10);
+              state.proofCompareMode = false;
               state.proofPendingPin = null;
               state.proofSelectedPinId = null;
               render();
             });
           });
+
+          const compareToggleBtn = document.getElementById("proof-toggle-compare-btn");
+          if (compareToggleBtn) {
+            compareToggleBtn.addEventListener("click", () => {
+              state.proofCompareMode = !state.proofCompareMode;
+              if (state.proofCompareMode) {
+                state.proofCompareLeftIdx = Math.max(0, vIdx - 1);
+                state.proofPendingPin = null;
+              }
+              render();
+            });
+          }
+          const compareLeftSel = document.getElementById("proof-compare-left-select");
+          if (compareLeftSel) {
+            compareLeftSel.addEventListener("change", () => {
+              state.proofCompareLeftIdx = parseInt(compareLeftSel.value, 10);
+              render();
+            });
+          }
+          const compareRightSel = document.getElementById("proof-compare-right-select");
+          if (compareRightSel) {
+            compareRightSel.addEventListener("change", () => {
+              state.proofVersionIdx = parseInt(compareRightSel.value, 10);
+              render();
+            });
+          }
 
           const newVerBtn = document.getElementById("proof-new-version-btn");
           if (newVerBtn) newVerBtn.addEventListener("click", () => openNewProofVersionModal(activeProofObj.id));
