@@ -8495,9 +8495,19 @@
         const pSum = getProofProgressSummary(proof);
         const actorStatus = (rMap[actor] && rMap[actor].status) || "";
         const isActorReviewer = reviewersList.includes(actor);
-        const unfinishedList = reviewersList.filter((r) => {
+        const pendingReviewersList = reviewersList.filter((r) => {
+          const role = rRoles[r] || "Reviewer";
           const st = (rMap[r] && rMap[r].status) || "Not Opened";
-          return st === "Not Opened" || st === "Reviewing";
+          return role === "Reviewer" && (st === "Not Opened" || st === "Reviewing");
+        });
+        const allReviewersDone = reviewersList.filter((r) => (rRoles[r] || "Reviewer") === "Reviewer").every((r) => {
+          const st = (rMap[r] && rMap[r].status) || "Not Opened";
+          return st === "Finished" || st === "Approved";
+        });
+        const pendingApproversList = reviewersList.filter((r) => {
+          const role = rRoles[r] || "Reviewer";
+          const st = (rMap[r] && rMap[r].status) || "Not Opened";
+          return role === "Final Approver" && st !== "Approved" && st !== "Finished";
         });
         const allStaffOpts = getAllStaffProfiles()
           .filter((s) => !reviewersList.includes(s.name))
@@ -8825,9 +8835,13 @@
                 reviewersList.map((r) => {
                   const rs = rMap[r] || { status: "Not Opened", updatedAt: "", seenAt: "" };
                   const role = rRoles[r] || "Reviewer";
-                  const subLine = rs.updatedAt
-                    ? (rs.status + " · " + rs.updatedAt)
-                    : (rs.seenAt ? ("Opened · " + rs.seenAt) : "Has not opened yet");
+                  const isWaitingApprover = !isApproved && role === "Final Approver" && !allReviewersDone && rs.status !== "Approved" && rs.status !== "Finished";
+                  const canRemindIndividual = !isApproved && role !== "Observer" && rs.status !== "Finished" && rs.status !== "Approved" && !isWaitingApprover;
+                  const subLine = isWaitingApprover
+                    ? "Waiting for reviewers to finish"
+                    : (rs.updatedAt
+                        ? (rs.status + " · " + rs.updatedAt)
+                        : (rs.seenAt ? ("Opened · " + rs.seenAt) : "Has not opened yet"));
                   return (
                     '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] p-2.5 space-y-2">' +
                       '<div class="flex items-start justify-between gap-2">' +
@@ -8835,19 +8849,21 @@
                           '<span class="w-7 h-7 rounded-full brand-soft border text-[10px] font-bold inline-flex items-center justify-center shrink-0">' + escapeHtml(getInitials(r)) + '</span>' +
                           '<div class="min-w-0">' +
                             '<div class="text-xs font-bold truncate">' + escapeHtml(r) + '</div>' +
-                            '<div class="text-[10px] text-[var(--ink-muted)] truncate">' + escapeHtml(subLine) + '</div>' +
+                            '<div class="text-[10px] ' + (isWaitingApprover ? "text-amber-700 font-medium" : "text-[var(--ink-muted)]") + ' truncate">' + escapeHtml(subLine) + '</div>' +
                           '</div>' +
                         '</div>' +
-                        getReviewerStatusBadge(rs.status) +
+                        (isWaitingApprover
+                          ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/10 text-slate-600 border border-slate-300/60">Waiting</span>'
+                          : getReviewerStatusBadge(rs.status)) +
                       '</div>' +
                       '<div class="flex items-center justify-between gap-2">' +
                         '<select data-proof-role-user="' + escapeHtml(r) + '" class="px-2 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 text-[10px] font-semibold cursor-pointer">' +
                           ["Final Approver", "Reviewer", "Observer"].map((rl) => '<option value="' + rl + '"' + (role === rl ? " selected" : "") + '>' + rl + '</option>').join("") +
                         '</select>' +
                         '<div class="flex items-center gap-2 shrink-0">' +
-                          ((!isApproved && rs.status !== "Finished" && rs.status !== "Approved")
+                          (canRemindIndividual
                             ? '<button type="button" data-remind-proof-user="' + escapeHtml(r) + '" class="px-2 py-0.5 rounded-lg border border-[var(--brand-border)] brand-soft text-[10px] font-semibold cursor-pointer hover:opacity-90">Remind</button>'
-                            : "") +
+                            : (role === "Observer" ? '<span class="text-[10px] text-[var(--ink-muted)]">Optional</span>' : "")) +
                           (reviewersList.length > 1
                             ? '<button type="button" data-remove-proof-reviewer="' + escapeHtml(r) + '" class="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer">Remove</button>'
                             : "") +
@@ -8865,9 +8881,11 @@
                     '<button type="submit" class="btn-press brand-grad-bg px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Add</button>' +
                   '</form>'
                 : "") +
-              (unfinishedList.length > 0 && !isApproved
-                ? '<button type="button" id="proof-remind-unfinished-btn" class="w-full btn-press px-3 py-2 rounded-xl border border-[var(--brand-border)] brand-soft text-xs font-semibold cursor-pointer">Send Reminder to Unfinished (' + unfinishedList.length + ')</button>'
-                : '<button type="button" id="proof-send-review-btn" class="w-full btn-press px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Send Update Email</button>') +
+              (pendingReviewersList.length > 0 && !isApproved
+                ? '<button type="button" id="proof-remind-unfinished-btn" class="w-full btn-press px-3 py-2 rounded-xl border border-[var(--brand-border)] brand-soft text-xs font-semibold cursor-pointer">Remind Pending Reviewers (' + pendingReviewersList.length + ')</button>'
+                : (allReviewersDone && pendingApproversList.length > 0 && !isApproved
+                    ? '<button type="button" id="proof-notify-approvers-btn" class="w-full btn-press px-3 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 text-xs font-bold cursor-pointer">✓ Reviewers Done — Notify Final Approver</button>'
+                    : '<p class="text-[10px] text-center text-[var(--ink-muted)] pt-0.5">Use individual <strong>Remind</strong> buttons above so waiting final approvers aren’t emailed too early.</p>')) +
             '</div>';
         } else if (rTab === "versions") {
           rightTabBodyHtml =
@@ -14240,17 +14258,44 @@
           if (remindUnfinBtn) {
             remindUnfinBtn.addEventListener("click", () => {
               const rMap = ensureReviewerStatus(activeProofObj);
+              const rRoles = activeProofObj.reviewerRoles || {};
               const targets = (activeProofObj.reviewers || []).filter((r) => {
+                const role = rRoles[r] || "Reviewer";
                 const st = (rMap[r] && rMap[r].status) || "Not Opened";
-                return st === "Not Opened" || st === "Reviewing";
+                return role === "Reviewer" && (st === "Not Opened" || st === "Reviewing");
               });
               if (!targets.length) return;
+              logProofActivity(activeProofObj, getActiveActorName(), "reminded pending reviewers (" + targets.join(", ") + ")", activeProofObj.status, curVer.version);
               pushEmailNotification(
                 "Proof Review Reminder",
                 targets.join(", "),
                 "[Reminder] Please Review " + activeProofObj.id + ": " + activeProofObj.title + " (Version " + curVer.version + ")",
-                getActiveActorName() + " reminded unfinished reviewers to check " + curVer.fileName + ".",
-                "Reminded " + targets.length + " Unfinished Reviewer" + (targets.length === 1 ? "" : "s"),
+                getActiveActorName() + " reminded pending reviewers (not waiting final approvers) to check " + curVer.fileName + ".",
+                "Reminded " + targets.length + " Pending Reviewer" + (targets.length === 1 ? "" : "s"),
+                activeProofObj.id
+              );
+              render();
+            });
+          }
+
+          const notifyApproversBtn = document.getElementById("proof-notify-approvers-btn");
+          if (notifyApproversBtn) {
+            notifyApproversBtn.addEventListener("click", () => {
+              const rMap = ensureReviewerStatus(activeProofObj);
+              const rRoles = activeProofObj.reviewerRoles || {};
+              const targets = (activeProofObj.reviewers || []).filter((r) => {
+                const role = rRoles[r] || "Reviewer";
+                const st = (rMap[r] && rMap[r].status) || "Not Opened";
+                return role === "Final Approver" && st !== "Approved" && st !== "Finished";
+              });
+              if (!targets.length) return;
+              logProofActivity(activeProofObj, getActiveActorName(), "notified final approver (" + targets.join(", ") + ") — all reviewers done", activeProofObj.status, curVer.version);
+              pushEmailNotification(
+                "Ready for Final Approval",
+                targets.join(", "),
+                "[Ready for Approval] " + activeProofObj.id + ": " + activeProofObj.title + " (Version " + curVer.version + ")",
+                "All reviewers finished checking " + curVer.fileName + ". Ready for your final approval!",
+                "Final Approver Notified",
                 activeProofObj.id
               );
               render();
