@@ -634,6 +634,69 @@
       white-space: nowrap;
       font-size: clamp(18px, 3vw, 30px);
     }
+    .proof-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 0.65rem;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      color: var(--ink-muted);
+      background: transparent;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .proof-tool-btn:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+    .proof-tool-btn.is-active {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 10px -4px color-mix(in srgb, var(--brand) 60%, transparent);
+    }
+    .proof-markup-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 12;
+      overflow: visible;
+    }
+    .proof-markup-hit {
+      pointer-events: all;
+      cursor: pointer;
+      transition: opacity 140ms ease;
+    }
+    .proof-markup-hit:hover {
+      filter: drop-shadow(0 0 6px rgba(15, 23, 42, 0.35));
+    }
+    .proof-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      padding: 0.45rem 0.5rem;
+      border-radius: 0.65rem;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+      white-space: nowrap;
+    }
+    .proof-tab-btn:hover {
+      color: var(--ink);
+      background: color-mix(in srgb, var(--surface-card) 70%, transparent);
+    }
+    .proof-tab-btn.is-active {
+      background: var(--surface-card);
+      color: var(--brand);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
 
     .thin-scroll {
       scrollbar-width: thin;
@@ -1527,10 +1590,17 @@
         proofShowWatermark: true,
         proofShowPrevNotes: true,
         proofDropMode: true,
+        proofTool: "pin", // "select" | "pin" | "box" | "arrow" | "draw"
+        proofToolColor: "#d97706",
+        proofZoom: 100,
+        proofRightTab: "notes", // "notes" | "people" | "versions" | "files"
+        proofInfoOpen: false,
+        proofNoteTypeFilter: "all", // "all" | "pin" | "box" | "arrow" | "draw"
+        proofReplyOpenId: null,
         proofNoteFilter: "all", // "all" | "open" | "resolved"
         proofStatusFilter: "all", // "all" | "In Review" | "Changes Requested" | "Approved"
         proofSelectedPinId: null,
-        proofPendingPin: null, // { x, y }
+        proofPendingPin: null, // { type, x, y, w?, h?, x2?, y2?, points?, color }
         proofDraftNote: "",
         proofs: [],
         ticketCommentDraft: "",
@@ -8059,6 +8129,19 @@
         return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
       }
 
+      function logProofActivity(proof, actor, action, statusTag, verNum) {
+        if (!proof) return;
+        if (!Array.isArray(proof.activity)) proof.activity = [];
+        proof.activity.unshift({
+          id: "pact-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          actor: actor || getActiveActorName(),
+          action,
+          statusTag: statusTag || proof.status || "In Review",
+          version: verNum || (proof.versions && proof.versions.length ? proof.versions[proof.versions.length - 1].version : 1),
+          time: formatShortNow()
+        });
+      }
+
       function buildDefaultProofs() {
         return [
           {
@@ -8070,10 +8153,24 @@
             deptId: "dept-gfx",
             designer: "Holly O'Brien",
             reviewers: ["Amanda Woods", "Brian DeWolf"],
-            reviewerStatus: {
-              "Amanda Woods": { status: "Changes Requested", updatedAt: "Dec 16, 4:02 PM" },
-              "Brian DeWolf": { status: "Changes Requested", updatedAt: "Dec 16, 2:15 PM" }
+            reviewerRoles: {
+              "Amanda Woods": "Final Approver",
+              "Brian DeWolf": "Reviewer"
             },
+            reviewerStatus: {
+              "Amanda Woods": { status: "Changes Requested", updatedAt: "Dec 16, 4:02 PM", seenAt: "Dec 16, 3:50 PM" },
+              "Brian DeWolf": { status: "Changes Requested", updatedAt: "Dec 16, 2:15 PM", seenAt: "Dec 16, 2:01 PM" }
+            },
+            attachments: [
+              { id: "att-101-1", name: "winter-camp-approved-copy.docx", size: "148 KB", addedBy: "Brian DeWolf", addedAt: "Dec 14, 1:10 PM" }
+            ],
+            activity: [
+              { id: "pa-101-5", actor: "Amanda Woods", action: "added Area Box #2 and requested changes", statusTag: "Changes Requested", version: 2, time: "Dec 16, 4:02 PM" },
+              { id: "pa-101-4", actor: "Holly O'Brien", action: "replied to Pin #1", statusTag: "In Review", version: 2, time: "Dec 16, 2:40 PM" },
+              { id: "pa-101-3", actor: "Brian DeWolf", action: "added Pin #1 and requested changes", statusTag: "Changes Requested", version: 2, time: "Dec 16, 2:15 PM" },
+              { id: "pa-101-2", actor: "Holly O'Brien", action: "uploaded Version 2 (basketball-camp-flyer-v2.pdf)", statusTag: "In Review", version: 2, time: "Dec 16, 10:05 AM" },
+              { id: "pa-101-1", actor: "Holly O'Brien", action: "created the proof (Version 1)", statusTag: "In Review", version: 1, time: "Dec 14, 1:20 PM" }
+            ],
             status: "Changes Requested",
             approvedBy: "",
             approvedAt: "",
@@ -8083,26 +8180,28 @@
                 version: 1,
                 fileName: "basketball-camp-flyer-v1.pdf",
                 fileType: "image",
+                fileSize: "1.1 MB",
                 dataUrl: buildSampleFlyerSvgDataUrl("basketball-v1"),
                 uploadedBy: "Holly O'Brien",
                 uploadedAt: "Dec 14, 1:20 PM",
                 notes: "Initial draft layout using winter athletics colors.",
                 pins: [
-                  { id: "pin-101-1", num: 1, x: 50, y: 28, author: "Brian DeWolf", time: "Dec 14, 2:45 PM", text: "Change gym name to Family Recreation Center and extend ages to Grades 3–6.", resolved: true },
-                  { id: "pin-101-2", num: 2, x: 50, y: 74, author: "Amanda Woods", time: "Dec 14, 3:10 PM", text: "Add year 2027 to registration deadline so parents don't confuse dates.", resolved: true }
+                  { id: "pin-101-1", type: "pin", color: "#d97706", num: 1, x: 50, y: 28, author: "Brian DeWolf", time: "Dec 14, 2:45 PM", text: "Change gym name to Family Recreation Center and extend ages to Grades 3–6.", resolved: true, likes: ["Holly O'Brien"], replies: [] },
+                  { id: "pin-101-2", type: "box", color: "#4f46e5", num: 2, x: 10, y: 67, w: 80, h: 13, author: "Amanda Woods", time: "Dec 14, 3:10 PM", text: "Add year 2027 to registration deadline so parents don't confuse dates.", resolved: true, likes: [], replies: [] }
                 ]
               },
               {
                 version: 2,
                 fileName: "basketball-camp-flyer-v2.pdf",
                 fileType: "image",
+                fileSize: "1.2 MB",
                 dataUrl: buildSampleFlyerSvgDataUrl("basketball-v2"),
                 uploadedBy: "Holly O'Brien",
                 uploadedAt: "Dec 16, 10:05 AM",
                 notes: "Updated gym title, Grades 3–6, and added 2027 deadline.",
                 pins: [
-                  { id: "pin-101-3", num: 1, x: 50, y: 47, author: "Brian DeWolf", time: "Dec 16, 2:15 PM", text: "Double-check Saturday start time — should be 9:00 AM – 10:30 AM instead of 9:30 AM.", resolved: false },
-                  { id: "pin-101-4", num: 2, x: 50, y: 76, author: "Amanda Woods", time: "Dec 16, 4:02 PM", text: "Make \"Limited Spots!\" slightly larger and add the QR code next to the registration button.", resolved: false }
+                  { id: "pin-101-3", type: "pin", color: "#d97706", num: 1, x: 50, y: 47, author: "Brian DeWolf", time: "Dec 16, 2:15 PM", text: "Double-check Saturday start time — should be 9:00 AM – 10:30 AM instead of 9:30 AM.", resolved: false, likes: [], replies: [{ id: "rep-101-1", author: "Holly O'Brien", time: "Dec 16, 2:40 PM", text: "Got it — confirming with Athletics before updating Version 3." }] },
+                  { id: "pin-101-4", type: "box", color: "#e11d48", num: 2, x: 8, y: 67, w: 84, h: 13, author: "Amanda Woods", time: "Dec 16, 4:02 PM", text: "Make \"Limited Spots!\" slightly larger and add the QR code next to the registration button.", resolved: false, likes: ["Brian DeWolf"], replies: [] }
                 ]
               }
             ]
@@ -8115,11 +8214,26 @@
             projectId: "proj-pink5k",
             deptId: "dept-gfx",
             designer: "Holly O'Brien",
-            reviewers: ["Amanda Woods", "Rachel Jones"],
-            reviewerStatus: {
-              "Amanda Woods": { status: "Pending", updatedAt: "" },
-              "Rachel Jones": { status: "Pending", updatedAt: "" }
+            reviewers: ["Amanda Woods", "Rachel Jones", "Brian DeWolf"],
+            reviewerRoles: {
+              "Amanda Woods": "Final Approver",
+              "Rachel Jones": "Reviewer",
+              "Brian DeWolf": "Reviewer"
             },
+            reviewerStatus: {
+              "Amanda Woods": { status: "Reviewing", updatedAt: "", seenAt: "Dec 18, 12:10 PM" },
+              "Rachel Jones": { status: "Not Opened", updatedAt: "", seenAt: "" },
+              "Brian DeWolf": { status: "Finished", updatedAt: "Dec 18, 3:20 PM", seenAt: "Dec 18, 2:55 PM" }
+            },
+            attachments: [
+              { id: "att-102-1", name: "community-pediatric-dental-logo.svg", size: "42 KB", addedBy: "Rachel Jones", addedAt: "Dec 18, 10:05 AM" }
+            ],
+            activity: [
+              { id: "pa-102-4", actor: "Brian DeWolf", action: "finished reviewing Version 1", statusTag: "In Review", version: 1, time: "Dec 18, 3:20 PM" },
+              { id: "pa-102-3", actor: "Brian DeWolf", action: "added Arrow #1", statusTag: "In Review", version: 1, time: "Dec 18, 3:18 PM" },
+              { id: "pa-102-2", actor: "Amanda Woods", action: "opened Version 1 to review", statusTag: "In Review", version: 1, time: "Dec 18, 12:10 PM" },
+              { id: "pa-102-1", actor: "Holly O'Brien", action: "created the proof (Version 1)", statusTag: "In Review", version: 1, time: "Dec 18, 11:30 AM" }
+            ],
             status: "In Review",
             approvedBy: "",
             approvedAt: "",
@@ -8129,12 +8243,13 @@
                 version: 1,
                 fileName: "pink-5k-sponsor-flyer-v1.pdf",
                 fileType: "image",
+                fileSize: "980 KB",
                 dataUrl: buildSampleFlyerSvgDataUrl("pink5k"),
                 uploadedBy: "Holly O'Brien",
                 uploadedAt: "Dec 18, 11:30 AM",
                 notes: "Ready for Marketing & Sponsorship logo check.",
                 pins: [
-                  { id: "pin-102-1", num: 1, x: 30, y: 73, author: "Rachel Jones", time: "Dec 18, 2:05 PM", text: "Confirm Community Pediatric Dental high-res SVG logo is placed in this left Gold Sponsor box.", resolved: false }
+                  { id: "pin-102-1", type: "arrow", color: "#4f46e5", num: 1, x: 56, y: 63, x2: 34, y2: 72, author: "Brian DeWolf", time: "Dec 18, 3:18 PM", text: "Confirm Community Pediatric Dental high-res SVG logo is placed in this left Gold Sponsor box.", resolved: false, likes: [], replies: [] }
                 ]
               }
             ]
@@ -8151,18 +8266,66 @@
       function ensureReviewerStatus(proof) {
         if (!proof) return {};
         if (!proof.reviewerStatus || typeof proof.reviewerStatus !== "object") proof.reviewerStatus = {};
-        (proof.reviewers || []).forEach((r) => {
+        if (!proof.reviewerRoles || typeof proof.reviewerRoles !== "object") proof.reviewerRoles = {};
+        if (!Array.isArray(proof.attachments)) proof.attachments = [];
+        (proof.reviewers || []).forEach((r, idx) => {
           if (!proof.reviewerStatus[r]) {
-            proof.reviewerStatus[r] = { status: "Pending", updatedAt: "" };
+            proof.reviewerStatus[r] = { status: "Not Opened", updatedAt: "", seenAt: "" };
+          } else if (proof.reviewerStatus[r].status === "Pending") {
+            proof.reviewerStatus[r].status = "Not Opened";
+          }
+          if (!proof.reviewerRoles[r]) {
+            proof.reviewerRoles[r] = (r === "Amanda Woods" || idx === 0) ? "Final Approver" : "Reviewer";
           }
         });
         return proof.reviewerStatus;
       }
 
+      function markReviewerOpenedProof(proof, actorName) {
+        if (!proof || !actorName) return;
+        const rMap = ensureReviewerStatus(proof);
+        if (rMap[actorName] && (rMap[actorName].status === "Not Opened" || rMap[actorName].status === "Pending")) {
+          const nowShort = formatShortNow();
+          rMap[actorName].status = "Reviewing";
+          rMap[actorName].seenAt = nowShort;
+        }
+      }
+
+      function getReviewerStatusMeta(st) {
+        if (st === "Approved") return { label: "Approved", dot: "bg-emerald-500", pill: "bg-emerald-500/15 text-emerald-700 border border-emerald-500/30" };
+        if (st === "Finished") return { label: "Finished", dot: "bg-emerald-500", pill: "bg-emerald-500/15 text-emerald-700 border border-emerald-500/30" };
+        if (st === "Changes Requested") return { label: "Changes", dot: "bg-amber-500", pill: "bg-amber-500/15 text-amber-700 border border-amber-500/30" };
+        if (st === "Reviewing") return { label: "Reviewing", dot: "bg-sky-500", pill: "bg-sky-500/15 text-sky-700 border border-sky-500/30" };
+        return { label: "Not Opened", dot: "bg-rose-500", pill: "bg-rose-500/10 text-rose-600 border border-rose-500/30" };
+      }
+
       function getReviewerStatusBadge(st) {
-        if (st === "Approved") return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 border border-emerald-500/30">✓ Approved</span>';
-        if (st === "Changes Requested") return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 border border-amber-500/30">Changes</span>';
-        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">Pending</span>';
+        const m = getReviewerStatusMeta(st);
+        return '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ' + m.pill + '"><span class="w-1.5 h-1.5 rounded-full ' + m.dot + '"></span>' + escapeHtml(m.label) + '</span>';
+      }
+
+      function getMarkupTypeMeta(t) {
+        if (t === "box") return { label: "Area Box", icon: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>' };
+        if (t === "arrow") return { label: "Arrow", icon: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/></svg>' };
+        if (t === "draw") return { label: "Freehand", icon: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>' };
+        return { label: "Pin", icon: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' };
+      }
+
+      function getProofProgressSummary(proof) {
+        const rMap = ensureReviewerStatus(proof);
+        const list = proof.reviewers || [];
+        let approved = 0, finished = 0, changes = 0, reviewing = 0, notOpened = 0;
+        list.forEach((r) => {
+          const st = (rMap[r] && rMap[r].status) || "Not Opened";
+          if (st === "Approved") approved++;
+          else if (st === "Finished") finished++;
+          else if (st === "Changes Requested") changes++;
+          else if (st === "Reviewing") reviewing++;
+          else notOpened++;
+        });
+        const doneCount = approved + finished;
+        const pct = list.length ? Math.round((doneCount / list.length) * 100) : 0;
+        return { total: list.length, approved, finished, changes, reviewing, notOpened, doneCount, pct, allFinished: list.length > 0 && doneCount === list.length };
       }
 
       function renderTicketProofsSection(ticket) {
@@ -8247,9 +8410,7 @@
               const latest = pf.versions[pf.versions.length - 1];
               const openNotes = latest ? latest.pins.filter((pn) => !pn.resolved).length : 0;
               const proj = pf.projectId ? getProject(pf.projectId) : null;
-              const rMap = ensureReviewerStatus(pf);
-              const approvedCount = (pf.reviewers || []).filter((r) => rMap[r] && rMap[r].status === "Approved").length;
-              const totalReviewers = (pf.reviewers || []).length;
+              const pSum = getProofProgressSummary(pf);
               const isApproved = pf.status === "Approved";
               return (
                 '<div class="interactive-card rounded-2xl border overflow-hidden shadow-sm flex flex-col ' + (idx % 2 === 1 ? "card-grad-alt" : "card-grad") + '">' +
@@ -8268,10 +8429,21 @@
                       '</div>' +
                       '<button type="button" data-open-proof="' + escapeHtml(pf.id) + '" class="block text-left font-bold text-sm hover:text-[var(--brand)] hover:underline cursor-pointer leading-snug">' + escapeHtml(pf.title) + '</button>' +
                       (pf.description ? '<p class="text-xs text-[var(--ink-muted)] line-clamp-2">' + escapeHtml(pf.description) + '</p>' : "") +
-                      '<div class="text-[11px] text-[var(--ink-muted)] space-y-0.5">' +
-                        '<div>Designer: <strong class="text-[var(--ink)]">' + escapeHtml(pf.designer) + '</strong></div>' +
-                        '<div>Sign-offs: <strong class="text-[var(--ink)]">' + approvedCount + ' of ' + totalReviewers + ' approved</strong></div>' +
-                        (pf.ticketId ? '<div>Ticket: <strong class="font-mono text-[var(--ink)]">' + escapeHtml(pf.ticketId) + '</strong>' + (proj ? ' · ' + escapeHtml(proj.name) : "") + '</div>' : (proj ? '<div>Project: <strong class="text-[var(--ink)]">' + escapeHtml(proj.name) + '</strong></div>' : "")) +
+                      '<div class="space-y-1 pt-0.5">' +
+                        '<div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px]">' +
+                          '<span class="font-semibold text-[var(--ink)]">' + pSum.doneCount + ' of ' + pSum.total + ' finished</span>' +
+                          (pSum.reviewing > 0 ? '<span class="inline-flex items-center gap-1 text-sky-700 font-medium"><span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>' + pSum.reviewing + ' reviewing</span>' : "") +
+                          (pSum.notOpened > 0 ? '<span class="inline-flex items-center gap-1 text-rose-600 font-medium"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>' + pSum.notOpened + ' not opened</span>' : "") +
+                          (pSum.changes > 0 ? '<span class="inline-flex items-center gap-1 text-amber-700 font-medium"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>' + pSum.changes + ' changes</span>' : "") +
+                        '</div>' +
+                        '<div class="h-1.5 w-full rounded-full bg-[var(--surface-muted)] overflow-hidden">' +
+                          '<div class="h-full rounded-full ' + (pSum.allFinished || isApproved ? "bg-emerald-500" : "brand-grad-bar") + '" style="width:' + (isApproved ? 100 : pSum.pct) + '%;"></div>' +
+                        '</div>' +
+                      '</div>' +
+                      '<div class="text-[11px] text-[var(--ink-muted)]">' +
+                        'Designer: <strong class="text-[var(--ink)]">' + escapeHtml(pf.designer) + '</strong>' +
+                        (pf.ticketId ? ' · Ticket: <strong class="font-mono text-[var(--ink)]">' + escapeHtml(pf.ticketId) + '</strong>' : "") +
+                        (proj ? ' · ' + escapeHtml(proj.name) : "") +
                       '</div>' +
                     '</div>' +
                   '</div>' +
@@ -8303,45 +8475,126 @@
           : maxIdx;
         const ver = proof.versions[vIdx];
         const isLatest = vIdx === maxIdx;
+        const actor = getActiveActorName();
         const openPinsCount = ver.pins.filter((p) => !p.resolved).length;
         const resolvedPinsCount = ver.pins.filter((p) => p.resolved).length;
+        const isApproved = proof.status === "Approved";
+        const isPdf = ver.fileType === "pdf";
+        const rMap = ensureReviewerStatus(proof);
+        const rRoles = proof.reviewerRoles || {};
+        const reviewersList = proof.reviewers || [];
+        const pSum = getProofProgressSummary(proof);
+        const actorStatus = (rMap[actor] && rMap[actor].status) || "";
+        const isActorReviewer = reviewersList.includes(actor);
+        const unfinishedList = reviewersList.filter((r) => {
+          const st = (rMap[r] && rMap[r].status) || "Not Opened";
+          return st === "Not Opened" || st === "Reviewing";
+        });
+        const allStaffOpts = getAllStaffProfiles()
+          .filter((s) => !reviewersList.includes(s.name))
+          .map((s) => '<option value="' + escapeHtml(s.name) + '">' + escapeHtml(s.name + " — " + (s.title || s.deptName)) + '</option>')
+          .join("");
 
-        const visiblePins = state.proofNoteFilter === "open"
-          ? ver.pins.filter((p) => !p.resolved)
-          : state.proofNoteFilter === "resolved"
-            ? ver.pins.filter((p) => p.resolved)
-            : ver.pins;
+        const typeFilter = state.proofNoteTypeFilter || "all";
+        const visiblePins = ver.pins.filter((p) => {
+          if (state.proofNoteFilter === "open" && p.resolved) return false;
+          if (state.proofNoteFilter === "resolved" && !p.resolved) return false;
+          if (typeFilter !== "all" && (p.type || "pin") !== typeFilter) return false;
+          return true;
+        });
 
-        const backLabel = state.activeTicketId ? ("← Back to " + state.activeTicketId) : "← Back to Proofs & Review";
+        const backLabel = state.activeTicketId ? ("← Back to " + state.activeTicketId) : "← Back to Proofs";
 
-        const versionBtnsHtml = proof.versions.map((v, idx) =>
-          '<button type="button" data-proof-version-idx="' + idx + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' +
-          (idx === vIdx ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">Version ' + v.version + (idx === maxIdx ? " (Latest)" : "") + '</button>'
-        ).join("");
+        const activeTool = isApproved ? "select" : (state.proofTool || "pin");
+        const cursorCls = activeTool === "select" ? "cursor-default" : (activeTool === "draw" ? "cursor-cell" : "cursor-crosshair");
+
+        // Build SVG annotations (Box, Arrow, Freehand Draw) + Pin buttons
+        const svgShapesHtml = !state.proofShowPins
+          ? ""
+          : ver.pins.map((pn) => {
+              const t = pn.type || "pin";
+              if (t === "pin") return "";
+              const sel = state.proofSelectedPinId === pn.id;
+              const col = pn.resolved ? "#059669" : (pn.color || "#d97706");
+              const sw = sel ? "0.95" : "0.65";
+              const dash = pn.resolved ? ' stroke-dasharray="1.4,1"' : "";
+              if (t === "box") {
+                const bx = Number(pn.x || 0), by = Number(pn.y || 0), bw = Number(pn.w || 15), bh = Number(pn.h || 10);
+                return (
+                  '<g data-select-pin="' + escapeHtml(pn.id) + '" class="proof-markup-hit">' +
+                    '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="1.2" fill="' + col + '" fill-opacity="' + (sel ? "0.2" : "0.1") + '" stroke="' + col + '" stroke-width="' + sw + '"' + dash + ' />' +
+                    '<circle cx="' + bx + '" cy="' + by + '" r="2.2" fill="' + col + '" stroke="#ffffff" stroke-width="0.45" />' +
+                    '<text x="' + bx + '" y="' + (by + 0.85) + '" text-anchor="middle" font-size="2.3" font-weight="800" fill="#ffffff">' + (pn.resolved ? "✓" : pn.num) + '</text>' +
+                  '</g>'
+                );
+              }
+              if (t === "arrow") {
+                const x1 = Number(pn.x || 10), y1 = Number(pn.y || 10), x2 = Number(pn.x2 || 30), y2 = Number(pn.y2 || 30);
+                const ang = Math.atan2(y2 - y1, x2 - x1);
+                const head = 3.2;
+                const ax1 = x2 - head * Math.cos(ang - 0.5);
+                const ay1 = y2 - head * Math.sin(ang - 0.5);
+                const ax2 = x2 - head * Math.cos(ang + 0.5);
+                const ay2 = y2 - head * Math.sin(ang + 0.5);
+                return (
+                  '<g data-select-pin="' + escapeHtml(pn.id) + '" class="proof-markup-hit">' +
+                    '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="' + (sel ? "1.1" : "0.8") + '" stroke-linecap="round"' + dash + ' />' +
+                    '<polygon points="' + x2 + ',' + y2 + ' ' + ax1 + ',' + ay1 + ' ' + ax2 + ',' + ay2 + '" fill="' + col + '" />' +
+                    '<circle cx="' + x1 + '" cy="' + y1 + '" r="2.2" fill="' + col + '" stroke="#ffffff" stroke-width="0.45" />' +
+                    '<text x="' + x1 + '" y="' + (y1 + 0.85) + '" text-anchor="middle" font-size="2.3" font-weight="800" fill="#ffffff">' + (pn.resolved ? "✓" : pn.num) + '</text>' +
+                  '</g>'
+                );
+              }
+              if (t === "draw" && Array.isArray(pn.points) && pn.points.length > 1) {
+                const pts = pn.points.map((pt) => pt.x + "," + pt.y).join(" ");
+                const p0 = pn.points[0];
+                return (
+                  '<g data-select-pin="' + escapeHtml(pn.id) + '" class="proof-markup-hit">' +
+                    '<polyline points="' + pts + '" fill="none" stroke="' + col + '" stroke-width="' + (sel ? "1.1" : "0.75") + '" stroke-linecap="round" stroke-linejoin="round"' + dash + ' />' +
+                    '<circle cx="' + p0.x + '" cy="' + p0.y + '" r="2.2" fill="' + col + '" stroke="#ffffff" stroke-width="0.45" />' +
+                    '<text x="' + p0.x + '" y="' + (p0.y + 0.85) + '" text-anchor="middle" font-size="2.3" font-weight="800" fill="#ffffff">' + (pn.resolved ? "✓" : pn.num) + '</text>' +
+                  '</g>'
+                );
+              }
+              return "";
+            }).join("");
+
+        let pendingSvgHtml = "";
+        const pend = state.proofPendingPin;
+        if (pend && state.proofShowPins) {
+          const pc = pend.color || state.proofToolColor || "#d97706";
+          if (pend.type === "box") {
+            pendingSvgHtml = '<rect x="' + pend.x + '" y="' + pend.y + '" width="' + pend.w + '" height="' + pend.h + '" rx="1.2" fill="' + pc + '" fill-opacity="0.18" stroke="' + pc + '" stroke-width="0.8" stroke-dasharray="1.5,1" />';
+          } else if (pend.type === "arrow") {
+            const ang = Math.atan2(pend.y2 - pend.y, pend.x2 - pend.x);
+            const h = 3.2;
+            pendingSvgHtml =
+              '<line x1="' + pend.x + '" y1="' + pend.y + '" x2="' + pend.x2 + '" y2="' + pend.y2 + '" stroke="' + pc + '" stroke-width="0.9" stroke-linecap="round" />' +
+              '<polygon points="' + pend.x2 + ',' + pend.y2 + ' ' + (pend.x2 - h * Math.cos(ang - 0.5)) + ',' + (pend.y2 - h * Math.sin(ang - 0.5)) + ' ' + (pend.x2 - h * Math.cos(ang + 0.5)) + ',' + (pend.y2 - h * Math.sin(ang + 0.5)) + '" fill="' + pc + '" />';
+          } else if (pend.type === "draw" && Array.isArray(pend.points) && pend.points.length > 1) {
+            pendingSvgHtml = '<polyline points="' + pend.points.map((pt) => pt.x + "," + pt.y).join(" ") + '" fill="none" stroke="' + pc + '" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />';
+          }
+        }
 
         const pinsOverlayHtml = !state.proofShowPins
           ? ""
-          : ver.pins.map((pn) => {
+          : '<svg id="proof-markup-svg" class="proof-markup-svg" viewBox="0 0 100 100" preserveAspectRatio="none">' + svgShapesHtml + pendingSvgHtml + '<g id="proof-drag-preview"></g></svg>' +
+            ver.pins.filter((pn) => (pn.type || "pin") === "pin").map((pn) => {
               const sel = state.proofSelectedPinId === pn.id;
               return (
                 '<button type="button" data-select-pin="' + escapeHtml(pn.id) + '" ' +
-                'style="left:' + pn.x + '%; top:' + pn.y + '%;" ' +
+                'style="left:' + pn.x + '%; top:' + pn.y + '%;' + (!pn.resolved && pn.color ? ' background:' + escapeHtml(pn.color) + ';' : '') + '" ' +
                 'title="#' + pn.num + ' (' + escapeHtml(pn.author) + '): ' + escapeHtml(pn.text) + '" ' +
                 'class="proof-pin ' + (pn.resolved ? "is-resolved" : "is-open") + (sel ? " is-selected" : "") + '">' +
                   (pn.resolved ? "✓" : pn.num) +
                 '</button>'
               );
             }).join("") +
-            (state.proofPendingPin
-              ? '<div style="left:' + state.proofPendingPin.x + '%; top:' + state.proofPendingPin.y + '%;" class="proof-pin is-pending">+</div>'
+            (pend && (pend.type || "pin") === "pin"
+              ? '<div style="left:' + pend.x + '%; top:' + pend.y + '%;" class="proof-pin is-pending">+</div>'
               : "");
 
-        const isPdf = ver.fileType === "pdf";
-        const isApproved = proof.status === "Approved";
         const showWm = !isApproved && state.proofShowWatermark;
-        const rMap = ensureReviewerStatus(proof);
-        const reviewersList = proof.reviewers || [];
-        const approvedRevCount = reviewersList.filter((r) => rMap[r] && rMap[r].status === "Approved").length;
         const watermarkOverlayHtml = showWm
           ? '<div class="proof-watermark-overlay" aria-hidden="true">' +
               '<span class="proof-watermark-stamp">PROOF · NOT FINAL</span>' +
@@ -8349,185 +8602,386 @@
               '<span class="proof-watermark-stamp">PROOF · NOT FINAL</span>' +
             '</div>'
           : "";
-        const mediaHtml = isPdf
+
+        const zoomScale = (state.proofZoom || 100) / 100;
+        const mediaInnerHtml = isPdf
           ? '<div class="relative w-full h-[640px] bg-slate-100 rounded-xl overflow-hidden border border-[var(--surface-border)]">' +
               '<embed src="' + ver.dataUrl + '#toolbar=1&view=FitH" type="application/pdf" class="w-full h-full" />' +
               watermarkOverlayHtml +
-              '<div id="proof-canvas-surface" class="absolute inset-0 ' + (state.proofDropMode ? "cursor-crosshair pointer-events-auto" : "pointer-events-none") + '">' +
+              '<div id="proof-canvas-surface" class="absolute inset-0 ' + (activeTool !== "select" ? (cursorCls + " pointer-events-auto") : "pointer-events-none") + '">' +
                 pinsOverlayHtml +
               '</div>' +
             '</div>'
-          : '<div id="proof-canvas-surface" class="relative w-full max-w-[600px] mx-auto select-none ' + (state.proofDropMode ? "cursor-crosshair" : "") + '">' +
+          : '<div id="proof-canvas-surface" style="max-width:' + Math.round(600 * zoomScale) + 'px;" class="relative w-full mx-auto select-none touch-none ' + cursorCls + '">' +
               '<img src="' + ver.dataUrl + '" alt="' + escapeHtml(proof.title) + '" draggable="false" class="w-full h-auto block rounded-xl shadow-lg border border-[var(--surface-border)] pointer-events-none" />' +
               watermarkOverlayHtml +
               pinsOverlayHtml +
             '</div>';
 
-        const pendingComposerHtml = state.proofPendingPin
+        const toolHints = {
+          select: "Select mode: click any pin, box, arrow, or drawing to view its note.",
+          pin: "Pin mode: click anywhere on the flyer to drop a numbered comment pin.",
+          box: "Box mode: click and drag to highlight an area you want changed.",
+          arrow: "Arrow mode: click and drag to draw an arrow pointing to an item.",
+          draw: "Freehand mode: click and drag to circle or sketch an edit on the flyer."
+        };
+
+        const markupToolbarHtml =
+          '<div class="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] shadow-xs">' +
+            (!isApproved
+              ? '<div class="flex flex-wrap items-center gap-1">' +
+                  [
+                    { id: "select", label: "Select", icon: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>' },
+                    { id: "pin", label: "Pin", icon: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' },
+                    { id: "box", label: "Box", icon: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>' },
+                    { id: "arrow", label: "Arrow", icon: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/></svg>' },
+                    { id: "draw", label: "Draw", icon: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>' }
+                  ].map((tl) =>
+                    '<button type="button" data-proof-tool="' + tl.id + '" title="' + tl.label + ' Tool" class="proof-tool-btn ' + (activeTool === tl.id ? "is-active" : "") + '">' + tl.icon + '<span>' + tl.label + '</span></button>'
+                  ).join("") +
+                  '<span class="w-px h-5 bg-[var(--surface-border)] mx-1"></span>' +
+                  '<div class="flex items-center gap-1" aria-label="Markup color">' +
+                    ["#d97706", "#e11d48", "#4f46e5", "#059669"].map((hex) =>
+                      '<button type="button" data-proof-color="' + hex + '" title="Markup color" aria-pressed="' + (state.proofToolColor === hex ? "true" : "false") + '" style="background:' + hex + ';" class="w-4 h-4 rounded-full cursor-pointer transition ' + (state.proofToolColor === hex ? "ring-2 ring-offset-2 ring-slate-400 scale-110" : "opacity-75 hover:opacity-100") + '"></button>'
+                    ).join("") +
+                  '</div>' +
+                '</div>'
+              : '<span class="text-xs font-semibold text-emerald-700 px-2">Markup locked — proof is approved</span>') +
+            '<div class="flex flex-wrap items-center gap-1.5">' +
+              (!isPdf
+                ? '<div class="inline-flex items-center gap-0.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 p-0.5">' +
+                    '<button type="button" id="proof-zoom-out-btn" title="Zoom out" class="px-1.5 py-0.5 text-xs font-bold hover:bg-[var(--surface-card)] rounded cursor-pointer">−</button>' +
+                    '<span class="px-1.5 text-[11px] font-semibold tabular-nums">' + (state.proofZoom || 100) + '%</span>' +
+                    '<button type="button" id="proof-zoom-in-btn" title="Zoom in" class="px-1.5 py-0.5 text-xs font-bold hover:bg-[var(--surface-card)] rounded cursor-pointer">+</button>' +
+                  '</div>'
+                : "") +
+              (!isApproved ? '<button type="button" id="proof-toggle-wm-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] cursor-pointer">' + (state.proofShowWatermark ? "Hide Watermark" : "Show Watermark") + '</button>' : "") +
+              '<button type="button" id="proof-toggle-pins-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] cursor-pointer">' + (state.proofShowPins ? "Hide Markup" : "Show Markup") + '</button>' +
+            '</div>' +
+          '</div>';
+
+        const pendMeta = pend ? getMarkupTypeMeta(pend.type || "pin") : null;
+        const pendingComposerHtml = pend
           ? '<form id="proof-pin-form" class="rounded-xl border border-[var(--brand)] p-3 space-y-2.5 shadow-sm" style="background: color-mix(in srgb, var(--brand) 6%, var(--surface-card));">' +
               '<div class="flex items-center justify-between gap-2">' +
-                '<span class="text-xs font-bold text-[var(--brand)]">New Pin #' + (ver.pins.length + 1) + '</span>' +
+                '<span class="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--brand)]">' + pendMeta.icon + 'New ' + pendMeta.label + ' #' + (ver.pins.length + 1) + '</span>' +
                 '<button type="button" id="proof-cancel-pin-btn" class="text-[11px] font-semibold text-[var(--ink-muted)] hover:text-rose-600 cursor-pointer">Cancel</button>' +
               '</div>' +
-              '<textarea id="proof-pin-note-input" rows="3" required placeholder="Describe what needs to change at this spot..." class="w-full px-2.5 py-2 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs text-[var(--ink)]">' + escapeHtml(state.proofDraftNote || "") + '</textarea>' +
+              '<textarea id="proof-pin-note-input" rows="3" required placeholder="Describe what needs to change here..." class="w-full px-2.5 py-2 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs text-[var(--ink)]">' + escapeHtml(state.proofDraftNote || "") + '</textarea>' +
               '<div class="flex justify-end gap-1.5">' +
-                '<button type="submit" class="btn-press brand-grad-bg px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm cursor-pointer">Post Note Pin</button>' +
+                '<button type="submit" class="btn-press brand-grad-bg px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm cursor-pointer">Post ' + pendMeta.label + '</button>' +
               '</div>' +
             '</form>'
           : "";
 
         const notesListHtml = visiblePins.length === 0
-          ? '<div class="rounded-xl border border-dashed border-[var(--surface-border)] px-3 py-6 text-center text-xs text-[var(--ink-muted)]">No notes in this filter. Click anywhere on the flyer to pin a note.</div>'
+          ? '<div class="rounded-xl border border-dashed border-[var(--surface-border)] px-3 py-6 text-center text-xs text-[var(--ink-muted)]">No notes match this filter. Pick Pin, Box, Arrow, or Draw above the flyer to add feedback.</div>'
           : visiblePins.map((pn) => {
               const sel = state.proofSelectedPinId === pn.id;
+              const tm = getMarkupTypeMeta(pn.type || "pin");
+              const likes = Array.isArray(pn.likes) ? pn.likes : [];
+              const liked = likes.includes(actor);
+              const replies = Array.isArray(pn.replies) ? pn.replies : [];
+              const replyOpen = state.proofReplyOpenId === pn.id;
+              const pinBg = pn.resolved ? "#059669" : (pn.color || "#d97706");
               return (
                 '<div data-note-card="' + escapeHtml(pn.id) + '" class="rounded-xl border p-3 space-y-2 transition cursor-pointer ' +
                 (sel ? "border-[var(--brand)] shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] hover:border-[var(--brand-border)]") + '"' +
                 (sel ? ' style="background: color-mix(in srgb, var(--brand) 5%, var(--surface-card));"' : "") + '>' +
                   '<div class="flex items-start justify-between gap-2">' +
                     '<div class="flex items-center gap-2 min-w-0">' +
-                      '<span class="w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0 ' + (pn.resolved ? "bg-emerald-600" : "bg-amber-600") + '">' + (pn.resolved ? "✓" : pn.num) + '</span>' +
+                      '<span style="background:' + escapeHtml(pinBg) + ';" class="w-5 h-5 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0">' + (pn.resolved ? "✓" : pn.num) + '</span>' +
                       '<div class="min-w-0">' +
                         '<div class="text-xs font-bold truncate">' + escapeHtml(pn.author) + '</div>' +
-                        '<div class="text-[10px] text-[var(--ink-muted)]">' + escapeHtml(pn.time) + '</div>' +
+                        '<div class="flex items-center gap-1 text-[10px] text-[var(--ink-muted)]">' + tm.icon + '<span>' + tm.label + '</span> · <span>' + escapeHtml(pn.time) + '</span></div>' +
                       '</div>' +
                     '</div>' +
-                    '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full ' + (pn.resolved ? "bg-emerald-500/15 text-emerald-700" : "bg-amber-500/15 text-amber-700") + '">' + (pn.resolved ? "Resolved" : "Open") + '</span>' +
+                    '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0 ' + (pn.resolved ? "bg-emerald-500/15 text-emerald-700" : "bg-amber-500/15 text-amber-700") + '">' + (pn.resolved ? "Resolved" : "Open") + '</span>' +
                   '</div>' +
                   '<p class="text-xs text-[var(--ink)] leading-relaxed">' + escapeHtml(pn.text) + '</p>' +
-                  '<div class="flex items-center justify-end gap-1.5 pt-1">' +
-                    '<button type="button" data-toggle-pin-resolved="' + escapeHtml(pn.id) + '" class="px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[11px] font-semibold cursor-pointer">' + (pn.resolved ? "Reopen" : "Mark Resolved") + '</button>' +
-                    '<button type="button" data-delete-pin="' + escapeHtml(pn.id) + '" class="px-2 py-1 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-[11px] font-semibold cursor-pointer">Delete</button>' +
+                  (replies.length > 0
+                    ? '<div class="pl-3 ml-2 border-l-2 border-[var(--surface-border)] space-y-1.5 pt-0.5">' +
+                        replies.map((rep) =>
+                          '<div class="text-[11px] bg-[var(--surface-muted)]/60 rounded-lg px-2.5 py-1.5">' +
+                            '<div class="flex items-center justify-between gap-1"><strong class="text-[var(--ink)]">' + escapeHtml(rep.author) + '</strong><span class="text-[10px] text-[var(--ink-muted)]">' + escapeHtml(rep.time) + '</span></div>' +
+                            '<div class="text-[var(--ink)] mt-0.5 leading-snug">' + escapeHtml(rep.text) + '</div>' +
+                          '</div>'
+                        ).join("") +
+                      '</div>'
+                    : "") +
+                  (replyOpen
+                    ? '<form data-reply-form="' + escapeHtml(pn.id) + '" class="flex items-center gap-1.5 pt-1">' +
+                        '<input type="text" name="replyText" required placeholder="Write a reply..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                        '<button type="submit" class="btn-press brand-grad-bg px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer">Send</button>' +
+                      '</form>'
+                    : "") +
+                  '<div class="flex flex-wrap items-center justify-between gap-1.5 pt-1">' +
+                    '<div class="flex items-center gap-1">' +
+                      '<button type="button" data-like-pin="' + escapeHtml(pn.id) + '" class="px-2 py-0.5 rounded-lg border text-[11px] font-semibold cursor-pointer transition ' + (liked ? "border-[var(--brand)] text-[var(--brand)] brand-soft" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">👍' + (likes.length > 0 ? " " + likes.length : "") + '</button>' +
+                      '<button type="button" data-toggle-reply="' + escapeHtml(pn.id) + '" class="px-2 py-0.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[11px] font-semibold cursor-pointer">Reply' + (replies.length > 0 ? " (" + replies.length + ")" : "") + '</button>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-1">' +
+                      '<button type="button" data-toggle-pin-resolved="' + escapeHtml(pn.id) + '" class="px-2 py-0.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[11px] font-semibold cursor-pointer">' + (pn.resolved ? "Reopen" : "Resolve") + '</button>' +
+                      '<button type="button" data-delete-pin="' + escapeHtml(pn.id) + '" class="px-2 py-0.5 rounded-lg border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 text-[11px] font-semibold cursor-pointer">Delete</button>' +
+                    '</div>' +
                   '</div>' +
                 '</div>'
               );
             }).join("");
 
+        const prevNotesHtml = (vIdx > 0 && proof.versions[vIdx - 1] && (proof.versions[vIdx - 1].pins || []).length > 0)
+          ? (() => {
+              const prevVer = proof.versions[vIdx - 1];
+              const prevPins = prevVer.pins || [];
+              const prevResolved = prevPins.filter((p) => p.resolved).length;
+              return (
+                '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/35 p-3 space-y-2 mt-2">' +
+                  '<div class="flex items-center justify-between gap-2">' +
+                    '<div class="min-w-0">' +
+                      '<div class="text-xs font-bold">Previous Version Notes (Version ' + prevVer.version + ')</div>' +
+                      '<div class="text-[11px] font-semibold ' + (prevResolved === prevPins.length ? "text-emerald-600" : "text-amber-700") + '">' + prevResolved + ' of ' + prevPins.length + ' resolved</div>' +
+                    '</div>' +
+                    '<button type="button" id="proof-toggle-prev-notes-btn" class="text-[11px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] px-2 py-0.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] cursor-pointer shrink-0">' + (state.proofShowPrevNotes ? "Hide" : "Show") + '</button>' +
+                  '</div>' +
+                  (state.proofShowPrevNotes
+                    ? '<div class="space-y-1.5 max-h-[200px] overflow-y-auto thin-scroll pr-0.5">' +
+                        prevPins.map((pn) =>
+                          '<div class="rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] p-2 space-y-0.5">' +
+                            '<div class="flex items-center justify-between gap-1 text-[10px]">' +
+                              '<strong class="truncate">' + (pn.resolved ? "✓ " : "#" + pn.num + " ") + escapeHtml(pn.author) + '</strong>' +
+                              '<span class="font-semibold ' + (pn.resolved ? "text-emerald-700" : "text-amber-700") + '">' + (pn.resolved ? "Resolved" : "Open") + '</span>' +
+                            '</div>' +
+                            '<p class="text-[11px] text-[var(--ink-muted)] leading-snug">' + escapeHtml(pn.text) + '</p>' +
+                          '</div>'
+                        ).join("") +
+                      '</div>' +
+                      '<button type="button" data-proof-version-idx="' + (vIdx - 1) + '" class="text-[11px] font-semibold text-[var(--brand)] hover:underline cursor-pointer">View Version ' + prevVer.version + ' Flyer →</button>'
+                    : "") +
+                '</div>'
+              );
+            })()
+          : "";
+
+        // Right Studio Tab Body
+        const rTab = state.proofRightTab || "notes";
+        let rightTabBodyHtml = "";
+        if (rTab === "notes") {
+          rightTabBodyHtml =
+            '<div class="space-y-2.5">' +
+              '<div class="flex flex-wrap items-center gap-1">' +
+                [
+                  { id: "all", label: "All (" + ver.pins.length + ")" },
+                  { id: "open", label: "Open (" + openPinsCount + ")" },
+                  { id: "resolved", label: "Resolved (" + resolvedPinsCount + ")" }
+                ].map((f) =>
+                  '<button type="button" data-proof-note-filter="' + f.id + '" class="px-2 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer transition ' +
+                  (state.proofNoteFilter === f.id ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)]") + '">' + escapeHtml(f.label) + '</button>'
+                ).join("") +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-1">' +
+                ["all", "pin", "box", "arrow", "draw"].map((t) =>
+                  '<button type="button" data-proof-type-filter="' + t + '" class="px-2 py-0.5 rounded-full text-[10px] font-semibold border cursor-pointer transition ' +
+                  (typeFilter === t ? "border-[var(--brand)] brand-soft" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)]") + '">' + (t === "all" ? "All Types" : getMarkupTypeMeta(t).label) + '</button>'
+                ).join("") +
+              '</div>' +
+              pendingComposerHtml +
+              '<div class="space-y-2.5 max-h-[460px] overflow-y-auto thin-scroll pr-0.5">' + notesListHtml + '</div>' +
+              prevNotesHtml +
+            '</div>';
+        } else if (rTab === "people") {
+          rightTabBodyHtml =
+            '<div class="space-y-3">' +
+              '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/45 p-3 space-y-2">' +
+                '<div class="flex items-center justify-between gap-2 text-xs">' +
+                  '<span class="font-bold">Review Progress</span>' +
+                  '<span class="font-semibold tabular-nums">' + pSum.doneCount + ' of ' + pSum.total + ' finished</span>' +
+                '</div>' +
+                '<div class="h-2 w-full rounded-full bg-[var(--surface-card)] border border-[var(--surface-border)] overflow-hidden">' +
+                  '<div class="h-full rounded-full ' + (pSum.allFinished || isApproved ? "bg-emerald-500" : "brand-grad-bar") + '" style="width:' + (isApproved ? 100 : pSum.pct) + '%;"></div>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-semibold">' +
+                  '<span class="inline-flex items-center gap-1 text-rose-600"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>' + pSum.notOpened + ' Not Opened</span>' +
+                  '<span class="inline-flex items-center gap-1 text-sky-700"><span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>' + pSum.reviewing + ' Reviewing</span>' +
+                  '<span class="inline-flex items-center gap-1 text-amber-700"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>' + pSum.changes + ' Changes</span>' +
+                  '<span class="inline-flex items-center gap-1 text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' + pSum.doneCount + ' Done</span>' +
+                '</div>' +
+              '</div>' +
+              (!isApproved && pSum.allFinished
+                ? '<div class="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-2.5 text-xs text-emerald-700 font-semibold">✓ Everyone finished reviewing! Ready for final approval.</div>'
+                : "") +
+              (!isApproved && isActorReviewer && actorStatus !== "Finished" && actorStatus !== "Approved"
+                ? '<button type="button" id="proof-mark-finished-btn" class="w-full btn-press px-3 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 text-xs font-bold cursor-pointer">✓ Mark My Review Finished</button>'
+                : "") +
+              '<div class="space-y-2">' +
+                reviewersList.map((r) => {
+                  const rs = rMap[r] || { status: "Not Opened", updatedAt: "", seenAt: "" };
+                  const role = rRoles[r] || "Reviewer";
+                  const subLine = rs.updatedAt
+                    ? (rs.status + " · " + rs.updatedAt)
+                    : (rs.seenAt ? ("Opened · " + rs.seenAt) : "Has not opened yet");
+                  return (
+                    '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] p-2.5 space-y-2">' +
+                      '<div class="flex items-start justify-between gap-2">' +
+                        '<div class="flex items-center gap-2 min-w-0">' +
+                          '<span class="w-7 h-7 rounded-full brand-soft border text-[10px] font-bold inline-flex items-center justify-center shrink-0">' + escapeHtml(getInitials(r)) + '</span>' +
+                          '<div class="min-w-0">' +
+                            '<div class="text-xs font-bold truncate">' + escapeHtml(r) + '</div>' +
+                            '<div class="text-[10px] text-[var(--ink-muted)] truncate">' + escapeHtml(subLine) + '</div>' +
+                          '</div>' +
+                        '</div>' +
+                        getReviewerStatusBadge(rs.status) +
+                      '</div>' +
+                      '<div class="flex items-center justify-between gap-2">' +
+                        '<select data-proof-role-user="' + escapeHtml(r) + '" class="px-2 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-muted)]/60 text-[10px] font-semibold cursor-pointer">' +
+                          ["Final Approver", "Reviewer", "Observer"].map((rl) => '<option value="' + rl + '"' + (role === rl ? " selected" : "") + '>' + rl + '</option>').join("") +
+                        '</select>' +
+                        (reviewersList.length > 1
+                          ? '<button type="button" data-remove-proof-reviewer="' + escapeHtml(r) + '" class="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer">Remove</button>'
+                          : "") +
+                      '</div>' +
+                    '</div>'
+                  );
+                }).join("") +
+              '</div>' +
+              (allStaffOpts
+                ? '<form id="proof-add-reviewer-form" class="flex items-center gap-1.5 pt-1">' +
+                    '<select id="proof-add-reviewer-select" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' +
+                      '<option value="">+ Add collaborator...</option>' + allStaffOpts +
+                    '</select>' +
+                    '<button type="submit" class="btn-press brand-grad-bg px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Add</button>' +
+                  '</form>'
+                : "") +
+              (unfinishedList.length > 0 && !isApproved
+                ? '<button type="button" id="proof-remind-unfinished-btn" class="w-full btn-press px-3 py-2 rounded-xl border border-[var(--brand-border)] brand-soft text-xs font-semibold cursor-pointer">Send Reminder to Unfinished (' + unfinishedList.length + ')</button>'
+                : '<button type="button" id="proof-send-review-btn" class="w-full btn-press px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Send Update Email</button>') +
+            '</div>';
+        } else if (rTab === "versions") {
+          rightTabBodyHtml =
+            '<div class="space-y-2.5">' +
+              proof.versions.slice().reverse().map((v) => {
+                const origIdx = proof.versions.indexOf(v);
+                const cur = origIdx === vIdx;
+                const openC = (v.pins || []).filter((p) => !p.resolved).length;
+                return (
+                  '<button type="button" data-proof-version-idx="' + origIdx + '" class="w-full text-left rounded-xl border p-3 transition cursor-pointer space-y-1 ' +
+                  (cur ? "border-[var(--brand)] ring-1 ring-[var(--brand)] card-kpi-grad" : "border-[var(--surface-border)] bg-[var(--surface-card)] hover:border-[var(--brand-border)]") + '">' +
+                    '<div class="flex items-center justify-between gap-2">' +
+                      '<span class="text-xs font-bold">Version ' + v.version + (origIdx === maxIdx ? " (Latest)" : "") + '</span>' +
+                      (cur ? '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold brand-grad-bg">Viewing</span>' : "") +
+                    '</div>' +
+                    '<div class="text-[11px] text-[var(--ink-muted)] truncate">' + escapeHtml(v.fileName) + '</div>' +
+                    '<div class="text-[10px] text-[var(--ink-muted)]">' + escapeHtml(v.uploadedBy) + ' · ' + escapeHtml(v.uploadedAt) + ' · ' + (v.pins || []).length + ' note' + ((v.pins || []).length === 1 ? "" : "s") + (openC > 0 ? " (" + openC + " open)" : "") + '</div>' +
+                  '</button>'
+                );
+              }).join("") +
+              '<button type="button" id="proof-new-version-side-btn" class="w-full btn-press brand-grad-bg px-3 py-2 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">+ Upload New Version</button>' +
+            '</div>';
+        } else if (rTab === "activity") {
+          const acts = Array.isArray(proof.activity) ? proof.activity : [];
+          rightTabBodyHtml = acts.length === 0
+            ? '<div class="rounded-xl border border-dashed border-[var(--surface-border)] p-5 text-center text-xs text-[var(--ink-muted)]">No activity logged yet.</div>'
+            : '<div class="space-y-2 max-h-[500px] overflow-y-auto thin-scroll pr-0.5">' +
+                acts.map((ac) =>
+                  '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] p-2.5 space-y-1">' +
+                    '<div class="text-xs leading-snug"><strong>' + escapeHtml(ac.actor) + '</strong> ' + escapeHtml(ac.action) + '</div>' +
+                    '<div class="flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--ink-muted)]">' +
+                      '<span class="px-1.5 py-0.5 rounded bg-[var(--surface-muted)] font-semibold">Version ' + escapeHtml(ac.version || 1) + '</span>' +
+                      '<span>' + escapeHtml(ac.time) + '</span>' +
+                    '</div>' +
+                  '</div>'
+                ).join("") +
+              '</div>';
+        } else {
+          const atts = Array.isArray(proof.attachments) ? proof.attachments : [];
+          rightTabBodyHtml =
+            '<div class="space-y-3">' +
+              '<p class="text-[11px] text-[var(--ink-muted)]">Attach reference logos, approved copy, or print specs for this proof.</p>' +
+              '<label class="block w-full rounded-xl border border-dashed border-[var(--brand-border)] bg-[var(--surface-muted)]/45 hover:bg-[var(--surface-muted)] p-3 text-center text-xs font-semibold text-[var(--brand)] cursor-pointer transition">' +
+                '+ Attach Reference File' +
+                '<input id="proof-attach-file-input" type="file" class="hidden" />' +
+              '</label>' +
+              (atts.length === 0
+                ? '<div class="text-xs text-[var(--ink-muted)] text-center py-3">No reference files attached yet.</div>'
+                : '<div class="space-y-1.5">' +
+                    atts.map((at) =>
+                      '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] px-3 py-2 flex items-center justify-between gap-2">' +
+                        '<div class="min-w-0">' +
+                          '<div class="text-xs font-semibold truncate">' + escapeHtml(at.name) + '</div>' +
+                          '<div class="text-[10px] text-[var(--ink-muted)]">' + escapeHtml(at.size) + ' · ' + escapeHtml(at.addedBy) + '</div>' +
+                        '</div>' +
+                        '<button type="button" data-delete-proof-att="' + escapeHtml(at.id) + '" class="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer shrink-0">Remove</button>' +
+                      '</div>'
+                    ).join("") +
+                  '</div>') +
+            '</div>';
+        }
+
         return (
-          '<div class="space-y-4">' +
+          '<div class="space-y-3.5">' +
             '<div class="flex flex-wrap items-center justify-between gap-3">' +
               '<div class="flex flex-wrap items-center gap-2.5">' +
-                '<button type="button" id="proof-back-btn" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + escapeHtml(backLabel) + '</button>' +
-                '<div>' +
+                '<button type="button" id="proof-back-btn" class="btn-press px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">' + escapeHtml(backLabel) + '</button>' +
+                '<div class="relative">' +
                   '<div class="flex flex-wrap items-center gap-2">' +
                     '<h1 class="text-base sm:text-lg font-bold tracking-tight">' + escapeHtml(proof.title) + '</h1>' +
-                    getProofStatusPill(proof.status) +
+                    '<button type="button" id="proof-info-toggle-btn" title="View proof details" class="inline-flex items-center gap-1 cursor-pointer">' + getProofStatusPill(proof.status) + '</button>' +
                   '</div>' +
-                  '<div class="text-xs text-[var(--ink-muted)]">Designer: <strong class="text-[var(--ink)]">' + escapeHtml(proof.designer) + '</strong> · File: <span class="font-mono">' + escapeHtml(ver.fileName) + '</span>' + (proof.ticketId ? ' · Ticket: <strong class="font-mono text-[var(--ink)]">' + escapeHtml(proof.ticketId) + '</strong>' : "") + '</div>' +
+                  '<div class="text-xs text-[var(--ink-muted)]">Designer: <strong class="text-[var(--ink)]">' + escapeHtml(proof.designer) + '</strong> · ' + pSum.doneCount + '/' + pSum.total + ' finished' + (pSum.notOpened > 0 ? ' · <span class="text-rose-600 font-semibold">' + pSum.notOpened + ' not opened</span>' : "") + (proof.ticketId ? ' · <span class="font-mono font-semibold text-[var(--ink)]">' + escapeHtml(proof.ticketId) + '</span>' : "") + '</div>' +
+                  (state.proofInfoOpen
+                    ? '<div class="absolute left-0 top-full mt-2 z-40 w-72 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] shadow-xl p-3.5 space-y-1.5 text-xs">' +
+                        '<div class="flex items-center justify-between pb-1.5 border-b border-[var(--surface-border)]"><strong class="text-sm">Proof Details</strong><button type="button" id="proof-info-close-btn" class="text-[var(--ink-muted)] hover:text-[var(--ink)] font-bold cursor-pointer">×</button></div>' +
+                        '<div class="flex justify-between gap-2"><span class="text-[var(--ink-muted)]">Proof ID</span><span class="font-mono font-semibold">' + escapeHtml(proof.id) + '</span></div>' +
+                        '<div class="flex justify-between gap-2"><span class="text-[var(--ink-muted)]">File</span><span class="font-mono truncate">' + escapeHtml(ver.fileName) + '</span></div>' +
+                        '<div class="flex justify-between gap-2"><span class="text-[var(--ink-muted)]">Size</span><span>' + escapeHtml(ver.fileSize || "—") + '</span></div>' +
+                        '<div class="flex justify-between gap-2"><span class="text-[var(--ink-muted)]">Version</span><span>Version ' + ver.version + '</span></div>' +
+                        '<div class="flex justify-between gap-2"><span class="text-[var(--ink-muted)]">Due</span><span>' + escapeHtml(proof.due || "TBD") + '</span></div>' +
+                        (proof.approvedBy ? '<div class="flex justify-between gap-2 text-emerald-700 font-semibold"><span>Approved by</span><span>' + escapeHtml(proof.approvedBy) + '</span></div>' : "") +
+                      '</div>'
+                    : "") +
                 '</div>' +
               '</div>' +
               '<div class="flex flex-wrap items-center gap-2">' +
                 '<button type="button" id="proof-new-version-btn" class="btn-press px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">+ New Version</button>' +
                 (isApproved
                   ? '<button type="button" id="proof-download-final-btn" class="btn-press px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 text-xs font-semibold cursor-pointer">↓ Download Final</button>' +
-                    '<button type="button" disabled class="px-4 py-2 rounded-xl bg-emerald-600/75 text-white text-xs font-semibold shadow-sm cursor-default opacity-90">✓ Approved</button>'
-                  : '<button type="button" data-proof-decision="Changes Requested" class="btn-press px-3.5 py-2 rounded-xl border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 text-xs font-semibold cursor-pointer">Request Changes</button>' +
+                    '<button type="button" disabled class="px-4 py-2 rounded-xl bg-emerald-600/80 text-white text-xs font-semibold shadow-sm cursor-default opacity-90">✓ Approved</button>'
+                  : '<button type="button" data-proof-decision="Changes Requested" class="btn-press px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 text-xs font-semibold cursor-pointer">Request Changes</button>' +
                     '<button type="button" data-proof-decision="Approved" class="btn-press px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm cursor-pointer">✓ Approve Proof</button>') +
               '</div>' +
             '</div>' +
 
-            '<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">' +
-              '<div class="lg:col-span-8 rounded-2xl border card-grad p-4 space-y-3 shadow-sm">' +
-                '<div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--surface-border)]">' +
-                  '<div class="flex flex-wrap items-center gap-1.5">' + versionBtnsHtml + '</div>' +
-                  '<div class="flex flex-wrap items-center gap-1.5">' +
-                    (!isApproved ? '<button type="button" id="proof-toggle-wm-btn" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] cursor-pointer">' + (state.proofShowWatermark ? "Hide Watermark" : "Show Watermark") + '</button>' : "") +
-                    '<button type="button" id="proof-toggle-drop-btn" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' + (state.proofDropMode ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)]") + '">' + (state.proofDropMode ? "● Drop Pin Mode On" : "Drop Pin Mode Off") + '</button>' +
-                    '<button type="button" id="proof-toggle-pins-btn" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] cursor-pointer">' + (state.proofShowPins ? "Hide Pins" : "Show Pins") + '</button>' +
-                  '</div>' +
-                '</div>' +
+            '<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">' +
+              '<div class="lg:col-span-8 rounded-2xl border card-grad p-3.5 space-y-3 shadow-sm">' +
+                markupToolbarHtml +
                 (isApproved
-                  ? '<div class="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-700 font-semibold flex flex-wrap items-center justify-between gap-2"><span>✓ APPROVED FINAL · Version ' + ver.version + ' · Ready to Print &amp; Publish</span>' + (proof.approvedBy ? '<span class="font-medium text-emerald-700/90">Approved by ' + escapeHtml(proof.approvedBy) + (proof.approvedAt ? " · " + escapeHtml(proof.approvedAt) : "") + '</span>' : "") + '</div>'
-                  : '<div class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs text-rose-700 font-semibold flex flex-wrap items-center justify-between gap-2"><span>PROOF COPY · Version ' + ver.version + ' · Not Approved for Publishing</span><span class="font-medium text-rose-700/85">' + escapeHtml(proof.status) + '</span></div>') +
+                  ? '<div class="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-700 font-semibold flex flex-wrap items-center justify-between gap-2"><span>✓ APPROVED FINAL · Version ' + ver.version + ' · Ready to Print &amp; Publish</span>' + (proof.approvedBy ? '<span class="font-medium">Approved by ' + escapeHtml(proof.approvedBy) + (proof.approvedAt ? " · " + escapeHtml(proof.approvedAt) : "") + '</span>' : "") + '</div>'
+                  : (pSum.allFinished
+                      ? '<div class="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-700 font-semibold">✓ All reviewers have finished! Click <strong>✓ Approve Proof</strong> to finalize Version ' + ver.version + '.</div>'
+                      : '<div class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs text-rose-700 font-semibold flex flex-wrap items-center justify-between gap-2"><span>PROOF COPY · Version ' + ver.version + ' · Not Approved for Publishing</span><span class="font-medium">' + pSum.doneCount + '/' + pSum.total + ' reviewers finished</span></div>')) +
                 (!isLatest ? '<div class="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-sky-700 font-medium">Viewing earlier <strong>Version ' + ver.version + '</strong> (' + escapeHtml(ver.uploadedAt) + '). Switch to <strong>Version ' + proof.versions[maxIdx].version + ' (Latest)</strong> for the newest draft.</div>' : "") +
-                '<div class="rounded-xl bg-[var(--surface-muted)]/60 p-3 sm:p-4">' +
-                  '<div class="text-[11px] text-[var(--ink-muted)] text-center mb-2.5">' + (state.proofDropMode ? "Click anywhere on the flyer to drop a numbered comment pin." : (isPdf ? "Drop Pin Mode is off — scroll and zoom the PDF freely." : "Turn on Drop Pin Mode to add notes on the flyer.")) + '</div>' +
-                  mediaHtml +
+                '<div class="rounded-xl bg-[var(--surface-muted)]/60 p-3 sm:p-4 overflow-auto thin-scroll">' +
+                  '<div class="text-[11px] text-[var(--ink-muted)] text-center mb-2">' + escapeHtml(toolHints[activeTool] || toolHints.pin) + '</div>' +
+                  mediaInnerHtml +
                 '</div>' +
-                (ver.notes ? '<div class="text-xs text-[var(--ink-muted)]"><strong>Version Note (' + escapeHtml(ver.uploadedBy) + ', ' + escapeHtml(ver.uploadedAt) + '):</strong> ' + escapeHtml(ver.notes) + '</div>' : "") +
+                '<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)]">' +
+                  '<button type="button" id="proof-info-chip-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] font-semibold cursor-pointer">Version ' + ver.version + ' · ' + escapeHtml(ver.fileSize || "PDF") + ' · ' + ver.pins.length + ' markup' + (ver.pins.length === 1 ? "" : "s") + '</button>' +
+                  (ver.notes ? '<span class="truncate"><strong>Note:</strong> ' + escapeHtml(ver.notes) + '</span>' : "") +
+                '</div>' +
               '</div>' +
 
-              '<div class="lg:col-span-4 space-y-4">' +
-                '<div class="rounded-2xl border card-grad p-4 space-y-3 shadow-sm">' +
-                  '<div class="flex items-center justify-between gap-2">' +
-                    '<div><h2 class="text-sm font-bold">Reviewers &amp; Sign-Offs</h2><div class="text-[11px] text-[var(--ink-muted)]">' + approvedRevCount + ' of ' + reviewersList.length + ' approved</div></div>' +
-                    '<button type="button" id="proof-send-review-btn" class="text-[11px] font-semibold text-[var(--brand)] hover:underline cursor-pointer shrink-0">Send Reminder</button>' +
-                  '</div>' +
-                  '<div class="space-y-1.5">' +
-                    reviewersList.map((r) => {
-                      const rs = rMap[r] || { status: "Pending", updatedAt: "" };
-                      return (
-                        '<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]">' +
-                          '<div class="flex items-center gap-2 min-w-0">' +
-                            '<span class="w-6 h-6 rounded-full brand-soft border text-[10px] font-bold inline-flex items-center justify-center shrink-0">' + escapeHtml(getInitials(r)) + '</span>' +
-                            '<div class="min-w-0">' +
-                              '<div class="text-xs font-semibold truncate">' + escapeHtml(r) + '</div>' +
-                              (rs.updatedAt ? '<div class="text-[10px] text-[var(--ink-muted)]">' + escapeHtml(rs.updatedAt) + '</div>' : "") +
-                            '</div>' +
-                          '</div>' +
-                          getReviewerStatusBadge(rs.status) +
-                        '</div>'
-                      );
-                    }).join("") +
-                  '</div>' +
+              '<div class="lg:col-span-4 rounded-2xl border card-grad p-3.5 space-y-3 shadow-sm">' +
+                '<div class="grid grid-cols-5 gap-0.5 p-1 rounded-xl bg-[var(--surface-muted)] border border-[var(--surface-border)]">' +
+                  [
+                    { id: "notes", label: "Notes" },
+                    { id: "people", label: "People" },
+                    { id: "versions", label: "Vers." },
+                    { id: "activity", label: "Log" },
+                    { id: "files", label: "Files" }
+                  ].map((tb) =>
+                    '<button type="button" data-proof-right-tab="' + tb.id + '" class="proof-tab-btn ' + (rTab === tb.id ? "is-active" : "") + '">' + tb.label + '</button>'
+                  ).join("") +
                 '</div>' +
-
-                '<div class="rounded-2xl border card-grad p-4 space-y-3 shadow-sm">' +
-                  '<div class="flex items-center justify-between gap-2">' +
-                    '<h2 class="text-sm font-bold">Review Notes (Version ' + ver.version + ')</h2>' +
-                    '<span class="text-xs text-[var(--ink-muted)]">' + openPinsCount + ' open</span>' +
-                  '</div>' +
-                  '<div class="flex flex-wrap items-center gap-1.5">' +
-                    [
-                      { id: "all", label: "All (" + ver.pins.length + ")" },
-                      { id: "open", label: "Open (" + openPinsCount + ")" },
-                      { id: "resolved", label: "Resolved (" + resolvedPinsCount + ")" }
-                    ].map((f) =>
-                      '<button type="button" data-proof-note-filter="' + f.id + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' +
-                      (state.proofNoteFilter === f.id ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)]") + '">' + escapeHtml(f.label) + '</button>'
-                    ).join("") +
-                  '</div>' +
-                  pendingComposerHtml +
-                  '<div class="space-y-2.5 max-h-[500px] overflow-y-auto thin-scroll pr-0.5">' + notesListHtml + '</div>' +
-                '</div>' +
-                (vIdx > 0 && proof.versions[vIdx - 1] && (proof.versions[vIdx - 1].pins || []).length > 0
-                  ? (() => {
-                      const prevVer = proof.versions[vIdx - 1];
-                      const prevPins = prevVer.pins || [];
-                      const prevResolved = prevPins.filter((p) => p.resolved).length;
-                      const prevAllDone = prevResolved === prevPins.length;
-                      return (
-                        '<div class="rounded-2xl border card-grad p-4 space-y-2.5 shadow-sm">' +
-                          '<div class="flex items-center justify-between gap-2">' +
-                            '<div class="min-w-0">' +
-                              '<h2 class="text-sm font-bold">Previous Version Notes (Version ' + prevVer.version + ')</h2>' +
-                              '<div class="text-[11px] font-semibold ' + (prevAllDone ? "text-emerald-600" : "text-amber-700") + '">' + prevResolved + ' of ' + prevPins.length + ' resolved</div>' +
-                            '</div>' +
-                            '<button type="button" id="proof-toggle-prev-notes-btn" class="text-[11px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] px-2 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] cursor-pointer shrink-0">' + (state.proofShowPrevNotes ? "Hide" : "Show") + '</button>' +
-                          '</div>' +
-                          (state.proofShowPrevNotes
-                            ? '<div class="space-y-2 max-h-[260px] overflow-y-auto thin-scroll pr-0.5">' +
-                                prevPins.map((pn) =>
-                                  '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/45 p-2.5 space-y-1">' +
-                                    '<div class="flex items-center justify-between gap-2">' +
-                                      '<div class="flex items-center gap-1.5 min-w-0">' +
-                                        '<span class="w-4 h-4 rounded-full text-white text-[9px] font-bold inline-flex items-center justify-center shrink-0 ' + (pn.resolved ? "bg-emerald-600" : "bg-amber-600") + '">' + (pn.resolved ? "✓" : pn.num) + '</span>' +
-                                        '<span class="text-[11px] font-bold truncate">' + escapeHtml(pn.author) + '</span>' +
-                                      '</div>' +
-                                      '<span class="text-[10px] font-semibold ' + (pn.resolved ? "text-emerald-700" : "text-amber-700") + '">' + (pn.resolved ? "Resolved" : "Open") + '</span>' +
-                                    '</div>' +
-                                    '<p class="text-[11px] text-[var(--ink-muted)] leading-snug">' + escapeHtml(pn.text) + '</p>' +
-                                  '</div>'
-                                ).join("") +
-                              '</div>' +
-                              '<div class="pt-1 flex justify-end">' +
-                                '<button type="button" data-proof-version-idx="' + (vIdx - 1) + '" class="text-[11px] font-semibold text-[var(--brand)] hover:underline cursor-pointer">View Version ' + prevVer.version + ' Flyer →</button>' +
-                              '</div>'
-                            : "") +
-                        '</div>'
-                      );
-                    })()
-                  : "") +
+                rightTabBodyHtml +
               '</div>' +
             '</div>' +
           '</div>'
@@ -8607,7 +9061,10 @@
                   deptId: state.selectedDeptId || "dept-gfx",
                   designer: actor,
                   reviewers: reviewers.length ? reviewers : ["Amanda Woods"],
-                  reviewerStatus: (reviewers.length ? reviewers : ["Amanda Woods"]).reduce((acc, r) => { acc[r] = { status: "Pending", updatedAt: "" }; return acc; }, {}),
+                  reviewerRoles: (reviewers.length ? reviewers : ["Amanda Woods"]).reduce((acc, r, i) => { acc[r] = (r === "Amanda Woods" || i === 0) ? "Final Approver" : "Reviewer"; return acc; }, {}),
+                  reviewerStatus: (reviewers.length ? reviewers : ["Amanda Woods"]).reduce((acc, r) => { acc[r] = { status: "Not Opened", updatedAt: "", seenAt: "" }; return acc; }, {}),
+                  attachments: [],
+                  activity: [{ id: "pa-" + Date.now(), actor, action: "created the proof (Version 1)", statusTag: "In Review", version: 1, time: formatShortNow() }],
                   status: "In Review",
                   approvedBy: "",
                   approvedAt: "",
@@ -8698,7 +9155,8 @@
                 proof.status = "In Review";
                 proof.approvedBy = "";
                 proof.approvedAt = "";
-                proof.reviewerStatus = (proof.reviewers || []).reduce((acc, r) => { acc[r] = { status: "Pending", updatedAt: "" }; return acc; }, {});
+                proof.reviewerStatus = (proof.reviewers || []).reduce((acc, r) => { acc[r] = { status: "Not Opened", updatedAt: "", seenAt: "" }; return acc; }, {});
+                logProofActivity(proof, actor, "uploaded Version " + nextVer + " (" + fileName + ")", "In Review", nextVer);
                 state.proofVersionIdx = proof.versions.length - 1;
                 state.proofPendingPin = null;
                 state.proofSelectedPinId = null;
@@ -13191,10 +13649,23 @@
         document.querySelectorAll("[data-open-proof]").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.activeProofId = btn.getAttribute("data-open-proof");
+            const openedPf = (state.proofs || []).find((p) => p.id === state.activeProofId);
+            if (openedPf) {
+              const actor = getActiveActorName();
+              const prevSt = openedPf.reviewerStatus && openedPf.reviewerStatus[actor] && openedPf.reviewerStatus[actor].status;
+              markReviewerOpenedProof(openedPf, actor);
+              const nextSt = openedPf.reviewerStatus && openedPf.reviewerStatus[actor] && openedPf.reviewerStatus[actor].status;
+              if (prevSt !== nextSt && nextSt === "Reviewing") {
+                logProofActivity(openedPf, actor, "opened proof to review", openedPf.status);
+              }
+            }
             state.proofVersionIdx = null;
             state.proofPendingPin = null;
             state.proofSelectedPinId = null;
             state.proofNoteFilter = "all";
+            state.proofNoteTypeFilter = "all";
+            state.proofReplyOpenId = null;
+            state.proofInfoOpen = false;
             render();
           });
         });
@@ -13239,6 +13710,50 @@
 
           const newVerBtn = document.getElementById("proof-new-version-btn");
           if (newVerBtn) newVerBtn.addEventListener("click", () => openNewProofVersionModal(activeProofObj.id));
+          const newVerSideBtn = document.getElementById("proof-new-version-side-btn");
+          if (newVerSideBtn) newVerSideBtn.addEventListener("click", () => openNewProofVersionModal(activeProofObj.id));
+
+          const infoToggleBtn = document.getElementById("proof-info-toggle-btn");
+          if (infoToggleBtn) infoToggleBtn.addEventListener("click", () => { state.proofInfoOpen = !state.proofInfoOpen; render(); });
+          const infoChipBtn = document.getElementById("proof-info-chip-btn");
+          if (infoChipBtn) infoChipBtn.addEventListener("click", () => { state.proofInfoOpen = !state.proofInfoOpen; render(); });
+          const infoCloseBtn = document.getElementById("proof-info-close-btn");
+          if (infoCloseBtn) infoCloseBtn.addEventListener("click", () => { state.proofInfoOpen = false; render(); });
+
+          document.querySelectorAll("[data-proof-right-tab]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.proofRightTab = btn.getAttribute("data-proof-right-tab");
+              render();
+            });
+          });
+
+          document.querySelectorAll("[data-proof-tool]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.proofTool = btn.getAttribute("data-proof-tool");
+              state.proofPendingPin = null;
+              state.proofDropMode = state.proofTool !== "select";
+              render();
+            });
+          });
+
+          document.querySelectorAll("[data-proof-color]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.proofToolColor = btn.getAttribute("data-proof-color");
+              render();
+            });
+          });
+
+          const zoomOutBtn = document.getElementById("proof-zoom-out-btn");
+          if (zoomOutBtn) zoomOutBtn.addEventListener("click", () => { state.proofZoom = Math.max(75, (state.proofZoom || 100) - 25); render(); });
+          const zoomInBtn = document.getElementById("proof-zoom-in-btn");
+          if (zoomInBtn) zoomInBtn.addEventListener("click", () => { state.proofZoom = Math.min(150, (state.proofZoom || 100) + 25); render(); });
+
+          document.querySelectorAll("[data-proof-type-filter]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              state.proofNoteTypeFilter = btn.getAttribute("data-proof-type-filter");
+              render();
+            });
+          });
 
           const togglePrevNotesBtn = document.getElementById("proof-toggle-prev-notes-btn");
           if (togglePrevNotesBtn) {
@@ -13271,15 +13786,6 @@
             });
           }
 
-          const toggleDropBtn = document.getElementById("proof-toggle-drop-btn");
-          if (toggleDropBtn) {
-            toggleDropBtn.addEventListener("click", () => {
-              state.proofDropMode = !state.proofDropMode;
-              if (!state.proofDropMode) state.proofPendingPin = null;
-              render();
-            });
-          }
-
           const togglePinsBtn = document.getElementById("proof-toggle-pins-btn");
           if (togglePinsBtn) {
             togglePinsBtn.addEventListener("click", () => {
@@ -13288,21 +13794,98 @@
             });
           }
 
+          // Interactive Pin, Box, Arrow & Freehand Drawing canvas
           const canvasSurface = document.getElementById("proof-canvas-surface");
-          if (canvasSurface) {
-            canvasSurface.addEventListener("click", (e) => {
-              if (!state.proofDropMode || e.target.closest("[data-select-pin]")) return;
-              const rect = canvasSurface.getBoundingClientRect();
-              const x = Math.min(96, Math.max(4, ((e.clientX - rect.left) / rect.width) * 100));
-              const y = Math.min(96, Math.max(4, ((e.clientY - rect.top) / rect.height) * 100));
-              state.proofPendingPin = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+          if (canvasSurface && activeProofObj.status !== "Approved") {
+            const getPct = (ev) => {
+              const r = canvasSurface.getBoundingClientRect();
+              const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+              const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+              return {
+                x: Math.round(Math.min(97, Math.max(3, ((cx - r.left) / r.width) * 100)) * 10) / 10,
+                y: Math.round(Math.min(97, Math.max(3, ((cy - r.top) / r.height) * 100)) * 10) / 10
+              };
+            };
+            let dragState = null;
+            canvasSurface.addEventListener("pointerdown", (e) => {
+              if (e.target.closest("[data-select-pin]")) return;
+              const tool = state.proofTool || "pin";
+              if (tool === "select") return;
+              const pt = getPct(e);
+              if (tool === "pin") {
+                state.proofPendingPin = { type: "pin", x: pt.x, y: pt.y, color: state.proofToolColor };
+                state.proofSelectedPinId = null;
+                state.proofDraftNote = "";
+                state.proofShowPins = true;
+                state.proofRightTab = "notes";
+                render();
+                const inp = document.getElementById("proof-pin-note-input");
+                if (inp) inp.focus();
+                return;
+              }
+              e.preventDefault();
+              dragState = { tool, start: pt, cur: pt, points: [pt] };
+              canvasSurface.setPointerCapture && canvasSurface.setPointerCapture(e.pointerId);
+            });
+            canvasSurface.addEventListener("pointermove", (e) => {
+              if (!dragState) return;
+              const pt = getPct(e);
+              dragState.cur = pt;
+              const prevG = document.getElementById("proof-drag-preview");
+              if (!prevG) return;
+              const col = state.proofToolColor || "#d97706";
+              if (dragState.tool === "box") {
+                const bx = Math.min(dragState.start.x, pt.x);
+                const by = Math.min(dragState.start.y, pt.y);
+                const bw = Math.abs(pt.x - dragState.start.x);
+                const bh = Math.abs(pt.y - dragState.start.y);
+                prevG.innerHTML = '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="1.2" fill="' + col + '" fill-opacity="0.16" stroke="' + col + '" stroke-width="0.85" stroke-dasharray="1.5,1" />';
+              } else if (dragState.tool === "arrow") {
+                const ang = Math.atan2(pt.y - dragState.start.y, pt.x - dragState.start.x);
+                const h = 3.2;
+                prevG.innerHTML =
+                  '<line x1="' + dragState.start.x + '" y1="' + dragState.start.y + '" x2="' + pt.x + '" y2="' + pt.y + '" stroke="' + col + '" stroke-width="0.9" stroke-linecap="round" />' +
+                  '<polygon points="' + pt.x + ',' + pt.y + ' ' + (pt.x - h * Math.cos(ang - 0.5)) + ',' + (pt.y - h * Math.sin(ang - 0.5)) + ' ' + (pt.x - h * Math.cos(ang + 0.5)) + ',' + (pt.y - h * Math.sin(ang + 0.5)) + '" fill="' + col + '" />';
+              } else if (dragState.tool === "draw") {
+                const last = dragState.points[dragState.points.length - 1];
+                if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 0.8) dragState.points.push(pt);
+                prevG.innerHTML = '<polyline points="' + dragState.points.map((p) => p.x + "," + p.y).join(" ") + '" fill="none" stroke="' + col + '" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />';
+              }
+            });
+            const finishDrag = () => {
+              if (!dragState) return;
+              const d = dragState;
+              dragState = null;
+              const col = state.proofToolColor || "#d97706";
+              if (d.tool === "box") {
+                const bw = Math.abs(d.cur.x - d.start.x);
+                const bh = Math.abs(d.cur.y - d.start.y);
+                if (bw < 2 && bh < 2) return;
+                state.proofPendingPin = {
+                  type: "box",
+                  x: Math.round(Math.min(d.start.x, d.cur.x) * 10) / 10,
+                  y: Math.round(Math.min(d.start.y, d.cur.y) * 10) / 10,
+                  w: Math.round(Math.max(3, bw) * 10) / 10,
+                  h: Math.round(Math.max(3, bh) * 10) / 10,
+                  color: col
+                };
+              } else if (d.tool === "arrow") {
+                if (Math.hypot(d.cur.x - d.start.x, d.cur.y - d.start.y) < 3) return;
+                state.proofPendingPin = { type: "arrow", x: d.start.x, y: d.start.y, x2: d.cur.x, y2: d.cur.y, color: col };
+              } else if (d.tool === "draw") {
+                if (d.points.length < 3) return;
+                state.proofPendingPin = { type: "draw", x: d.points[0].x, y: d.points[0].y, points: d.points, color: col };
+              }
               state.proofSelectedPinId = null;
               state.proofDraftNote = "";
               state.proofShowPins = true;
+              state.proofRightTab = "notes";
               render();
               const inp = document.getElementById("proof-pin-note-input");
               if (inp) inp.focus();
-            });
+            };
+            canvasSurface.addEventListener("pointerup", finishDrag);
+            canvasSurface.addEventListener("pointercancel", finishDrag);
           }
 
           const cancelPinBtn = document.getElementById("proof-cancel-pin-btn");
@@ -13321,21 +13904,28 @@
               const inp = document.getElementById("proof-pin-note-input");
               const text = String((inp && inp.value) || "").trim();
               if (!text || !state.proofPendingPin) return;
-              const newPin = {
+              const pend = state.proofPendingPin;
+              const actor = getActiveActorName();
+              const newPin = Object.assign({
                 id: "pin-" + Date.now(),
                 num: curVer.pins.length + 1,
-                x: state.proofPendingPin.x,
-                y: state.proofPendingPin.y,
-                author: getActiveActorName(),
+                type: pend.type || "pin",
+                color: pend.color || state.proofToolColor || "#d97706",
+                author: actor,
                 time: formatShortNow(),
                 text,
-                resolved: false
-              };
+                resolved: false,
+                likes: [],
+                replies: []
+              }, pend);
               curVer.pins.push(newPin);
+              markReviewerOpenedProof(activeProofObj, actor);
+              const tLabel = getMarkupTypeMeta(newPin.type).label;
+              logProofActivity(activeProofObj, actor, "added " + tLabel + " #" + newPin.num, activeProofObj.status, curVer.version);
               state.proofSelectedPinId = newPin.id;
               state.proofPendingPin = null;
               state.proofDraftNote = "";
-              showToast("Note Pin #" + newPin.num + " Added", "Pinned directly on " + curVer.fileName + ".");
+              showToast(tLabel + " #" + newPin.num + " Added", "Marked directly on " + curVer.fileName + ".");
               render();
             });
           }
@@ -13344,9 +13934,185 @@
             btn.addEventListener("click", (e) => {
               e.stopPropagation();
               state.proofSelectedPinId = btn.getAttribute("data-select-pin");
+              state.proofRightTab = "notes";
               render();
               const card = document.querySelector('[data-note-card="' + state.proofSelectedPinId + '"]');
               if (card && typeof card.scrollIntoView === "function") card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            });
+          });
+
+          document.querySelectorAll("[data-like-pin]").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const pn = curVer.pins.find((x) => x.id === btn.getAttribute("data-like-pin"));
+              if (!pn) return;
+              if (!Array.isArray(pn.likes)) pn.likes = [];
+              const actor = getActiveActorName();
+              const idx = pn.likes.indexOf(actor);
+              if (idx >= 0) pn.likes.splice(idx, 1);
+              else pn.likes.push(actor);
+              render();
+            });
+          });
+
+          document.querySelectorAll("[data-toggle-reply]").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const id = btn.getAttribute("data-toggle-reply");
+              state.proofReplyOpenId = state.proofReplyOpenId === id ? null : id;
+              render();
+            });
+          });
+
+          document.querySelectorAll("[data-reply-form]").forEach((form) => {
+            form.addEventListener("submit", (e) => {
+              e.preventDefault();
+              const pn = curVer.pins.find((x) => x.id === form.getAttribute("data-reply-form"));
+              if (!pn) return;
+              const txt = String(new FormData(form).get("replyText") || "").trim();
+              if (!txt) return;
+              if (!Array.isArray(pn.replies)) pn.replies = [];
+              const actor = getActiveActorName();
+              pn.replies.push({ id: "rep-" + Date.now(), author: actor, time: formatShortNow(), text: txt });
+              logProofActivity(activeProofObj, actor, "replied to #" + pn.num, activeProofObj.status, curVer.version);
+              state.proofReplyOpenId = null;
+              render();
+            });
+          });
+
+          const markFinishedBtn = document.getElementById("proof-mark-finished-btn");
+          if (markFinishedBtn) {
+            markFinishedBtn.addEventListener("click", () => {
+              const actor = getActiveActorName();
+              const rMap = ensureReviewerStatus(activeProofObj);
+              const nowShort = formatShortNow();
+              rMap[actor] = { status: "Finished", updatedAt: nowShort, seenAt: (rMap[actor] && rMap[actor].seenAt) || nowShort };
+              logProofActivity(activeProofObj, actor, "finished reviewing Version " + curVer.version, activeProofObj.status, curVer.version);
+              const pSumNow = getProofProgressSummary(activeProofObj);
+              if (pSumNow.allFinished) {
+                pushEmailNotification(
+                  "All Reviewers Finished",
+                  activeProofObj.designer + ", Amanda Woods",
+                  "[Ready to Approve] " + activeProofObj.id + ": " + activeProofObj.title + " (Version " + curVer.version + ")",
+                  "Every reviewer has finished reviewing " + curVer.fileName + ". Ready for final sign-off!",
+                  activeProofObj.id + " Ready for Final Approval",
+                  activeProofObj.id
+                );
+              } else {
+                showToast("Review Marked Finished", pSumNow.doneCount + " of " + pSumNow.total + " reviewers finished.");
+              }
+              render();
+            });
+          }
+
+          document.querySelectorAll("[data-proof-role-user]").forEach((sel) => {
+            sel.addEventListener("change", () => {
+              const user = sel.getAttribute("data-proof-role-user");
+              ensureReviewerStatus(activeProofObj);
+              activeProofObj.reviewerRoles[user] = sel.value;
+              logProofActivity(activeProofObj, getActiveActorName(), "set " + user + " as " + sel.value, activeProofObj.status, curVer.version);
+              showToast("Role Updated", user + " is now " + sel.value + ".");
+              render();
+            });
+          });
+
+          document.querySelectorAll("[data-remove-proof-reviewer]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const user = btn.getAttribute("data-remove-proof-reviewer");
+              if ((activeProofObj.reviewers || []).length <= 1) return;
+              openConfirmDeleteModal({
+                title: "Remove Collaborator",
+                itemName: user,
+                message: "Remove " + user + " from reviewing " + activeProofObj.title + "?",
+                confirmLabel: "Yes, Remove",
+                onConfirm: () => {
+                  activeProofObj.reviewers = activeProofObj.reviewers.filter((r) => r !== user);
+                  if (activeProofObj.reviewerStatus) delete activeProofObj.reviewerStatus[user];
+                  if (activeProofObj.reviewerRoles) delete activeProofObj.reviewerRoles[user];
+                  logProofActivity(activeProofObj, getActiveActorName(), "removed " + user + " from reviewers", activeProofObj.status, curVer.version);
+                  showToast("Collaborator Removed", user + " removed from this proof.");
+                  render();
+                }
+              });
+            });
+          });
+
+          const addRevForm = document.getElementById("proof-add-reviewer-form");
+          if (addRevForm) {
+            addRevForm.addEventListener("submit", (e) => {
+              e.preventDefault();
+              const sel = document.getElementById("proof-add-reviewer-select");
+              const person = sel ? sel.value : "";
+              if (!person || activeProofObj.reviewers.includes(person)) return;
+              ensureReviewerStatus(activeProofObj);
+              activeProofObj.reviewers.push(person);
+              activeProofObj.reviewerRoles[person] = "Reviewer";
+              activeProofObj.reviewerStatus[person] = { status: "Not Opened", updatedAt: "", seenAt: "" };
+              logProofActivity(activeProofObj, getActiveActorName(), "invited " + person + " to review", activeProofObj.status, curVer.version);
+              pushEmailNotification(
+                "Proof Review Requested",
+                person,
+                "[Review Needed] " + activeProofObj.id + ": " + activeProofObj.title + " (Version " + curVer.version + ")",
+                getActiveActorName() + " added you to review " + curVer.fileName + ".",
+                person + " Invited to Review",
+                activeProofObj.id
+              );
+              render();
+            });
+          }
+
+          const remindUnfinBtn = document.getElementById("proof-remind-unfinished-btn");
+          if (remindUnfinBtn) {
+            remindUnfinBtn.addEventListener("click", () => {
+              const rMap = ensureReviewerStatus(activeProofObj);
+              const targets = (activeProofObj.reviewers || []).filter((r) => {
+                const st = (rMap[r] && rMap[r].status) || "Not Opened";
+                return st === "Not Opened" || st === "Reviewing";
+              });
+              if (!targets.length) return;
+              pushEmailNotification(
+                "Proof Review Reminder",
+                targets.join(", "),
+                "[Reminder] Please Review " + activeProofObj.id + ": " + activeProofObj.title + " (Version " + curVer.version + ")",
+                getActiveActorName() + " reminded unfinished reviewers to check " + curVer.fileName + ".",
+                "Reminded " + targets.length + " Unfinished Reviewer" + (targets.length === 1 ? "" : "s"),
+                activeProofObj.id
+              );
+              render();
+            });
+          }
+
+          const attachInp = document.getElementById("proof-attach-file-input");
+          if (attachInp) {
+            attachInp.addEventListener("change", () => {
+              const f = attachInp.files && attachInp.files[0];
+              if (!f) return;
+              if (!Array.isArray(activeProofObj.attachments)) activeProofObj.attachments = [];
+              const sz = f.size >= 1024 * 1024 ? (f.size / (1024 * 1024)).toFixed(1) + " MB" : Math.max(1, Math.round(f.size / 1024)) + " KB";
+              const actor = getActiveActorName();
+              activeProofObj.attachments.unshift({ id: "att-" + Date.now(), name: f.name, size: sz, addedBy: actor, addedAt: formatShortNow() });
+              logProofActivity(activeProofObj, actor, "attached " + f.name, activeProofObj.status, curVer.version);
+              showToast("File Attached", f.name + " added to this proof.");
+              render();
+            });
+          }
+
+          document.querySelectorAll("[data-delete-proof-att]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const attId = btn.getAttribute("data-delete-proof-att");
+              const found = (activeProofObj.attachments || []).find((a) => a.id === attId);
+              if (!found) return;
+              openConfirmDeleteModal({
+                title: "Remove Attachment",
+                itemName: found.name,
+                message: "Are you sure you want to remove this reference file from the proof?",
+                confirmLabel: "Yes, Remove",
+                onConfirm: () => {
+                  activeProofObj.attachments = activeProofObj.attachments.filter((a) => a.id !== attId);
+                  showToast("Attachment Removed", found.name + " removed.");
+                  render();
+                }
+              });
             });
           });
 
@@ -13411,6 +14177,7 @@
               if (decision === "Approved") {
                 activeProofObj.approvedBy = actor;
                 activeProofObj.approvedAt = nowShort;
+                logProofActivity(activeProofObj, actor, "approved final proof (Version " + curVer.version + ")", "Approved", curVer.version);
                 pushEmailNotification(
                   "Proof Approved",
                   [activeProofObj.designer].concat(activeProofObj.reviewers || []).filter((v, i, a) => a.indexOf(v) === i).join(", "),
@@ -13422,6 +14189,7 @@
               } else {
                 activeProofObj.approvedBy = "";
                 activeProofObj.approvedAt = "";
+                logProofActivity(activeProofObj, actor, "requested changes on Version " + curVer.version, "Changes Requested", curVer.version);
                 pushEmailNotification(
                   "Changes Requested",
                   activeProofObj.designer + ", " + (activeProofObj.reviewers || []).join(", "),
