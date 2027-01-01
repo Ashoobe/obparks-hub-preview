@@ -500,6 +500,32 @@
       transition: none !important;
     }
 
+    /* Clean Presentation Mode (hides temporary Preview Only switchers for stakeholder demos) */
+    html.is-clean-demo .preview-only-block {
+      display: none !important;
+    }
+
+    /* Schedule Calendar Day Cells */
+    .cal-day-cell {
+      min-height: 76px;
+      transition: background-color 160ms ease, border-color 160ms ease, transform 140ms ease;
+    }
+    .cal-day-cell:hover {
+      background-color: color-mix(in srgb, var(--brand) 6%, var(--surface-card));
+      border-color: var(--brand-border);
+    }
+    .cal-day-cell.is-selected {
+      background-color: color-mix(in srgb, var(--brand) 10%, var(--surface-card));
+      border-color: var(--brand) !important;
+      box-shadow: inset 0 0 0 1px var(--brand);
+    }
+
+    /* Global Command Palette (Ctrl+K) */
+    .cmd-palette-item.is-active {
+      background: color-mix(in srgb, var(--brand) 12%, var(--surface-muted));
+      color: var(--ink);
+    }
+
     /* ===== 8 Distinct Signature Page Transitions (Code & Chill Motion System) ===== */
     @keyframes animHomeRise {
       from { opacity: 0; transform: translateY(18px) scale(0.992); filter: blur(3px); }
@@ -1444,6 +1470,7 @@
       ];
 
       const STORAGE_SIDEBAR_KEY = "obparks_sidebar_collapsed_v1";
+      const STORAGE_CLEAN_DEMO_KEY = "obparks_clean_demo_v1";
       const STORAGE_LOCATIONS_KEY = "obparks_locations_v1";
       const STORAGE_REQ_TYPES_KEY = "obparks_dept_request_types_v1";
       const STORAGE_SPONSORS_KEY = "obparks_sponsorship_v1";
@@ -2049,6 +2076,12 @@
         managerTab: "overview", // "overview" | "tickets" | "team" | "invite" | "projects" | "overdue"
         managerOverviewScope: "dept", // "dept" | "district"
         managerOverviewChart: "donut", // "donut" | "bars"
+        adminOverviewChart: "donut", // "donut" | "bars"
+        cleanDemoMode: false,
+        scheduleYear: 2026,
+        scheduleMonth: 11, // 0-indexed (11 = Dec 2026)
+        scheduleSelectedDate: "2026-12-18",
+        scheduleFilter: "all", // "all" | "ticket" | "project" | "proof" | "scheduled"
         managerProjectView: "dept_tasks", // "dept_tasks" | "led_projects"
         managerLedProjectId: "",
         inviteSubTab: "send", // "send" | "pending"
@@ -3842,7 +3875,7 @@
         showToast(toastTitle || trigger, "Email sent to " + to);
       }
 
-      function showToast(title, subtitle, variant) {
+      function showToast(title, subtitle, variant, onUndo) {
         const container = document.getElementById("toast-container");
         const isErr = variant === "error";
         const toast = document.createElement("div");
@@ -3858,6 +3891,9 @@
             '<div class="text-xs font-semibold truncate ' + (isErr ? "text-rose-600" : "") + '">' + escapeHtml(title) + '</div>' +
             '<div class="text-xs text-[var(--ink-muted)] mt-0.5 leading-snug">' + escapeHtml(subtitle) + '</div>' +
           '</div>' +
+          (typeof onUndo === "function"
+            ? '<button type="button" data-undo-toast class="btn-press px-2.5 py-1 rounded-lg text-[11px] font-bold brand-grad-bg shadow-xs cursor-pointer shrink-0 self-center">Undo</button>'
+            : "") +
           '<button type="button" data-close-toast aria-label="Dismiss notification" class="text-[var(--ink-muted)] hover:text-[var(--ink)] text-sm font-bold leading-none px-1 py-0.5 rounded-md hover:bg-[var(--surface-muted)] cursor-pointer shrink-0">×</button>';
         container.appendChild(toast);
         let dismissed = false;
@@ -3870,9 +3906,17 @@
           toast.style.transition = "opacity 0.2s ease";
           setTimeout(() => toast.remove(), 200);
         }
+        const undoBtn = toast.querySelector("[data-undo-toast]");
+        if (undoBtn) {
+          undoBtn.addEventListener("click", () => {
+            if (dismissed) return;
+            onUndo();
+            dismissToast();
+          });
+        }
         const closeBtn = toast.querySelector("[data-close-toast]");
         if (closeBtn) closeBtn.addEventListener("click", dismissToast);
-        timeoutId = setTimeout(dismissToast, 4000);
+        timeoutId = setTimeout(dismissToast, typeof onUndo === "function" ? 6000 : 4000);
       }
 
       function loadAllSavedPrefs() {
@@ -4319,10 +4363,21 @@
             : "";
 
           const isDarkNow = getEffectiveCardBgHex() === "#0f172a";
+          const isDemoClean = !!state.cleanDemoMode;
           const sunIconSvg = '<svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
           const moonIconSvg = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+          const eyeOffSvg = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+          const eyeOnSvg = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
           userSlot.innerHTML =
             '<div class="relative flex items-center gap-1.5 sm:gap-2">' +
+              '<button id="header-search-btn" type="button" aria-label="Quick Search (Ctrl+K)" title="Quick Search (Ctrl+K)" class="btn-press inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 hover:border-[var(--brand-border)] text-[var(--ink-muted)] hover:text-[var(--ink)] shadow-xs cursor-pointer shrink-0">' +
+                '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+                '<span class="hidden lg:inline text-[11px] font-medium">Search</span>' +
+                '<kbd class="hidden xl:inline text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-muted)] border border-[var(--surface-border)] text-[var(--ink-muted)]">Ctrl K</kbd>' +
+              '</button>' +
+              '<button id="header-demo-mode-btn" type="button" aria-label="' + (isDemoClean ? "Show Preview Switchers" : "Clean Presentation Mode") + '" title="' + (isDemoClean ? "Presentation Mode ON — Click to show Preview Only switchers" : "Clean Presentation Mode — Hide Preview Only switchers for demos") + '" class="btn-press hidden sm:flex relative w-9 h-9 rounded-full border ' + (isDemoClean ? "brand-grad-bg border-transparent" : "border-[var(--surface-border)] bg-[var(--surface-card)]/90 text-[var(--ink)] hover:border-[var(--brand-border)]") + ' items-center justify-center shadow-xs cursor-pointer shrink-0">' +
+                (isDemoClean ? eyeOffSvg : eyeOnSvg) +
+              '</button>' +
               '<button id="header-theme-toggle-btn" type="button" aria-label="' + (isDarkNow ? "Switch to Light Mode" : "Switch to Dark Mode") + '" title="' + (isDarkNow ? "Switch to Light Mode" : "Switch to Dark Mode") + '" class="btn-press relative w-9 h-9 rounded-full border border-[var(--surface-border)] ' + (isDarkNow ? "bg-slate-800" : "bg-[var(--surface-card)]/90") + ' hover:border-[var(--brand-border)] flex items-center justify-center text-[var(--ink)] shadow-xs cursor-pointer shrink-0">' +
                 (isDarkNow ? sunIconSvg : moonIconSvg) +
               '</button>' +
@@ -4339,7 +4394,7 @@
                 '</span>' +
                 '<span class="min-w-0 leading-tight">' +
                   '<span class="block text-xs font-semibold text-[var(--ink)] truncate">' + escapeHtml(activeUser) + '</span>' +
-                  '<span class="hidden sm:block text-[10px] font-medium text-[var(--ink-muted)] truncate">' + escapeHtml(userSub) + '</span>' +
+                  '<span class="hidden md:block text-[10px] font-medium text-[var(--ink-muted)] truncate">' + escapeHtml(userSub) + '</span>' +
                 '</span>' +
               '</div>' +
               bellPopoverHtml +
@@ -4407,6 +4462,13 @@
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>'
             },
             {
+              id: "schedule",
+              section: "My Requests",
+              label: "Schedule",
+              badge: "",
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+            },
+            {
               id: "new",
               section: "My Requests",
               label: "Open New Ticket",
@@ -4438,7 +4500,7 @@
                     '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span title="' + escapeHtml(activeProfile.deptName) + '" class="font-medium text-[var(--ink-muted)] text-right truncate">' + escapeHtml(activeProfile.deptName) + '</span></div>' +
                   '</div>'
                 : '<p class="pt-2.5 border-t border-[var(--surface-border)] text-xs text-[var(--ink-muted)] leading-snug">Submit requests to any department and check status updates here.</p>') +
-              '<div class="pt-2 border-t border-[var(--surface-border)] space-y-1">' +
+              '<div class="preview-only-block pt-2 border-t border-[var(--surface-border)] space-y-1">' +
                 '<div class="flex items-center justify-between gap-2">' +
                   '<label for="staff-user-select" class="text-[10px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">Switch Staff</label>' +
                   '<span title="Temporary preview switcher — removed once Microsoft sign-in is connected" class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">Preview Only</span>' +
@@ -4505,6 +4567,13 @@
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>'
             },
             {
+              id: "schedule",
+              section: "Projects & Alerts",
+              label: "Schedule",
+              badge: "",
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+            },
+            {
               id: "overdue",
               section: "Projects & Alerts",
               label: "Overdue & Alerts",
@@ -4545,7 +4614,7 @@
                 '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span title="' + escapeHtml(dept.name) + '" class="font-medium text-[var(--ink-muted)] text-right truncate">' + escapeHtml(dept.name) + '</span></div>' +
                 '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Team size</span><span class="font-semibold text-[var(--ink)] text-right">' + dept.roster.length + ' member' + (dept.roster.length === 1 ? "" : "s") + '</span></div>' +
               '</div>' +
-              '<div class="pt-2 border-t border-[var(--surface-border)] space-y-1">' +
+              '<div class="preview-only-block pt-2 border-t border-[var(--surface-border)] space-y-1">' +
                 '<div class="flex items-center justify-between gap-2">' +
                   '<label for="manager-dept-select" class="text-[10px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">Switch Manager</label>' +
                   '<span title="Temporary preview switcher — removed once Microsoft sign-in is connected" class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">Preview Only</span>' +
@@ -4622,6 +4691,13 @@
               label: "All Tickets",
               badge: state.tickets.length,
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2"/><path d="M15 11v2"/><path d="M15 17v2"/><path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>'
+            },
+            {
+              id: "schedule",
+              section: "Projects & Ops",
+              label: "Schedule",
+              badge: "",
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
             },
             {
               id: "missing",
@@ -5052,9 +5128,322 @@
           );
         }
 
-        // Page 1c: Proofs to Review (Staff)
+      // ====================================
+      // INTERACTIVE SCHEDULE CALENDAR VIEW (Lucent-style)
+      // ====================================
+      function collectScheduleEvents() {
+        const events = [];
+        state.tickets.forEach((tk) => {
+          if (tk.due) {
+            events.push({
+              id: "ev-tk-" + tk.id,
+              date: tk.due,
+              kind: tk.status === "Scheduled" ? "scheduled" : "ticket",
+              title: tk.id + ": " + tk.title,
+              sub: getDept(tk.deptId).name + " · " + tk.status + (tk.assignee ? " · " + tk.assignee : ""),
+              color: tk.status === "Scheduled" ? "#8b5cf6" : (tk.status === "Done" ? "#10b981" : (isOverdue(tk.due, tk.status) ? "#f43f5e" : "#3b82f6")),
+              openTicketId: tk.id
+            });
+          }
+          if (tk.status === "Scheduled" && tk.notifyDate) {
+            events.push({
+              id: "ev-tkn-" + tk.id,
+              date: tk.notifyDate,
+              kind: "scheduled",
+              title: "Auto-Open: " + tk.id,
+              sub: tk.title + " · " + getDept(tk.deptId).name,
+              color: "#6d28d9",
+              openTicketId: tk.id
+            });
+          }
+        });
+        state.projects.forEach((p) => {
+          const endD = p.endDate || p.targetDate;
+          if (endD) {
+            events.push({
+              id: "ev-pj-" + p.id,
+              date: endD,
+              kind: "project",
+              title: "Project End: " + p.name,
+              sub: "Lead: " + p.lead + " · " + calcProjectStats(p).overallPct + "% complete",
+              color: "#0369a1",
+              openProjectId: p.id
+            });
+          }
+          (p.tasks || []).forEach((t) => {
+            if (t.due) {
+              events.push({
+                id: "ev-tsk-" + t.id,
+                date: t.due,
+                kind: "project",
+                title: t.title,
+                sub: p.name + " · " + getDept(t.deptId).name + " · " + (t.pct || 0) + "%",
+                color: isOverdue(t.due, t.status) ? "#be123c" : "#0f766e",
+                openProjectId: p.id
+              });
+            }
+          });
+        });
+        (state.proofs || []).forEach((pr) => {
+          if (pr.due) {
+            events.push({
+              id: "ev-pr-" + pr.id,
+              date: pr.due,
+              kind: "proof",
+              title: "Proof Due: " + pr.title,
+              sub: pr.id + " · " + pr.status,
+              color: pr.status === "Approved" ? "#047857" : "#b45309",
+              openProofId: pr.id
+            });
+          }
+        });
+        return events;
+      }
+
+      function renderScheduleCalendarView() {
+        const y = state.scheduleYear;
+        const m = state.scheduleMonth;
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const filter = state.scheduleFilter || "all";
+        const allEvents = collectScheduleEvents().filter((ev) => filter === "all" || ev.kind === filter);
+        const byDate = {};
+        allEvents.forEach((ev) => {
+          if (!byDate[ev.date]) byDate[ev.date] = [];
+          byDate[ev.date].push(ev);
+        });
+        const selectedDate = state.scheduleSelectedDate || (y + "-" + pad2(m + 1) + "-18");
+        const dayEvents = byDate[selectedDate] || [];
+        const monthPrefix = y + "-" + pad2(m + 1) + "-";
+        const monthTotal = allEvents.filter((ev) => String(ev.date || "").startsWith(monthPrefix)).length;
+
+        const filterChips = [
+          { id: "all", label: "All Events" },
+          { id: "ticket", label: "Tickets" },
+          { id: "project", label: "Projects & Tasks" },
+          { id: "proof", label: "Proof Deadlines" },
+          { id: "scheduled", label: "Pre-Tickets" }
+        ].map((f) =>
+          '<button type="button" data-cal-filter="' + f.id + '" class="btn-press px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer border ' +
+          (filter === f.id ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' + escapeHtml(f.label) + '</button>'
+        ).join("");
+
+        let cellsHtml = "";
+        for (let i = 0; i < firstDay; i++) {
+          cellsHtml += '<div class="rounded-xl border border-dashed border-[var(--surface-border)]/45 bg-[var(--surface-muted)]/15 min-h-[76px]"></div>';
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateStr = y + "-" + pad2(m + 1) + "-" + pad2(d);
+          const evs = byDate[dateStr] || [];
+          const isSel = dateStr === selectedDate;
+          const isToday = dateStr === "2026-12-18";
+          const chips = evs.slice(0, 2).map((ev) =>
+            '<div class="text-[9px] font-semibold px-1.5 py-0.5 rounded truncate text-white leading-tight" style="background:' + ev.color + ';">' + escapeHtml(ev.title) + '</div>'
+          ).join("");
+          cellsHtml +=
+            '<button type="button" data-cal-day="' + dateStr + '" class="cal-day-cell rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] p-1.5 text-left flex flex-col gap-1 cursor-pointer ' + (isSel ? "is-selected" : "") + '">' +
+              '<div class="flex items-center justify-between gap-1">' +
+                '<span class="text-[11px] font-bold tabular-nums ' + (isToday ? "px-1.5 py-0.5 rounded-full brand-grad-bg" : "text-[var(--ink)]") + '">' + d + '</span>' +
+                (evs.length > 0 ? '<span class="text-[9px] font-bold text-[var(--ink-muted)] tabular-nums">' + evs.length + '</span>' : "") +
+              '</div>' +
+              '<div class="space-y-0.5 min-w-0">' + chips + (evs.length > 2 ? '<div class="text-[9px] font-bold text-[var(--brand-on-card)]">+' + (evs.length - 2) + ' more</div>' : "") + '</div>' +
+            '</button>';
+        }
+
+        const inspectorRows = dayEvents.length === 0
+          ? '<div class="py-10 text-center space-y-2">' +
+              '<div class="text-xs font-semibold text-[var(--ink)]">Nothing scheduled for this day</div>' +
+              '<p class="text-[11px] text-[var(--ink-muted)]">Select another highlighted date to inspect due tickets, tasks, or proofs.</p>' +
+            '</div>'
+          : dayEvents.map((ev) => {
+              const btnAttr = ev.openProofId
+                ? 'data-open-proof="' + escapeHtml(ev.openProofId) + '"'
+                : (ev.openTicketId ? 'data-open-ticket="' + escapeHtml(ev.openTicketId) + '"' : 'data-cal-open-project="' + escapeHtml(ev.openProjectId || "") + '"');
+              return (
+                '<button type="button" ' + btnAttr + ' class="interactive-card btn-press w-full text-left rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/35 hover:bg-[var(--surface-muted)]/70 p-3 flex items-start gap-2.5 cursor-pointer">' +
+                  '<span class="w-2.5 h-2.5 rounded-full mt-1 shrink-0" style="background:' + ev.color + ';"></span>' +
+                  '<div class="min-w-0 flex-1">' +
+                    '<div class="text-xs font-bold text-[var(--ink)] leading-snug">' + escapeHtml(ev.title) + '</div>' +
+                    '<div class="text-[11px] text-[var(--ink-muted)] mt-0.5">' + escapeHtml(ev.sub) + '</div>' +
+                  '</div>' +
+                  '<span class="text-[11px] font-bold text-[var(--brand-on-card)] shrink-0">Open →</span>' +
+                '</button>'
+              );
+            }).join("");
+
+        return (
+          '<div class="space-y-5">' +
+            '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+              '<div class="space-y-1">' +
+                '<div class="inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full hero-pill border font-medium">Schedule &amp; Deadlines</div>' +
+                '<h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight">' + monthNames[m] + ' ' + y + '</h1>' +
+                '<p class="text-xs hero-sub">' + monthTotal + ' deadline' + (monthTotal === 1 ? "" : "s") + ' this month across tickets, project tasks, proofs, and scheduled pre-tickets.</p>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<button type="button" id="cal-prev-btn" class="btn-press hero-secondary-btn px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer">← Prev</button>' +
+                '<button type="button" id="cal-today-btn" class="hero-cta btn-press px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm cursor-pointer">Today</button>' +
+                '<button type="button" id="cal-next-btn" class="btn-press hero-secondary-btn px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer">Next →</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="flex flex-wrap items-center gap-1.5">' + filterChips + '</div>' +
+
+            '<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">' +
+              '<div class="lg:col-span-2 rounded-2xl border card-grad p-3 sm:p-4 overflow-x-auto">' +
+                '<div class="min-w-[540px] space-y-2">' +
+                  '<div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)] pb-1">' +
+                    '<span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>' +
+                  '</div>' +
+                  '<div class="grid grid-cols-7 gap-1.5">' + cellsHtml + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="rounded-2xl border card-grad p-5 space-y-3 self-start lg:sticky lg:top-[calc(var(--header-h,65px)+1.5rem)]">' +
+                '<div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--surface-border)]">' +
+                  '<div>' +
+                    '<div class="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">Selected Day</div>' +
+                    '<div class="font-display text-base font-extrabold tabular-nums">' + escapeHtml(selectedDate) + '</div>' +
+                  '</div>' +
+                  '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold brand-soft border tabular-nums">' + dayEvents.length + ' item' + (dayEvents.length === 1 ? "" : "s") + '</span>' +
+                '</div>' +
+                '<div class="space-y-2">' + inspectorRows + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      // ====================================
+      // GLOBAL QUICK SEARCH (CTRL+K COMMAND PALETTE)
+      // ====================================
+      function buildQuickSearchItems() {
+        const items = [
+          { type: "Action", title: "Open New Ticket", sub: "Submit a new request to any department", keywords: "new ticket create request", run: () => { state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; state.portal = "team"; state.teamTab = "new"; render(); } },
+          { type: "View", title: "Manager Overview Dashboard", sub: "Tickets %, Completion Circles, Donut & Team Workload", keywords: "manager overview dashboard circles donut", run: () => { state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; state.portal = "manager"; state.managerTab = "overview"; render(); } },
+          { type: "View", title: "Executive Project Overview", sub: "Organization percentages & department comparison", keywords: "organization admin executive overview rollup", run: () => { state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; state.portal = "admin"; state.adminTab = "rollup"; render(); } },
+          { type: "View", title: "Schedule Calendar", sub: "View tickets, proofs, and project deadlines by date", keywords: "calendar schedule due dates timeline", run: () => { state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; if (state.portal === "team") state.teamTab = "schedule"; else if (state.portal === "manager") state.managerTab = "schedule"; else state.adminTab = "schedule"; render(); } },
+          { type: "View", title: "Settings — Colors & ADA", sub: "Theme colors, display mode, fonts & contrast", keywords: "settings theme dark mode color ada font", run: () => { state.activeTicketId = null; state.activeProofId = null; state.showSettings = true; render(); } }
+        ];
+        state.tickets.forEach((tk) => {
+          items.push({
+            type: "Ticket",
+            title: tk.id + " · " + tk.title,
+            sub: getDept(tk.deptId).name + " · " + tk.status + " · Due " + tk.due,
+            keywords: tk.id + " " + tk.title + " " + (tk.requester || "") + " " + (tk.assignee || ""),
+            run: () => { state.showSettings = false; state.activeProofId = null; state.activeTicketId = tk.id; render(); }
+          });
+        });
+        state.projects.forEach((p) => {
+          items.push({
+            type: "Project",
+            title: p.name,
+            sub: "Lead: " + p.lead + " · " + calcProjectStats(p).overallPct + "% complete",
+            keywords: p.name + " " + p.lead + " " + (p.subtitle || ""),
+            run: () => { state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; state.portal = "admin"; state.activeProjectId = p.id; state.adminTab = "rollup"; render(); }
+          });
+        });
+        (state.proofs || []).forEach((pr) => {
+          items.push({
+            type: "Proof",
+            title: pr.id + " · " + pr.title,
+            sub: pr.versions.length + " version(s) · " + pr.status,
+            keywords: pr.id + " " + pr.title + " proof flyer pdf",
+            run: () => { state.showSettings = false; state.activeTicketId = null; state.activeProofId = pr.id; state.proofVersionIdx = null; render(); }
+          });
+        });
+        getAllStaffProfiles().forEach((st) => {
+          items.push({
+            type: "Person",
+            title: st.name,
+            sub: (st.title || st.role || "Staff") + " · " + st.deptName,
+            keywords: st.name + " " + st.deptName + " " + (st.title || ""),
+            run: () => { state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; state.currentStaff = st.name; saveLastUser(st.name); loadUserPrefsIntoState(st.name); state.portal = "team"; state.teamTab = "opened"; render(); }
+          });
+        });
+        return items;
+      }
+
+      function openQuickSearchModal() {
+        const allItems = buildQuickSearchItems();
+        let activeIdx = 0;
+        let filtered = allItems.slice(0, 12);
+        const bodyHtml =
+          '<div class="space-y-3">' +
+            '<div class="relative">' +
+              '<input id="cmd-search-input" type="search" placeholder="Search tickets, projects, proofs, people, or views..." autocomplete="off" class="w-full h-11 px-4 rounded-xl border border-[var(--brand-border)] bg-[var(--surface-card)] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[var(--brand)]" />' +
+            '</div>' +
+            '<div id="cmd-search-results" class="max-h-80 overflow-y-auto thin-scroll divide-y divide-[var(--surface-border)] rounded-xl border border-[var(--surface-border)]"></div>' +
+            '<div class="flex items-center justify-between text-[11px] text-[var(--ink-muted)] px-1">' +
+              '<span>Use ↑ ↓ to navigate · Enter to open · Esc to close</span>' +
+              '<span class="font-mono">Ctrl+K</span>' +
+            '</div>' +
+          '</div>';
+        openModal("Quick Search", bodyHtml, () => {
+          const inp = document.getElementById("cmd-search-input");
+          const resEl = document.getElementById("cmd-search-results");
+          const draw = () => {
+            if (!resEl) return;
+            if (filtered.length === 0) {
+              resEl.innerHTML = '<div class="p-6 text-center text-xs text-[var(--ink-muted)]">No matching tickets, projects, proofs, or people.</div>';
+              return;
+            }
+            resEl.innerHTML = filtered.map((it, i) =>
+              '<button type="button" data-cmd-idx="' + i + '" class="cmd-palette-item w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--surface-muted)] ' + (i === activeIdx ? "is-active" : "") + '">' +
+                '<div class="min-w-0">' +
+                  '<div class="text-xs font-bold text-[var(--ink)] truncate">' + escapeHtml(it.title) + '</div>' +
+                  '<div class="text-[11px] text-[var(--ink-muted)] truncate">' + escapeHtml(it.sub) + '</div>' +
+                '</div>' +
+                '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold brand-soft border shrink-0">' + escapeHtml(it.type) + '</span>' +
+              '</button>'
+            ).join("");
+            resEl.querySelectorAll("[data-cmd-idx]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const chosen = filtered[Number(btn.getAttribute("data-cmd-idx"))];
+                closeModal();
+                if (chosen && chosen.run) chosen.run();
+              });
+            });
+          };
+          draw();
+          if (inp) {
+            inp.focus();
+            inp.addEventListener("input", () => {
+              const q = inp.value.trim().toLowerCase();
+              filtered = !q
+                ? allItems.slice(0, 12)
+                : allItems.filter((it) => (it.title + " " + it.sub + " " + it.type + " " + (it.keywords || "")).toLowerCase().includes(q)).slice(0, 16);
+              activeIdx = 0;
+              draw();
+            });
+            inp.addEventListener("keydown", (e) => {
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                if (filtered.length) activeIdx = (activeIdx + 1) % filtered.length;
+                draw();
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                if (filtered.length) activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+                draw();
+              } else if (e.key === "Enter") {
+                e.preventDefault();
+                const chosen = filtered[activeIdx];
+                if (chosen && chosen.run) {
+                  closeModal();
+                  chosen.run();
+                }
+              }
+            });
+          }
+        });
+      }
+
+      // Page 1c: Proofs to Review (Staff)
         if (state.teamTab === "proofs") {
           return renderProofsListView({ scopedToUser: state.currentStaff });
+        }
+        if (state.teamTab === "schedule") {
+          return renderScheduleCalendarView();
         }
 
         // Page 1b: Assigned to Me
@@ -6125,6 +6514,9 @@
         if (state.managerTab === "proofs") {
           return renderProofsListView();
         }
+        if (state.managerTab === "schedule") {
+          return renderScheduleCalendarView();
+        }
         const dept = getDept(state.selectedDeptId);
         syncDeptMembers(dept);
         const dStats = calcSingleDeptOverall(dept.id);
@@ -7188,6 +7580,9 @@
         if (state.adminTab === "proofs") {
           return renderProofsListView();
         }
+        if (state.adminTab === "schedule") {
+          return renderScheduleCalendarView();
+        }
         // Admin Tab: Facilities & Locations
         if (state.adminTab === "locations") {
           const locList = getLocationsList();
@@ -7897,6 +8292,108 @@
                     icon: "alert"
                   }) +
                 '</div>' +
+
+                (() => {
+                  const allActiveTk = state.tickets.filter((t) => t.status !== "Scheduled");
+                  const allDoneTk = allActiveTk.filter((t) => t.status === "Done").length;
+                  const districtTkPct = allActiveTk.length ? Math.round((allDoneTk / allActiveTk.length) * 100) : 100;
+                  const allProofsArr = state.proofs || [];
+                  const appProofs = allProofsArr.filter((p) => p.status === "Approved").length;
+                  const appProofPct = allProofsArr.length ? Math.round((appProofs / allProofsArr.length) * 100) : 100;
+                  const allOverdueTk = allActiveTk.filter((t) => isOverdue(t.due, t.status)).length;
+                  const distOnTimePct = allActiveTk.length ? Math.max(0, Math.round(((allActiveTk.length - allOverdueTk) / allActiveTk.length) * 100)) : 100;
+                  const mkAdminRing = (label, pct, sub, strokeCol, targetTab) => {
+                    const rr = 34, rc = 2 * Math.PI * rr, ro = rc * (1 - Math.max(0, Math.min(100, pct)) / 100);
+                    return (
+                      '<button type="button" data-go-admin-tab="' + targetTab + '" class="interactive-card btn-press flex flex-col items-center text-center gap-2 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/25 hover:bg-[var(--surface-muted)]/55 p-3.5 cursor-pointer">' +
+                        '<div class="relative w-[84px] h-[84px] flex items-center justify-center">' +
+                          '<svg class="w-[84px] h-[84px] -rotate-90" viewBox="0 0 84 84">' +
+                            '<circle cx="42" cy="42" r="' + rr + '" fill="none" stroke="var(--surface-muted)" stroke-width="8"/>' +
+                            '<circle cx="42" cy="42" r="' + rr + '" fill="none" stroke="' + strokeCol + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + rc.toFixed(2) + '" stroke-dashoffset="' + ro.toFixed(2) + '" class="quota-ring-arc ' + (allowKpiStagger ? "animate-ring" : "") + '" style="--ring-c:' + rc.toFixed(2) + '; --ring-target:' + ro.toFixed(2) + ';"/>' +
+                          '</svg>' +
+                          '<span class="absolute font-display text-lg font-extrabold tabular-nums text-[var(--ink)]">' + pct + '%</span>' +
+                        '</div>' +
+                        '<div class="space-y-0.5"><div class="text-xs font-bold text-[var(--ink)]">' + escapeHtml(label) + '</div><div class="text-[10px] text-[var(--ink-muted)]">' + escapeHtml(sub) + '</div></div>' +
+                      '</button>'
+                    );
+                  };
+                  const admBars = [
+                    { label: "Not Started", count: allActiveTk.filter((t) => t.status === "Not Started").length, color: "#64748b" },
+                    { label: "In Progress", count: allActiveTk.filter((t) => t.status === "In Progress").length, color: "#3b82f6" },
+                    { label: "Paused", count: allActiveTk.filter((t) => t.status === "Paused").length, color: "#f59e0b" },
+                    { label: "Completed", count: allDoneTk, color: "#10b981" },
+                    { label: "Scheduled", count: state.tickets.filter((t) => t.status === "Scheduled").length, color: "#8b5cf6" }
+                  ];
+                  const admDenom = Math.max(1, state.tickets.length);
+                  const admMax = Math.max(1, ...admBars.map((b) => b.count));
+                  const admMode = state.adminOverviewChart === "bars" ? "bars" : "donut";
+                  const dR = 60, dC = 2 * Math.PI * dR;
+                  let dOff = 0;
+                  const admDonutSegs = admBars.map((b) => {
+                    if (b.count <= 0) return "";
+                    const frac = b.count / admDenom;
+                    const len = Math.max(2, frac * dC - 2);
+                    const off = -dOff;
+                    dOff += frac * dC;
+                    return '<circle cx="80" cy="80" r="' + dR + '" fill="none" stroke="' + b.color + '" stroke-width="18" stroke-dasharray="' + len.toFixed(2) + ' ' + dC.toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '"/>';
+                  }).join("");
+                  const admChartInner = admMode === "donut"
+                    ? '<div class="flex flex-col sm:flex-row items-center justify-center gap-6 py-2 min-h-[168px]">' +
+                        '<div class="relative w-[160px] h-[160px] shrink-0 flex items-center justify-center">' +
+                          '<svg class="w-[160px] h-[160px] -rotate-90" viewBox="0 0 160 160"><circle cx="80" cy="80" r="' + dR + '" fill="none" stroke="var(--surface-muted)" stroke-width="18"/>' + admDonutSegs + '</svg>' +
+                          '<div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span class="font-display text-2xl font-extrabold tabular-nums">' + districtTkPct + '%</span><span class="text-[10px] font-semibold text-[var(--ink-muted)]">Resolved</span></div>' +
+                        '</div>' +
+                        '<div class="flex-1 w-full max-w-xs space-y-1.5">' +
+                          admBars.map((b) =>
+                            '<div class="flex items-center justify-between text-xs"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:' + b.color + ';"></span><span class="font-medium">' + b.label + '</span></span><span class="tabular-nums font-bold">' + b.count + ' <span class="text-[var(--ink-muted)] font-semibold">(' + Math.round((b.count / admDenom) * 100) + '%)</span></span></div>'
+                          ).join("") +
+                        '</div>' +
+                      '</div>'
+                    : '<div class="grid grid-cols-5 gap-3 items-end h-[168px] pt-4">' +
+                        admBars.map((b, idx) => {
+                          const h = b.count === 0 ? 6 : Math.max(14, Math.round((b.count / admMax) * 116));
+                          return '<div class="flex flex-col items-center justify-end gap-1 h-full"><span class="text-[11px] font-bold tabular-nums">' + b.count + '</span><div class="w-full max-w-[50px] rounded-t-xl rounded-b-md chart-bar-fill ' + (allowKpiStagger ? "animate-bar" : "") + '" style="height:' + h + 'px; --bar-i:' + idx + '; background:' + b.color + ';"></div><span class="text-[10px] font-semibold text-[var(--ink-muted)] truncate">' + b.label + '</span><span class="text-[10px] font-bold tabular-nums">' + Math.round((b.count / admDenom) * 100) + '%</span></div>';
+                        }).join("") +
+                      '</div>';
+                  const execHealthPct = Math.round((stats.overallPct + districtTkPct) / 2);
+                  const er = 26, ec = 2 * Math.PI * er, eo = ec * (1 - execHealthPct / 100);
+                  return (
+                    '<div class="space-y-4">' +
+                      '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
+                        mkAdminRing("Project Progress", stats.overallPct, escapeHtml(project.name), "var(--brand-on-card)", "tree") +
+                        mkAdminRing("District Tickets", districtTkPct, allDoneTk + " of " + allActiveTk.length + " done", "var(--brand-2)", "tickets") +
+                        mkAdminRing("Proofs Approved", appProofPct, appProofs + " of " + allProofsArr.length + " proofs", "#10b981", "proofs") +
+                        mkAdminRing("On-Time Rate", distOnTimePct, allOverdueTk + " overdue", allOverdueTk > 0 ? "#f43f5e" : "#0ea5e9", "missing") +
+                      '</div>' +
+                      '<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">' +
+                        '<div class="lg:col-span-2 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/20 p-4 space-y-3">' +
+                          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                            '<div><div class="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">District Snapshot</div><h2 class="font-display text-sm font-bold">All Tickets Breakdown (%)</h2></div>' +
+                            '<div class="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--surface-card)] border border-[var(--surface-border)]">' +
+                              '<button type="button" data-admin-overview-chart="donut" class="btn-press px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (admMode === "donut" ? "brand-grad-bg shadow-xs" : "text-[var(--ink-muted)]") + '">Circle</button>' +
+                              '<button type="button" data-admin-overview-chart="bars" class="btn-press px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (admMode === "bars" ? "brand-grad-bg shadow-xs" : "text-[var(--ink-muted)]") + '">Bars</button>' +
+                            '</div>' +
+                          '</div>' +
+                          admChartInner +
+                        '</div>' +
+                        '<div class="rounded-2xl border spotlight-card-dark p-4 flex flex-col justify-between gap-3">' +
+                          '<div class="flex items-start justify-between gap-2">' +
+                            '<div><div class="text-[10px] font-bold uppercase tracking-widest spotlight-muted">Executive Health</div><div class="font-display text-base font-bold mt-0.5">District Score</div></div>' +
+                            '<div class="relative w-[62px] h-[62px] shrink-0 flex items-center justify-center">' +
+                              '<svg class="w-[62px] h-[62px] -rotate-90" viewBox="0 0 64 64"><circle cx="32" cy="32" r="' + er + '" fill="none" stroke="var(--spotlight-track)" stroke-width="5"/><circle cx="32" cy="32" r="' + er + '" fill="none" stroke="var(--spotlight-accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + ec.toFixed(2) + '" stroke-dashoffset="' + eo.toFixed(2) + '" class="quota-ring-arc ' + (allowKpiStagger ? "animate-ring" : "") + '" style="--ring-c:' + ec.toFixed(2) + '; --ring-target:' + eo.toFixed(2) + ';"/></svg>' +
+                              '<span class="absolute text-xs font-extrabold tabular-nums">' + execHealthPct + '%</span>' +
+                            '</div>' +
+                          '</div>' +
+                          '<div class="space-y-1.5">' +
+                            '<button type="button" data-go-admin-tab="missing" class="spotlight-row w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer"><span>Missing &amp; Overdue (' + stats.missingTasks.length + ')</span><span>→</span></button>' +
+                            '<button type="button" data-go-admin-tab="schedule" class="spotlight-row w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer"><span>Schedule Calendar</span><span>→</span></button>' +
+                            '<button type="button" data-go-admin-tab="proofs" class="spotlight-row w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer"><span>Proofs &amp; Review</span><span>→</span></button>' +
+                          '</div>' +
+                        '</div>' +
+                      '</div>' +
+                    '</div>'
+                  );
+                })() +
 
                 '<div>' +
                   '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
@@ -8946,8 +9443,8 @@
 
       function getRouteAnimClass(routeKey) {
         if (routeKey === "settings" || routeKey.startsWith("ticket:")) return "anim-focus-panel";
-        if (routeKey.startsWith("proof:") || routeKey.endsWith(":proofs")) return "anim-studio-curtain";
-        if (routeKey === "team:opened" || routeKey === "manager:overview") return "anim-home-rise";
+        if (routeKey.startsWith("proof:") || routeKey.endsWith(":proofs") || routeKey.endsWith(":schedule")) return "anim-studio-curtain";
+        if (routeKey === "team:opened" || routeKey === "manager:overview" || routeKey === "admin:rollup") return "anim-home-rise";
         if (routeKey === "team:assigned" || routeKey === "manager:tickets" || routeKey === "admin:tickets") return "anim-slide-right";
         if (routeKey === "team:new" || routeKey.endsWith(":invite")) return "anim-paper-unfold";
         if (routeKey === "manager:team" || routeKey === "manager:projects" || routeKey === "manager:sponsorship") return "anim-dept-glide";
@@ -14702,12 +15199,80 @@
           });
         }
 
+        document.querySelectorAll("[data-admin-overview-chart]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const nextChart = btn.getAttribute("data-admin-overview-chart");
+            if (nextChart === state.adminOverviewChart) return;
+            state.adminOverviewChart = nextChart;
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-cal-filter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.scheduleFilter = btn.getAttribute("data-cal-filter");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-cal-day]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.scheduleSelectedDate = btn.getAttribute("data-cal-day");
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-cal-open-project]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pid = btn.getAttribute("data-cal-open-project");
+            if (!pid) return;
+            state.portal = "admin";
+            state.activeProjectId = pid;
+            state.adminTab = "rollup";
+            render();
+          });
+        });
+
+        const calPrevBtn = document.getElementById("cal-prev-btn");
+        if (calPrevBtn) {
+          calPrevBtn.addEventListener("click", () => {
+            if (state.scheduleMonth === 0) { state.scheduleMonth = 11; state.scheduleYear -= 1; }
+            else state.scheduleMonth -= 1;
+            render();
+          });
+        }
+        const calNextBtn = document.getElementById("cal-next-btn");
+        if (calNextBtn) {
+          calNextBtn.addEventListener("click", () => {
+            if (state.scheduleMonth === 11) { state.scheduleMonth = 0; state.scheduleYear += 1; }
+            else state.scheduleMonth += 1;
+            render();
+          });
+        }
+        const calTodayBtn = document.getElementById("cal-today-btn");
+        if (calTodayBtn) {
+          calTodayBtn.addEventListener("click", () => {
+            state.scheduleYear = 2026;
+            state.scheduleMonth = 11;
+            state.scheduleSelectedDate = "2026-12-18";
+            render();
+          });
+        }
+
         document.querySelectorAll("[data-ticket-action]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const action = btn.getAttribute("data-ticket-action");
             const tk = state.tickets.find((x) => x.id === btn.getAttribute("data-ticket-id"));
             if (!tk) return;
+            const prevStatus = tk.status;
+            const prevPauseReason = tk.pauseReason || "";
             transitionTicketStatus(tk, action);
+            showToast(tk.id + " Updated", "Status changed to " + tk.status + ".", "", () => {
+              tk.status = prevStatus;
+              tk.pauseReason = prevPauseReason;
+              syncTaskFromTicket(tk);
+              render();
+            });
             render();
           });
         });
@@ -14741,7 +15306,15 @@
           document.querySelectorAll("[data-detail-ticket-action]").forEach((btn) => {
             btn.addEventListener("click", () => {
               state.ticketPauseComposerOpen = false;
+              const prevStatus = activeDetailTicket.status;
+              const prevPauseReason = activeDetailTicket.pauseReason || "";
               transitionTicketStatus(activeDetailTicket, btn.getAttribute("data-detail-ticket-action"));
+              showToast(activeDetailTicket.id + " Updated", "Status changed to " + activeDetailTicket.status + ".", "", () => {
+                activeDetailTicket.status = prevStatus;
+                activeDetailTicket.pauseReason = prevPauseReason;
+                syncTaskFromTicket(activeDetailTicket);
+                render();
+              });
               render();
             });
           });
@@ -15775,8 +16348,12 @@
             btn.addEventListener("click", () => {
               const pn = curVer.pins.find((x) => x.id === btn.getAttribute("data-toggle-pin-resolved"));
               if (!pn) return;
-              pn.resolved = !pn.resolved;
-              showToast(pn.resolved ? "Note Resolved" : "Note Reopened", "Pin #" + pn.num + " updated.");
+              const prevResolved = !!pn.resolved;
+              pn.resolved = !prevResolved;
+              showToast(pn.resolved ? "Note Resolved" : "Note Reopened", "Pin #" + pn.num + " updated.", "", () => {
+                pn.resolved = prevResolved;
+                render();
+              });
               render();
             });
           });
@@ -16046,6 +16623,20 @@
       }
 
       document.getElementById("header-user-slot").addEventListener("click", (e) => {
+        if (e.target.closest("#header-search-btn")) {
+          e.stopPropagation();
+          openQuickSearchModal();
+          return;
+        }
+        if (e.target.closest("#header-demo-mode-btn")) {
+          e.stopPropagation();
+          state.cleanDemoMode = !state.cleanDemoMode;
+          document.documentElement.classList.toggle("is-clean-demo", state.cleanDemoMode);
+          try { window.localStorage.setItem(STORAGE_CLEAN_DEMO_KEY, state.cleanDemoMode ? "1" : "0"); } catch (err) {}
+          showToast(state.cleanDemoMode ? "Presentation Mode ON" : "Presentation Mode OFF", state.cleanDemoMode ? "Temporary Preview Only switchers hidden for demos." : "Preview Only switchers are visible again.");
+          renderHeaderControls();
+          return;
+        }
         const themeToggleBtn = e.target.closest("#header-theme-toggle-btn");
         if (themeToggleBtn) {
           e.stopPropagation();
@@ -16204,6 +16795,11 @@
       });
 
       document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
+          e.preventDefault();
+          openQuickSearchModal();
+          return;
+        }
         if (e.key === "Escape") {
           closeAllActionMenus();
           if (headerBellOpen) {
@@ -16272,6 +16868,10 @@
       state.userPrefsMap = loadAllSavedPrefs();
       state.locations = loadSavedLocations();
       try { state.sidebarCollapsed = window.localStorage.getItem(STORAGE_SIDEBAR_KEY) === "1"; } catch (e) {}
+      try {
+        state.cleanDemoMode = window.localStorage.getItem(STORAGE_CLEAN_DEMO_KEY) === "1";
+        document.documentElement.classList.toggle("is-clean-demo", state.cleanDemoMode);
+      } catch (e) {}
       state.deptRequestTypesMap = loadSavedRequestTypes();
       const lastUser = loadLastUser();
       if (lastUser && getAllStaffProfiles().some((s) => s.name === lastUser)) {
