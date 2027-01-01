@@ -3951,6 +3951,9 @@
         if (state.textColor && /^#[0-9A-Fa-f]{6}$/.test(state.textColor)) {
           const rawRatio = calcContrastRatio(state.textColor, cardBg);
           if (rawRatio < 4.5) {
+            if (rawRatio < 1.8) {
+              return { hex: defaultInk, ratio: calcContrastRatio(defaultInk, cardBg), autoAdjusted: true, requestedHex: state.textColor.toUpperCase(), rawRatio };
+            }
             const safe = ensureReadableOnBg(state.textColor, cardBg, 4.5);
             return { hex: safe.hex, ratio: safe.ratio, autoAdjusted: true, requestedHex: state.textColor.toUpperCase(), rawRatio };
           }
@@ -5272,7 +5275,7 @@
                       : "background: color-mix(in srgb, var(--brand) 22%, var(--surface-muted));";
                     return (
                       '<div class="flex flex-col items-center justify-end gap-1.5 h-full group" title="' + escapeHtml(b.fullLabel + ": " + b.count + " ticket" + (b.count === 1 ? "" : "s")) + '">' +
-                        '<span class="text-[11px] font-bold tabular-nums ' + (isPeak ? "text-[var(--brand)]" : "text-[var(--ink-muted)] group-hover:text-[var(--ink)]") + ' transition-colors">' + b.count + '</span>' +
+                        '<span class="text-[11px] font-bold tabular-nums ' + (isPeak ? "text-[var(--brand-on-card)]" : "text-[var(--ink-muted)] group-hover:text-[var(--ink)]") + ' transition-colors">' + b.count + '</span>' +
                         '<div class="w-full max-w-[52px] rounded-t-xl rounded-b-md chart-bar-fill ' + (shouldAnimateBars ? "animate-bar" : "") + ' group-hover:brightness-110" style="height:' + barH + 'px; --bar-i:' + idx + '; ' + barStyle + '"></div>' +
                         '<span class="text-[10px] font-semibold text-[var(--ink-muted)] truncate w-full text-center">' + escapeHtml(b.label) + '</span>' +
                       '</div>'
