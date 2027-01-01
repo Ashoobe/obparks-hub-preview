@@ -31,6 +31,21 @@
       --brand-2: #0d9488;
       --brand-hover: #166534;
       --brand-fg: #ffffff;
+      --brand-fg-muted: rgba(255, 255, 255, 0.88);
+      --brand-pill-bg: rgba(255, 255, 255, 0.2);
+      --brand-pill-border: rgba(255, 255, 255, 0.28);
+      --brand-on-card: var(--brand);
+      --sidebar-fg: #ffffff;
+      --sidebar-fg-muted: rgba(255, 255, 255, 0.72);
+      --sidebar-hover-bg: rgba(255, 255, 255, 0.14);
+      --sidebar-badge-bg: rgba(255, 255, 255, 0.18);
+      --sidebar-divider: rgba(255, 255, 255, 0.16);
+      --spotlight-fg: #ffffff;
+      --spotlight-fg-muted: rgba(255, 255, 255, 0.78);
+      --spotlight-row-bg: rgba(255, 255, 255, 0.1);
+      --spotlight-row-border: rgba(255, 255, 255, 0.14);
+      --spotlight-track: rgba(255, 255, 255, 0.22);
+      --spotlight-accent: #ffffff;
       --brand-soft: color-mix(in srgb, var(--brand) 12%, transparent);
       --brand-border: color-mix(in srgb, var(--brand) 30%, transparent);
 
@@ -166,7 +181,7 @@
     /* Vibrant gradient buttons & badges */
     .brand-grad-bg {
       background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
-      color: var(--brand-fg);
+      color: var(--brand-fg) !important;
     }
     .brand-grad-bg:hover {
       filter: brightness(1.06);
@@ -180,7 +195,7 @@
     }
     .brand-soft {
       background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 14%, transparent), color-mix(in srgb, var(--brand-2) 10%, transparent));
-      color: var(--brand);
+      color: var(--brand-on-card);
       border-color: var(--brand-border);
     }
 
@@ -189,9 +204,22 @@
       position: relative;
       overflow: hidden;
       background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
-      color: #ffffff;
+      color: var(--brand-fg);
       border-color: transparent;
       box-shadow: 0 10px 28px -12px color-mix(in srgb, var(--brand) 55%, transparent);
+    }
+    .card-hero-grad .hero-sub {
+      color: var(--brand-fg-muted);
+    }
+    .card-hero-grad .hero-pill {
+      background: var(--brand-pill-bg);
+      border-color: var(--brand-pill-border);
+      color: var(--brand-fg);
+    }
+    .card-hero-grad .hero-secondary-btn {
+      background: var(--brand-pill-bg);
+      border-color: var(--brand-pill-border);
+      color: var(--brand-fg);
     }
     .card-hero-grad::after {
       content: "";
@@ -485,8 +513,8 @@
         color-mix(in srgb, var(--brand) 82%, #0f172a) 0%,
         color-mix(in srgb, var(--brand-2) 72%, #0f172a) 100%
       );
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.16);
+      color: var(--spotlight-fg);
+      border-color: var(--spotlight-row-border);
       box-shadow: 0 18px 36px -18px color-mix(in srgb, var(--brand) 65%, rgba(15, 23, 42, 0.45));
     }
     #app-shell[data-surface="dark"] .spotlight-card-dark {
@@ -498,16 +526,20 @@
       border-color: color-mix(in srgb, var(--brand) 48%, rgba(255, 255, 255, 0.14));
     }
     .spotlight-progress-accent {
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.96), color-mix(in srgb, var(--brand-2) 28%, #ffffff));
+      background: var(--spotlight-accent);
+    }
+    .spotlight-muted {
+      color: var(--spotlight-fg-muted);
     }
     .spotlight-row {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: var(--spotlight-row-bg);
+      border: 1px solid var(--spotlight-row-border);
+      color: var(--spotlight-fg);
       transition: background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
     }
     .spotlight-row:hover {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(255, 255, 255, 0.24);
+      background: color-mix(in srgb, var(--spotlight-fg) 16%, transparent);
+      border-color: color-mix(in srgb, var(--spotlight-fg) 26%, transparent);
       transform: translateX(3px);
     }
     .portal-pill-thumb {
@@ -848,7 +880,7 @@
     }
     .kpi-icon-tile {
       background: transparent !important;
-      color: var(--brand);
+      color: var(--brand-on-card);
       border: none !important;
       box-shadow: none !important;
       transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
@@ -869,35 +901,35 @@
       }
     }
     #app-shell[data-surface="dark"] .card-kpi-grad .kpi-icon-tile {
-      color: color-mix(in srgb, var(--brand) 52%, #ffffff);
+      color: var(--brand-on-card);
     }
     @media (prefers-color-scheme: dark) {
       #app-shell[data-surface="auto"] .card-kpi-grad .kpi-icon-tile {
-        color: color-mix(in srgb, var(--brand) 52%, #ffffff);
+        color: var(--brand-on-card);
       }
     }
     #app-shell[data-card-style="bold"] .card-kpi-grad .kpi-icon-tile {
       background: transparent !important;
-      color: #ffffff;
+      color: var(--brand-fg) !important;
       border: none !important;
     }
     #app-shell[data-card-style="bold"] .card-kpi-grad,
     #app-shell[data-card-style="bold"] .card-dept-bold {
       background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
-      color: #ffffff;
+      color: var(--brand-fg);
       border-color: transparent;
     }
     #app-shell[data-card-style="bold"] .card-kpi-grad .kpi-muted,
     #app-shell[data-card-style="bold"] .card-dept-bold .kpi-muted {
-      color: rgba(255, 255, 255, 0.85);
+      color: var(--brand-fg-muted);
     }
     #app-shell[data-card-style="bold"] .card-kpi-grad .kpi-badge,
     #app-shell[data-card-style="bold"] .card-dept-bold .kpi-badge,
     #app-shell[data-card-style="bold"] .card-kpi-grad .access-badge,
     #app-shell[data-card-style="bold"] .card-dept-bold .access-badge {
-      background: rgba(255, 255, 255, 0.22) !important;
-      border-color: rgba(255, 255, 255, 0.4) !important;
-      color: #ffffff !important;
+      background: var(--brand-pill-bg) !important;
+      border-color: var(--brand-pill-border) !important;
+      color: var(--brand-fg) !important;
     }
     #app-shell[data-card-style="bold"] .card-dept-bold .dept-track {
       background: rgba(255, 255, 255, 0.24);
@@ -977,12 +1009,13 @@
       position: relative;
       z-index: 0;
       overflow: visible;
+      color: var(--sidebar-fg);
       transition: background-color 200ms ease, color 180ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
     }
     .sidebar-nav-btn.is-active {
       z-index: 2;
       background: var(--surface-card) !important;
-      color: var(--brand) !important;
+      color: var(--brand-on-card) !important;
       border-color: transparent !important;
       border-radius: 14px !important;
       box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.34) !important;
@@ -1003,9 +1036,33 @@
       }
     }
     .sidebar-nav-btn:not(.is-active):hover {
-      background-color: rgba(255, 255, 255, 0.14);
+      background-color: var(--sidebar-hover-bg);
       border-radius: 14px;
-      color: #ffffff;
+      color: var(--sidebar-fg);
+    }
+    .sidebar-nav-btn:not(.is-active) .sidebar-badge {
+      background: var(--sidebar-badge-bg);
+      color: var(--sidebar-fg);
+    }
+    #toggle-sidebar-collapse-btn {
+      color: var(--sidebar-fg);
+      opacity: 0.85;
+    }
+    #toggle-sidebar-collapse-btn:hover {
+      opacity: 1;
+    }
+    .sidebar-section-label {
+      color: var(--sidebar-fg-muted) !important;
+    }
+    .sidebar-section-label::after {
+      background: linear-gradient(90deg, var(--sidebar-divider), transparent) !important;
+    }
+    .sidebar-settings-wrap {
+      border-top-color: var(--sidebar-divider) !important;
+    }
+    #open-settings-btn:not(.is-active) {
+      background: var(--sidebar-hover-bg) !important;
+      color: var(--sidebar-fg) !important;
     }
     .sidebar-nav-icon {
       background: transparent !important;
@@ -1214,7 +1271,7 @@
           </div>
         </div>
 
-        <div class="pt-3 mt-auto border-t border-white/15 shrink-0">
+        <div class="sidebar-settings-wrap pt-3 mt-auto border-t border-white/15 shrink-0">
           <button id="open-settings-btn" type="button" data-tooltip="Settings" title="Settings — Colors, theme & accessibility" class="sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-transparent bg-white/10 text-white text-[13px] font-medium cursor-pointer">
             <span class="flex items-center gap-2.5 min-w-0">
               <span class="sidebar-nav-icon w-5 h-5 flex items-center justify-center shrink-0">
@@ -3832,32 +3889,140 @@
         return (bright + 0.05) / (dark + 0.05);
       }
 
+      function hexToRgb(hex) {
+        const clean = String(hex || "").replace("#", "");
+        if (!/^[0-9a-fA-F]{6}$/.test(clean)) return [15, 23, 42];
+        return [
+          parseInt(clean.slice(0, 2), 16),
+          parseInt(clean.slice(2, 4), 16),
+          parseInt(clean.slice(4, 6), 16)
+        ];
+      }
+
+      function rgbToHex(r, g, b) {
+        const to2 = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+        return "#" + to2(r) + to2(g) + to2(b);
+      }
+
+      function mixHex(hexA, hexB, weightA) {
+        const a = hexToRgb(hexA);
+        const b = hexToRgb(hexB);
+        const w = Math.max(0, Math.min(1, weightA));
+        return rgbToHex(
+          a[0] * w + b[0] * (1 - w),
+          a[1] * w + b[1] * (1 - w),
+          a[2] * w + b[2] * (1 - w)
+        );
+      }
+
+      function pickBestTextHex(bgHexList) {
+        const list = (Array.isArray(bgHexList) ? bgHexList : [bgHexList]).filter(Boolean);
+        const minWhite = Math.min(...list.map((bg) => calcContrastRatio("#ffffff", bg)));
+        const minDark = Math.min(...list.map((bg) => calcContrastRatio("#0f172a", bg)));
+        return minDark >= minWhite
+          ? { fg: "#0f172a", ratio: minDark, isDarkText: true }
+          : { fg: "#ffffff", ratio: minWhite, isDarkText: false };
+      }
+
+      function ensureReadableOnBg(fgHex, bgHex, minRatio) {
+        const target = minRatio || 4.5;
+        if (calcContrastRatio(fgHex, bgHex) >= target) {
+          return { hex: fgHex, adjusted: false, ratio: calcContrastRatio(fgHex, bgHex) };
+        }
+        const bgIsLight = getHexLuminance(bgHex) > 0.35;
+        const anchor = bgIsLight ? "#0f172a" : "#f8fafc";
+        for (let step = 1; step <= 10; step++) {
+          const cand = mixHex(anchor, fgHex, step / 10);
+          const r = calcContrastRatio(cand, bgHex);
+          if (r >= target) return { hex: cand, adjusted: true, ratio: r };
+        }
+        return { hex: anchor, adjusted: true, ratio: calcContrastRatio(anchor, bgHex) };
+      }
+
       function getEffectiveCardBgHex() {
         if (state.surfaceMode === "dark") return "#0f172a";
         if (state.surfaceMode === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) return "#0f172a";
         return "#ffffff";
       }
 
+      function getEffectiveInkInfo() {
+        const cardBg = getEffectiveCardBgHex();
+        const defaultInk = cardBg === "#0f172a" ? "#f8fafc" : "#0f172a";
+        if (state.textColor && /^#[0-9A-Fa-f]{6}$/.test(state.textColor)) {
+          const rawRatio = calcContrastRatio(state.textColor, cardBg);
+          if (rawRatio < 4.5) {
+            const safe = ensureReadableOnBg(state.textColor, cardBg, 4.5);
+            return { hex: safe.hex, ratio: safe.ratio, autoAdjusted: true, requestedHex: state.textColor.toUpperCase(), rawRatio };
+          }
+          return { hex: state.textColor, ratio: rawRatio, autoAdjusted: false, requestedHex: state.textColor.toUpperCase(), rawRatio };
+        }
+        return { hex: defaultInk, ratio: calcContrastRatio(defaultInk, cardBg), autoAdjusted: false, requestedHex: "", rawRatio: calcContrastRatio(defaultInk, cardBg) };
+      }
+
       function getEffectiveInkHex() {
-        if (state.textColor && /^#[0-9A-Fa-f]{6}$/.test(state.textColor)) return state.textColor;
-        return getEffectiveCardBgHex() === "#0f172a" ? "#f8fafc" : "#0f172a";
+        return getEffectiveInkInfo().hex;
       }
 
       function getWcagBadgeHtml() {
-        const ratio = calcContrastRatio(getEffectiveInkHex(), getEffectiveCardBgHex());
-        const txt = ratio.toFixed(1) + ":1";
-        if (ratio >= 7) return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 border border-emerald-500/30">Contrast ' + txt + ' · WCAG AAA</span>';
-        if (ratio >= 4.5) return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-700 border border-sky-500/30">Contrast ' + txt + ' · WCAG AA</span>';
+        const info = getEffectiveInkInfo();
+        const txt = info.ratio.toFixed(1) + ":1";
+        if (info.autoAdjusted) {
+          return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 border border-amber-500/35">Auto-Protected · ' + txt + ' WCAG AA' + (info.ratio >= 7 ? 'A' : '') + '</span>';
+        }
+        if (info.ratio >= 7) return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 border border-emerald-500/30">Contrast ' + txt + ' · WCAG AAA</span>';
+        if (info.ratio >= 4.5) return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-700 border border-sky-500/30">Contrast ' + txt + ' · WCAG AA</span>';
         return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-600 border border-rose-500/35">Contrast ' + txt + ' · Low Contrast</span>';
+      }
+
+      function getBrandContrastBadgeHtml() {
+        const best = pickBestTextHex([state.brand1, state.brand2]);
+        const tier = best.ratio >= 7 ? "AAA" : (best.ratio >= 4.5 ? "AA" : "Auto");
+        const label = best.isDarkText ? "Dark Text" : "White Text";
+        return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 border border-emerald-500/30">ADA ' + label + ' (' + best.ratio.toFixed(1) + ':1 ' + tier + ')</span>';
       }
 
       function applyTheme() {
         const shell = document.getElementById("app-shell");
+        const isDarkSurface = getEffectiveCardBgHex() === "#0f172a";
+        const cardBg = isDarkSurface ? "#0f172a" : "#ffffff";
         shell.setAttribute("data-surface", state.surfaceMode);
         shell.setAttribute("data-card-style", state.cardStyle);
         shell.style.setProperty("--brand", state.brand1);
         shell.style.setProperty("--brand-2", state.brand2);
         shell.style.setProperty("--brand-hover", darkenHex(state.brand1, 18));
+
+        // Automatic WCAG AA contrast for brand buttons, hero banner, active pills & Vibrant KPI cards
+        const brandText = pickBestTextHex([state.brand1, state.brand2]);
+        shell.style.setProperty("--brand-fg", brandText.fg);
+        shell.style.setProperty("--brand-fg-muted", brandText.isDarkText ? "rgba(15, 23, 42, 0.80)" : "rgba(255, 255, 255, 0.88)");
+        shell.style.setProperty("--brand-pill-bg", brandText.isDarkText ? "rgba(15, 23, 42, 0.10)" : "rgba(255, 255, 255, 0.20)");
+        shell.style.setProperty("--brand-pill-border", brandText.isDarkText ? "rgba(15, 23, 42, 0.20)" : "rgba(255, 255, 255, 0.28)");
+
+        // Readable brand-tinted text/icons on white or dark cards (prevents yellow-on-white!)
+        const onCard = ensureReadableOnBg(state.brand1, cardBg, 4.5);
+        shell.style.setProperty("--brand-on-card", onCard.hex);
+
+        // Automatic contrast for the sidebar gradient stops
+        const sbTop = isDarkSurface ? mixHex(state.brand1, "#090e1c", 0.44) : mixHex(state.brand1, "#0f172a", 0.84);
+        const sbMid = isDarkSurface ? mixHex(state.brand2, "#070b14", 0.32) : mixHex(state.brand1, state.brand2, 0.60);
+        const sbBot = isDarkSurface ? mixHex(state.brand2, "#070b14", 0.32) : mixHex(state.brand2, "#0f172a", 0.78);
+        const sbText = pickBestTextHex([sbTop, sbMid, sbBot]);
+        shell.style.setProperty("--sidebar-fg", sbText.fg);
+        shell.style.setProperty("--sidebar-fg-muted", sbText.isDarkText ? "rgba(15, 23, 42, 0.70)" : "rgba(255, 255, 255, 0.72)");
+        shell.style.setProperty("--sidebar-hover-bg", sbText.isDarkText ? "rgba(15, 23, 42, 0.10)" : "rgba(255, 255, 255, 0.14)");
+        shell.style.setProperty("--sidebar-badge-bg", sbText.isDarkText ? "rgba(15, 23, 42, 0.14)" : "rgba(255, 255, 255, 0.18)");
+        shell.style.setProperty("--sidebar-divider", sbText.isDarkText ? "rgba(15, 23, 42, 0.18)" : "rgba(255, 255, 255, 0.18)");
+
+        // Automatic contrast for the Needs Your Attention spotlight card gradient
+        const spTop = isDarkSurface ? mixHex(state.brand1, "#0b1220", 0.42) : mixHex(state.brand1, "#0f172a", 0.82);
+        const spBot = isDarkSurface ? mixHex(state.brand2, "#0b1220", 0.32) : mixHex(state.brand2, "#0f172a", 0.72);
+        const spText = pickBestTextHex([spTop, spBot]);
+        shell.style.setProperty("--spotlight-fg", spText.fg);
+        shell.style.setProperty("--spotlight-fg-muted", spText.isDarkText ? "rgba(15, 23, 42, 0.76)" : "rgba(255, 255, 255, 0.78)");
+        shell.style.setProperty("--spotlight-row-bg", spText.isDarkText ? "rgba(15, 23, 42, 0.08)" : "rgba(255, 255, 255, 0.10)");
+        shell.style.setProperty("--spotlight-row-border", spText.isDarkText ? "rgba(15, 23, 42, 0.16)" : "rgba(255, 255, 255, 0.16)");
+        shell.style.setProperty("--spotlight-track", spText.isDarkText ? "rgba(15, 23, 42, 0.16)" : "rgba(255, 255, 255, 0.22)");
+        shell.style.setProperty("--spotlight-accent", spText.isDarkText ? "#0f172a" : "#ffffff");
 
         const fsObj = FONT_STYLES.find((f) => f.id === state.fontStyle) || FONT_STYLES[0];
         const szObj = FONT_SIZES.find((s) => s.id === state.fontSize) || FONT_SIZES[1];
@@ -3865,9 +4030,10 @@
         document.documentElement.style.setProperty("--app-display-font", fsObj.display);
         document.documentElement.style.fontSize = szObj.rootPct;
 
+        const inkInfo = getEffectiveInkInfo();
         if (state.textColor && /^#[0-9A-Fa-f]{6}$/.test(state.textColor)) {
-          shell.style.setProperty("--ink", state.textColor);
-          shell.style.setProperty("--ink-muted", "color-mix(in srgb, " + state.textColor + " 72%, var(--surface-card))");
+          shell.style.setProperty("--ink", inkInfo.hex);
+          shell.style.setProperty("--ink-muted", "color-mix(in srgb, " + inkInfo.hex + " 72%, var(--surface-card))");
         } else {
           shell.style.removeProperty("--ink");
           shell.style.removeProperty("--ink-muted");
@@ -3875,12 +4041,23 @@
 
         const textHexInp = document.getElementById("custom-text-hex");
         const textPickInp = document.getElementById("custom-text-color");
-        const effInk = getEffectiveInkHex();
         if (textHexInp && document.activeElement !== textHexInp) textHexInp.value = state.textColor ? state.textColor.toUpperCase() : "AUTO";
-        if (textPickInp) textPickInp.value = effInk;
+        if (textPickInp) textPickInp.value = inkInfo.hex;
 
         const wcagSlot = document.getElementById("settings-wcag-badge");
         if (wcagSlot) wcagSlot.innerHTML = getWcagBadgeHtml();
+        const brandContrastSlot = document.getElementById("settings-brand-contrast-badge");
+        if (brandContrastSlot) brandContrastSlot.innerHTML = getBrandContrastBadgeHtml();
+        const autoNoteSlot = document.getElementById("settings-ada-auto-note");
+        if (autoNoteSlot) {
+          if (inkInfo.autoAdjusted) {
+            autoNoteSlot.classList.remove("hidden");
+            autoNoteSlot.textContent = "Selected text color " + inkInfo.requestedHex + " had low contrast (" + inkInfo.rawRatio.toFixed(1) + ":1) against this background, so the font was automatically adjusted to " + inkInfo.hex.toUpperCase() + " (" + inkInfo.ratio.toFixed(1) + ":1) for WCAG AA readability.";
+          } else {
+            autoNoteSlot.classList.add("hidden");
+            autoNoteSlot.textContent = "";
+          }
+        }
 
         const hex1 = document.getElementById("custom-hex-1");
         const pick1 = document.getElementById("custom-color-1");
@@ -3976,7 +4153,7 @@
             return (
               '<button type="button" data-switch-portal="' + p.id + '" ' +
               'class="relative z-10 btn-press w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer ' +
-              (active ? "is-portal-active text-white" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
+              (active ? "is-portal-active text-[var(--brand-fg)]" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
                 p.icon +
                 '<span>' + escapeHtml(p.label) + '</span>' +
               '</button>'
@@ -4394,12 +4571,12 @@
             sectionHtml +
             '<button type="button" data-subtab="' + item.id + '" data-tooltip="' + escapeHtml(item.label) + '" title="' + escapeHtml(item.label + (badgeVal ? " (" + badgeVal + ")" : "")) + '" ' +
             'class="sidebar-nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] font-medium border border-transparent cursor-pointer ' +
-            (active ? "is-active font-semibold" : "text-white/90 hover:text-white") + '">' +
+            (active ? "is-active font-semibold" : "opacity-90 hover:opacity-100") + '">' +
               '<span class="flex items-center gap-2.5 min-w-0">' +
                 '<span class="sidebar-nav-icon w-5 h-5 flex items-center justify-center shrink-0">' + item.icon + '</span>' +
                 '<span class="sidebar-hide-collapsed truncate">' + escapeHtml(item.label) + '</span>' +
               '</span>' +
-              (badgeVal ? '<span class="sidebar-badge inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-[11px] leading-none font-bold rounded-full tabular-nums shrink-0 ' + (active ? "brand-grad-bg text-white shadow-xs" : "bg-white/16 text-white") + '">' + escapeHtml(badgeVal) + '</span>' : "") +
+              (badgeVal ? '<span class="sidebar-badge inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-[11px] leading-none font-bold rounded-full tabular-nums shrink-0 ' + (active ? "brand-grad-bg shadow-xs" : "") + '">' + escapeHtml(badgeVal) + '</span>' : "") +
             '</button>'
           );
         }).join("");
@@ -4991,7 +5168,7 @@
             '</div>' +
             '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
               (myAssignedOpen.length > 0
-                ? '<button type="button" data-go-team-tab="assigned" class="btn-press px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 text-white cursor-pointer">Assigned (' + myAssignedOpen.length + ')</button>'
+                ? '<button type="button" data-go-team-tab="assigned" class="btn-press hero-secondary-btn px-3.5 py-2.5 rounded-xl text-xs font-semibold border cursor-pointer">Assigned (' + myAssignedOpen.length + ')</button>'
                 : "") +
               '<button type="button" data-go-team-tab="new" class="hero-cta btn-press px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm cursor-pointer">+ Open New Ticket</button>' +
             '</div>' +
@@ -5078,8 +5255,8 @@
                   '<p class="text-[11px] text-[var(--ink-muted)] mt-0.5">' + allHubTickets.length + ' active hub tickets · ' + hubDoneCount + ' completed (' + hubCompletionPct + '%)</p>' +
                 '</div>' +
                 '<div class="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--surface-muted)] border border-[var(--surface-border)]">' +
-                  '<button type="button" data-overview-chart-mode="status" class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (chartMode === "status" ? "brand-grad-bg text-white shadow-xs" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">By Status</button>' +
-                  '<button type="button" data-overview-chart-mode="department" class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (chartMode === "department" ? "brand-grad-bg text-white shadow-xs" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">By Department</button>' +
+                  '<button type="button" data-overview-chart-mode="status" class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (chartMode === "status" ? "brand-grad-bg shadow-xs" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">By Status</button>' +
+                  '<button type="button" data-overview-chart-mode="department" class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (chartMode === "department" ? "brand-grad-bg shadow-xs" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">By Department</button>' +
                 '</div>' +
               '</div>' +
               '<div class="relative pt-6 pb-1 px-1">' +
@@ -5104,50 +5281,50 @@
                 '</div>' +
               '</div>' +
             '</div>' +
-            // Right: Foundra-style high-contrast spotlight card + Lucent SVG radial ring
+            // Right: Foundra-style high-contrast spotlight card + Lucent SVG radial ring (auto ADA contrast!)
             '<div class="rounded-2xl border spotlight-card-dark p-5 flex flex-col justify-between gap-4 ' + (allowKpiStagger ? "stagger-in" : "") + '" style="--stagger-i:6">' +
               '<div class="flex items-start justify-between gap-3">' +
                 '<div>' +
-                  '<div class="text-[10px] font-bold uppercase tracking-widest text-white/70">Action Center</div>' +
-                  '<h2 class="font-display text-base font-bold tracking-tight text-white mt-0.5">Needs Your Attention</h2>' +
+                  '<div class="text-[10px] font-bold uppercase tracking-widest spotlight-muted">Action Center</div>' +
+                  '<h2 class="font-display text-base font-bold tracking-tight mt-0.5">Needs Your Attention</h2>' +
                 '</div>' +
                 '<div class="relative w-[62px] h-[62px] shrink-0 flex items-center justify-center" title="District completion rate">' +
                   '<svg class="w-[62px] h-[62px] -rotate-90" viewBox="0 0 64 64">' +
-                    '<circle cx="32" cy="32" r="' + ringRadius + '" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5"/>' +
-                    '<circle cx="32" cy="32" r="' + ringRadius + '" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + ringCirc.toFixed(2) + '" stroke-dashoffset="' + ringOffset.toFixed(2) + '" class="quota-ring-arc ' + (allowKpiStagger ? "animate-ring" : "") + '" style="--ring-c:' + ringCirc.toFixed(2) + '; --ring-target:' + ringOffset.toFixed(2) + ';"/>' +
+                    '<circle cx="32" cy="32" r="' + ringRadius + '" fill="none" stroke="var(--spotlight-track)" stroke-width="5"/>' +
+                    '<circle cx="32" cy="32" r="' + ringRadius + '" fill="none" stroke="var(--spotlight-accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + ringCirc.toFixed(2) + '" stroke-dashoffset="' + ringOffset.toFixed(2) + '" class="quota-ring-arc ' + (allowKpiStagger ? "animate-ring" : "") + '" style="--ring-c:' + ringCirc.toFixed(2) + '; --ring-target:' + ringOffset.toFixed(2) + ';"/>' +
                   '</svg>' +
-                  '<span class="absolute text-xs font-extrabold text-white tabular-nums">' + hubCompletionPct + '%</span>' +
+                  '<span class="absolute text-xs font-extrabold tabular-nums">' + hubCompletionPct + '%</span>' +
                 '</div>' +
               '</div>' +
               '<div class="space-y-2">' +
                 '<button type="button" data-go-team-tab="proofs" class="spotlight-row w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left cursor-pointer">' +
                   '<div class="min-w-0">' +
-                    '<div class="text-xs font-bold text-white truncate">Proofs to Review</div>' +
-                    '<div class="text-[11px] text-white/75">' + myPendingProofs.length + ' awaiting feedback</div>' +
+                    '<div class="text-xs font-bold truncate">Proofs to Review</div>' +
+                    '<div class="text-[11px] spotlight-muted">' + myPendingProofs.length + ' awaiting feedback</div>' +
                   '</div>' +
-                  '<span class="text-xs font-bold text-white shrink-0">' + (myPendingProofs.length > 0 ? "Review →" : "Open →") + '</span>' +
+                  '<span class="text-xs font-bold shrink-0">' + (myPendingProofs.length > 0 ? "Review →" : "Open →") + '</span>' +
                 '</button>' +
                 '<button type="button" data-go-team-tab="assigned" class="spotlight-row w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left cursor-pointer">' +
                   '<div class="min-w-0">' +
-                    '<div class="text-xs font-bold text-white truncate">Assigned to You</div>' +
-                    '<div class="text-[11px] text-white/75">' + myAssignedOpen.length + ' open ticket' + (myAssignedOpen.length === 1 ? "" : "s") + '</div>' +
+                    '<div class="text-xs font-bold truncate">Assigned to You</div>' +
+                    '<div class="text-[11px] spotlight-muted">' + myAssignedOpen.length + ' open ticket' + (myAssignedOpen.length === 1 ? "" : "s") + '</div>' +
                   '</div>' +
-                  '<span class="text-xs font-bold text-white shrink-0">View →</span>' +
+                  '<span class="text-xs font-bold shrink-0">View →</span>' +
                 '</button>' +
                 '<button type="button" data-team-status-filter="Scheduled" class="spotlight-row w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left cursor-pointer">' +
                   '<div class="min-w-0">' +
-                    '<div class="text-xs font-bold text-white truncate">Scheduled Pre-Tickets</div>' +
-                    '<div class="text-[11px] text-white/75">' + myScheduledCount + ' upcoming queued</div>' +
+                    '<div class="text-xs font-bold truncate">Scheduled Pre-Tickets</div>' +
+                    '<div class="text-[11px] spotlight-muted">' + myScheduledCount + ' upcoming queued</div>' +
                   '</div>' +
-                  '<span class="text-xs font-bold text-white shrink-0">Filter →</span>' +
+                  '<span class="text-xs font-bold shrink-0">Filter →</span>' +
                 '</button>' +
               '</div>' +
               '<div class="space-y-1.5 pt-1">' +
-                '<div class="flex items-center justify-between text-[11px] text-white/80">' +
+                '<div class="flex items-center justify-between text-[11px] spotlight-muted">' +
                   '<span>Hub Resolution Rate</span>' +
-                  '<span class="font-bold text-white tabular-nums">' + hubDoneCount + ' / ' + allHubTickets.length + '</span>' +
+                  '<span class="font-bold tabular-nums" style="color:var(--spotlight-fg);">' + hubDoneCount + ' / ' + allHubTickets.length + '</span>' +
                 '</div>' +
-                '<div class="h-1.5 w-full rounded-full bg-white/20 overflow-hidden">' +
+                '<div class="h-1.5 w-full rounded-full overflow-hidden" style="background:var(--spotlight-track);">' +
                   '<div class="h-full rounded-full spotlight-progress-accent spotlight-progress-fill ' + (allowKpiStagger ? "animate-fill" : "") + '" style="width:' + hubCompletionPct + '%;"></div>' +
                 '</div>' +
               '</div>' +
@@ -8093,9 +8270,12 @@
             '</div>' +
 
             '<div class="rounded-2xl border card-grad p-5 shadow-sm space-y-4">' +
-              '<div>' +
-                '<h2 class="text-base font-bold">1. Color Theme</h2>' +
-                '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Pick one of the Park District themes below or customize your own colors.</p>' +
+              '<div class="flex flex-wrap items-start justify-between gap-2">' +
+                '<div>' +
+                  '<h2 class="text-base font-bold">1. Color Theme</h2>' +
+                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Pick a theme or custom colors — button and banner text automatically switch between dark and white for WCAG ADA readability.</p>' +
+                '</div>' +
+                '<div id="settings-brand-contrast-badge">' + getBrandContrastBadgeHtml() + '</div>' +
               '</div>' +
               '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' + presetCardsHtml + '</div>' +
               '<div class="pt-3 border-t border-[var(--surface-border)]">' +
@@ -8165,7 +8345,7 @@
                           (on ? '<span class="w-4 h-4 rounded-full brand-grad-bg text-white text-[10px] font-bold inline-flex items-center justify-center">✓</span>' : "") +
                         '</div>' +
                         '<div class="text-xs font-bold leading-snug">' + escapeHtml(f.label) + '</div>' +
-                        '<div class="text-[11px] text-[var(--ink-muted)] leading-snug">' + escapeHtml(f.desc) + '</div>' +
+                        '<div class="text-[11px] text-[var(--ink-muted)] kpi-muted leading-snug">' + escapeHtml(f.desc) + '</div>' +
                       '</button>'
                     );
                   }).join("") +
@@ -8182,7 +8362,7 @@
                       'class="px-3 py-2.5 rounded-xl border text-center transition cursor-pointer ' +
                       (on ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] hover:border-[var(--brand-border)]") + '">' +
                         '<div class="font-bold leading-tight" style="font-size:' + s.rootPct + ';">' + escapeHtml(s.label) + '</div>' +
-                        '<div class="text-[10px] mt-0.5 ' + (on ? "text-white/85" : "text-[var(--ink-muted)]") + '">' + escapeHtml(s.desc) + ' (' + s.rootPct + ')</div>' +
+                        '<div class="text-[10px] mt-0.5 ' + (on ? "opacity-85" : "text-[var(--ink-muted)]") + '">' + escapeHtml(s.desc) + ' (' + s.rootPct + ')</div>' +
                       '</button>'
                     );
                   }).join("") +
@@ -8210,7 +8390,8 @@
                     );
                   }).join("") +
                 '</div>' +
-                '<p class="text-[11px] text-[var(--ink-muted)]">Tip: Use <strong>High-Contrast Black</strong> on Light mode or <strong>High-Contrast White</strong> on Dark mode for maximum <strong>WCAG AAA</strong> legibility.</p>' +
+                '<p id="settings-ada-auto-note" class="hidden text-[11px] font-medium px-3 py-2 rounded-xl bg-amber-500/15 text-amber-700 border border-amber-500/35"></p>' +
+                '<p class="text-[11px] text-[var(--ink-muted)]">Tip: If you pick a light font on a light background (or dark on dark), it automatically adjusts to maintain <strong>WCAG AA (≥ 4.5:1)</strong> contrast.</p>' +
               '</div>' +
             '</div>' +
 
