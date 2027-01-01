@@ -420,32 +420,104 @@
     }
 
     @keyframes viewFadeSlide {
-      from { opacity: 0; transform: translateY(10px) scale(0.996); }
+      from { opacity: 0; transform: translateY(14px) scale(0.992); }
       to { opacity: 1; transform: none; }
     }
     @keyframes kpiRise {
-      from { opacity: 0.9; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
       to { opacity: 1; transform: none; }
     }
     @keyframes navCutoutIn {
-      from { opacity: 0.72; transform: translateX(-6px); }
-      to { opacity: 1; transform: none; }
+      from { opacity: 0.78; transform: scaleX(0.965); }
+      to { opacity: 1; transform: scaleX(1); }
+    }
+    @keyframes barGrowUp {
+      from { transform: scaleY(0); opacity: 0.45; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+    @keyframes barFillX {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @keyframes ringSweepIn {
+      from { stroke-dashoffset: var(--ring-c, 163.36); }
+      to { stroke-dashoffset: var(--ring-target, 163.36); }
     }
     @keyframes aviroShimmer {
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
     @keyframes skeletonVeilFade {
-      0% { opacity: 0.92; }
-      55% { opacity: 0.68; }
+      0% { opacity: 0.88; }
+      55% { opacity: 0.5; }
       100% { opacity: 0; visibility: hidden; }
     }
     .view-enter {
-      animation: viewFadeSlide 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: viewFadeSlide 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .stagger-in {
-      animation: kpiRise 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: calc(min(var(--stagger-i, 0), 6) * 24ms);
+      animation: kpiRise 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(min(var(--stagger-i, 0), 7) * 48ms);
+    }
+    .chart-bar-fill {
+      transform-origin: bottom center;
+      transition: height 420ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, filter 160ms ease;
+    }
+    .chart-bar-fill.animate-bar {
+      animation: barGrowUp 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--bar-i, 0) * 58ms + 110ms);
+    }
+    .spotlight-progress-fill {
+      transform-origin: left center;
+      transition: width 460ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .spotlight-progress-fill.animate-fill {
+      animation: barFillX 680ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+    }
+    .quota-ring-arc {
+      transition: stroke-dashoffset 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .quota-ring-arc.animate-ring {
+      animation: ringSweepIn 780ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+    }
+    .spotlight-card-dark {
+      background: linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--brand) 62%, #071b14) 0%,
+        color-mix(in srgb, var(--brand-2) 48%, #07191a) 62%,
+        #07171a 100%
+      );
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 18px 36px -18px color-mix(in srgb, var(--brand) 65%, rgba(15, 23, 42, 0.55));
+    }
+    #app-shell[data-surface="dark"] .spotlight-card-dark {
+      background: linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--brand) 36%, #0b1623) 0%,
+        color-mix(in srgb, var(--brand-2) 26%, #09131d) 100%
+      );
+      border-color: color-mix(in srgb, var(--brand) 42%, rgba(255, 255, 255, 0.14));
+    }
+    .spotlight-row {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      transition: background-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
+    }
+    .spotlight-row:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateX(3px);
+    }
+    .portal-pill-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 0;
+      border-radius: 9999px;
+      z-index: 0;
+      pointer-events: none;
+      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .view-skeleton-overlay {
       position: absolute;
@@ -758,10 +830,10 @@
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .view-enter, .stagger-in, .toast-enter, .modal-backdrop-open, .modal-panel-open, .action-popover, .sidebar-nav-btn.is-active, .view-skeleton-overlay.is-playing, .aviro-skel-bar {
+      .view-enter, .stagger-in, .toast-enter, .modal-backdrop-open, .modal-panel-open, .action-popover, .sidebar-nav-btn.is-active, .view-skeleton-overlay.is-playing, .aviro-skel-bar, .chart-bar-fill.animate-bar, .spotlight-progress-fill.animate-fill, .quota-ring-arc.animate-ring {
         animation: none !important;
       }
-      .interactive-card, .btn-press, .hero-cta, .accordion-body, .brand-grad-bar, .ring-progress, .app-header, .app-sidebar, #app-shell, #scroll-top-btn, #sidebar, .kpi-icon-tile, .sidebar-nav-btn, .sidebar-nav-icon, input, select, textarea {
+      .interactive-card, .btn-press, .hero-cta, .accordion-body, .brand-grad-bar, .ring-progress, .app-header, .app-sidebar, #app-shell, #scroll-top-btn, #sidebar, .kpi-icon-tile, .sidebar-nav-btn, .sidebar-nav-icon, .portal-pill-thumb, .spotlight-row, .chart-bar-fill, input, select, textarea {
         transition: none !important;
       }
       .view-skeleton-overlay { display: none !important; }
@@ -913,7 +985,8 @@
       border-color: transparent !important;
       box-shadow: none !important;
       backdrop-filter: none !important;
-      animation: navCutoutIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      transform-origin: right center;
+      animation: navCutoutIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     #app-shell[data-surface="dark"] .sidebar-nav-btn.is-active {
       color: color-mix(in srgb, var(--brand) 52%, #ffffff) !important;
@@ -935,17 +1008,17 @@
         content: "";
         position: absolute;
         right: 0;
-        width: 14px;
-        height: 14px;
+        width: 18px;
+        height: 18px;
         pointer-events: none;
       }
       #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active::before {
-        top: -14px;
-        background: radial-gradient(circle at 0 0, transparent 13.6px, var(--surface-bg) 14.3px);
+        top: -18px;
+        background: radial-gradient(circle at 0 0, transparent 17.5px, var(--surface-bg) 18.2px);
       }
       #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active::after {
-        bottom: -14px;
-        background: radial-gradient(circle at 0 100%, transparent 13.6px, var(--surface-bg) 14.3px);
+        bottom: -18px;
+        background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--surface-bg) 18.2px);
       }
     }
     .sidebar-nav-btn:not(.is-active):hover {
@@ -994,13 +1067,40 @@
     }
     /* Collapsible icon-only sidebar rail (more horizontal room for Compare Versions & tables) */
     #sidebar {
-      transition: transform 200ms ease, width 200ms cubic-bezier(0.22, 1, 0.36, 1), padding 200ms ease;
+      border-right: 0 !important;
+      padding-bottom: 1.25rem;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1), padding 220ms ease;
+    }
+    #sidebar::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none;
     }
     @media (min-width: 768px) {
       #sidebar.is-collapsed {
         width: 72px !important;
         padding-left: 0.6rem !important;
         padding-right: 0.6rem !important;
+        overflow: visible !important;
+      }
+      #sidebar.is-collapsed .sidebar-nav-btn[data-tooltip]:hover::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        left: calc(100% + 12px);
+        top: 50%;
+        transform: translateY(-50%);
+        white-space: nowrap;
+        padding: 0.35rem 0.65rem;
+        border-radius: 0.6rem;
+        font-size: 11px;
+        font-weight: 600;
+        color: #ffffff;
+        background: #0f172a;
+        box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.45);
+        pointer-events: none;
+        z-index: 60;
       }
       #sidebar.is-collapsed .sidebar-hide-collapsed,
       #sidebar.is-collapsed .sidebar-section-label {
@@ -1094,7 +1194,7 @@
         </div>
 
         <!-- Center: 3-Portal Switcher -->
-        <div id="portal-switcher" class="order-3 md:order-2 w-full md:w-auto grid grid-cols-3 md:flex items-center gap-1 p-1 rounded-full border border-[var(--surface-border)] bg-[var(--surface-muted)]/90 shadow-inner">
+        <div id="portal-switcher" class="relative order-3 md:order-2 w-full md:w-auto grid grid-cols-3 md:flex items-center gap-1 p-1 rounded-full border border-[var(--surface-border)] bg-[var(--surface-muted)]/90 shadow-inner">
           <!-- Rendered by JS -->
         </div>
 
@@ -1111,7 +1211,7 @@
       <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/40 z-30 md:hidden"></div>
 
       <!-- Sidebar -->
-      <aside id="sidebar" class="app-sidebar fixed md:sticky inset-y-0 md:inset-y-auto md:top-[var(--header-h,65px)] md:self-start md:h-[calc(100vh-var(--header-h,65px))] md:overflow-y-auto thin-scroll left-0 z-40 w-64 lg:w-[276px] shrink-0 border-r border-[var(--surface-border)] transform -translate-x-full invisible pointer-events-none md:translate-x-0 md:visible md:pointer-events-auto transition-transform duration-200 flex flex-col justify-between p-3.5 gap-3.5">
+      <aside id="sidebar" class="app-sidebar fixed md:sticky inset-y-0 md:inset-y-auto md:top-[var(--header-h,65px)] md:self-start md:h-[calc(100vh-var(--header-h,65px))] md:overflow-y-auto left-0 z-40 w-64 lg:w-[276px] shrink-0 transform -translate-x-full invisible pointer-events-none md:translate-x-0 md:visible md:pointer-events-auto transition-transform duration-200 flex flex-col justify-between p-3.5 gap-3.5">
         <div class="space-y-4">
           <div class="flex items-center justify-between md:hidden px-1 pt-1 text-white">
             <span class="font-semibold text-sm">Menu</span>
@@ -1138,7 +1238,7 @@
         </div>
 
         <div class="pt-3 mt-auto border-t border-white/15 shrink-0">
-          <button id="open-settings-btn" type="button" title="Settings — Colors, theme & accessibility" class="sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-transparent bg-white/10 text-white text-[13px] font-medium cursor-pointer">
+          <button id="open-settings-btn" type="button" data-tooltip="Settings" title="Settings — Colors, theme & accessibility" class="sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-transparent bg-white/10 text-white text-[13px] font-medium cursor-pointer">
             <span class="flex items-center gap-2.5 min-w-0">
               <span class="sidebar-nav-icon w-5 h-5 flex items-center justify-center shrink-0">
                 <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1154,7 +1254,7 @@
       </aside>
 
       <!-- Main Workspace -->
-      <main class="relative flex-1 min-w-0 p-4 md:p-6 space-y-6">
+      <main class="relative flex-1 min-w-0 p-4 md:p-6 md:-ml-px space-y-6">
         <div id="view-skeleton-overlay" class="view-skeleton-overlay" aria-hidden="true">
           <div class="max-w-6xl mx-auto space-y-5">
             <div class="aviro-skel-bar h-24 w-full"></div>
@@ -1805,6 +1905,7 @@
         ticketPauseReasonDraft: "",
 
         teamTab: "opened", // "opened" | "assigned" | "new"
+        overviewChartMode: "status", // "status" | "department"
         teamStatusFilter: "all", // "all" | "Not Started" | "In Progress" | "Paused" | "Done" | "overdue"
         teamDeptFilter: "all",
         teamSort: "newest",
@@ -3847,6 +3948,32 @@
         if (customBadge) customBadge.classList.toggle("hidden", matchedPreset);
       }
 
+      let lastPortalPillRect = null;
+
+      function positionPortalPillThumb(animate) {
+        const switcher = document.getElementById("portal-switcher");
+        if (!switcher) return;
+        const thumb = switcher.querySelector(".portal-pill-thumb");
+        const activeBtn = switcher.querySelector("[data-switch-portal].is-portal-active");
+        if (!thumb || !activeBtn) {
+          if (thumb) thumb.style.opacity = "0";
+          return;
+        }
+        const left = activeBtn.offsetLeft;
+        const width = activeBtn.offsetWidth;
+        thumb.style.opacity = "1";
+        if (animate && lastPortalPillRect) {
+          thumb.style.transition = "none";
+          thumb.style.width = lastPortalPillRect.width + "px";
+          thumb.style.transform = "translateX(" + lastPortalPillRect.left + "px)";
+          void thumb.offsetWidth;
+          thumb.style.transition = "";
+        }
+        thumb.style.width = width + "px";
+        thumb.style.transform = "translateX(" + left + "px)";
+        lastPortalPillRect = { left, width };
+      }
+
       function renderHeaderControls() {
         const portals = [
           {
@@ -3865,17 +3992,20 @@
             icon: '<svg class="w-3.5 h-3.5 shrink-0 hidden sm:inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>'
           }
         ];
-        document.getElementById("portal-switcher").innerHTML = portals.map((p) => {
-          const active = !state.showSettings && state.portal === p.id;
-          return (
-            '<button type="button" data-switch-portal="' + p.id + '" ' +
-            'class="btn-press w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ' +
-            (active ? "brand-grad-bg shadow-sm" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
-              p.icon +
-              '<span>' + escapeHtml(p.label) + '</span>' +
-            '</button>'
-          );
-        }).join("");
+        document.getElementById("portal-switcher").innerHTML =
+          '<span class="portal-pill-thumb brand-grad-bg shadow-sm" aria-hidden="true"></span>' +
+          portals.map((p) => {
+            const active = !state.showSettings && state.portal === p.id;
+            return (
+              '<button type="button" data-switch-portal="' + p.id + '" ' +
+              'class="relative z-10 btn-press w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer ' +
+              (active ? "is-portal-active text-white" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
+                p.icon +
+                '<span>' + escapeHtml(p.label) + '</span>' +
+              '</button>'
+            );
+          }).join("");
+        positionPortalPillThumb(true);
 
         const userSlot = document.getElementById("header-user-slot");
         if (userSlot) {
@@ -4266,7 +4396,7 @@
         if (sidebarEl) sidebarEl.classList.toggle("is-collapsed", !!state.sidebarCollapsed);
         const collapseBtn = document.getElementById("toggle-sidebar-collapse-btn");
         const collapseIcon = document.getElementById("sidebar-collapse-icon");
-        if (collapseBtn) collapseBtn.title = state.sidebarCollapsed ? "Expand menu" : "Collapse menu to icons";
+        if (collapseBtn) collapseBtn.title = state.sidebarCollapsed ? "Expand menu [B]" : "Collapse menu to icons [B]";
         if (collapseIcon) collapseIcon.style.transform = state.sidebarCollapsed ? "rotate(180deg)" : "";
 
         const navHeading = document.getElementById("sidebar-nav-heading");
@@ -4285,7 +4415,7 @@
           const badgeVal = String(item.badge);
           return (
             sectionHtml +
-            '<button type="button" data-subtab="' + item.id + '" title="' + escapeHtml(item.label + (badgeVal ? " (" + badgeVal + ")" : "")) + '" ' +
+            '<button type="button" data-subtab="' + item.id + '" data-tooltip="' + escapeHtml(item.label) + '" title="' + escapeHtml(item.label + (badgeVal ? " (" + badgeVal + ")" : "")) + '" ' +
             'class="sidebar-nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] font-medium border border-transparent cursor-pointer ' +
             (active ? "is-active font-semibold" : "text-white/90 hover:text-white") + '">' +
               '<span class="flex items-center gap-2.5 min-w-0">' +
@@ -4369,6 +4499,7 @@
       };
 
       let allowKpiStagger = true;
+      let animateOverviewBarsOnce = false;
 
       function renderKpiCard(opts) {
         const tag = opts.attrs ? "button" : "div";
@@ -4392,7 +4523,7 @@
               '<span class="w-6 h-6 flex items-center justify-center shrink-0 ' + iconTileCls + '">' + (KPI_ICONS[opts.icon] || KPI_ICONS.layers) + '</span>' +
             '</div>' +
             '<div class="mt-2">' +
-              '<div class="font-display text-2xl font-extrabold tabular-nums tracking-tight ' + valueCls + '">' + opts.value + '</div>' +
+              '<div class="font-display text-2xl font-extrabold tabular-nums tracking-tight ' + valueCls + '"' + (allowKpiStagger && typeof opts.value === "number" && opts.value > 0 ? ' data-countup="' + opts.value + '"' : "") + '>' + opts.value + '</div>' +
               subHtml +
             '</div>' +
           '</' + tag + '>'
@@ -4852,25 +4983,47 @@
 
         // Page 1: Tickets I Opened
         const myOpened = state.tickets.filter((t) => t.requester === state.currentStaff);
+        const myAssignedOpen = state.tickets.filter((t) => t.assignee === state.currentStaff && t.status !== "Done" && t.status !== "Scheduled");
+        const myPendingProofs = (state.proofs || []).filter((p) =>
+          p.status !== "Approved" &&
+          ((p.reviewers || []).includes(state.currentStaff) || p.designer === state.currentStaff)
+        );
+        const myScheduledCount = myOpened.filter((t) => t.status === "Scheduled").length;
         const notStartedCount = myOpened.filter((t) => t.status === "Not Started").length;
         const inProgressCount = myOpened.filter((t) => t.status === "In Progress").length;
         const completedCount = myOpened.filter((t) => t.status === "Done").length;
         const overdueCount = myOpened.filter((t) => isOverdue(t.due, t.status)).length;
 
+        const nowHour = new Date().getHours();
+        const greetingWord = nowHour < 12 ? "Good morning" : (nowHour < 17 ? "Good afternoon" : "Good evening");
+        const firstName = String(state.currentStaff || "there").split(/\s+/)[0];
+        const summaryParts = [];
+        if (myPendingProofs.length > 0) summaryParts.push(myPendingProofs.length + " proof" + (myPendingProofs.length === 1 ? "" : "s") + " waiting for review");
+        if (myAssignedOpen.length > 0) summaryParts.push(myAssignedOpen.length + " ticket" + (myAssignedOpen.length === 1 ? "" : "s") + " assigned to you");
+        if (myOpened.length > 0) summaryParts.push(myOpened.length + " request" + (myOpened.length === 1 ? "" : "s") + " you opened");
+        const heroSubtitle = summaryParts.length > 0
+          ? summaryParts.join(" · ") + "."
+          : "All caught up! Submit a new request or check organization activity below.";
+
         const heroHtml =
-          '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
-            '<div class="space-y-1">' +
-              '<div class="inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">My Requests</div>' +
-              '<h1 class="text-xl font-bold tracking-tight">Tickets I Opened — ' + escapeHtml(state.currentStaff) + '</h1>' +
-              '<p class="text-xs opacity-90 hero-sub">Requests you submitted to any department. Check Assigned to Me for tickets assigned to you.</p>' +
+          '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 ' + (allowKpiStagger ? "stagger-in" : "") + '" style="--stagger-i:0">' +
+            '<div class="space-y-1.5">' +
+              '<div class="inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full bg-white/20 border border-white/25 hero-pill font-medium">Oak Brook Hub · My Requests</div>' +
+              '<h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight">' + escapeHtml(greetingWord + ", " + firstName) + '!</h1>' +
+              '<p class="text-xs opacity-90 hero-sub">' + escapeHtml(heroSubtitle) + '</p>' +
             '</div>' +
-            '<button type="button" data-go-team-tab="new" class="hero-cta px-4 py-2.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm cursor-pointer shrink-0">+ Open New Ticket</button>' +
+            '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+              (myAssignedOpen.length > 0
+                ? '<button type="button" data-go-team-tab="assigned" class="btn-press px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/25 text-white cursor-pointer">Assigned (' + myAssignedOpen.length + ')</button>'
+                : "") +
+              '<button type="button" data-go-team-tab="new" class="hero-cta btn-press px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm cursor-pointer">+ Open New Ticket</button>' +
+            '</div>' +
           '</div>';
 
         const kpiCardsHtml =
           '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
             renderKpiCard({
-              i: 0,
+              i: 1,
               attrs: 'data-team-status-filter="Not Started"',
               active: state.teamStatusFilter === "Not Started",
               label: "Not Started",
@@ -4879,7 +5032,7 @@
               icon: "inbox"
             }) +
             renderKpiCard({
-              i: 1,
+              i: 2,
               attrs: 'data-team-status-filter="In Progress"',
               active: state.teamStatusFilter === "In Progress",
               label: "In Progress",
@@ -4888,7 +5041,7 @@
               icon: "bolt"
             }) +
             renderKpiCard({
-              i: 2,
+              i: 3,
               attrs: 'data-team-status-filter="Done"',
               active: state.teamStatusFilter === "Done",
               label: "Completed",
@@ -4897,7 +5050,7 @@
               icon: "check"
             }) +
             renderKpiCard({
-              i: 3,
+              i: 4,
               attrs: 'data-team-status-filter="overdue"',
               active: state.teamStatusFilter === "overdue",
               danger: overdueCount > 0,
@@ -4906,6 +5059,122 @@
               sub: overdueCount > 0 ? "Needs follow-up" : "All on schedule",
               icon: "alert"
             }) +
+          '</div>';
+
+        // Animated Bento Overview Strip (Code & Chill: Sylva bar chart + Foundra dark spotlight + Lucent radial ring)
+        const allHubTickets = state.tickets.filter((t) => t.status !== "Scheduled");
+        const hubDoneCount = allHubTickets.filter((t) => t.status === "Done").length;
+        const hubCompletionPct = allHubTickets.length ? Math.round((hubDoneCount / allHubTickets.length) * 100) : 0;
+        const chartMode = state.overviewChartMode === "department" ? "department" : "status";
+        const chartBars = chartMode === "department"
+          ? state.departments.map((d) => ({
+              label: d.name.replace("Information Technology", "IT").replace("Marketing and Sponsorships", "Marketing").replace("Corporate and Community Relations", "Community").replace("Graphic Designer", "Design").split(" ").slice(0, 2).join(" "),
+              fullLabel: d.name,
+              count: allHubTickets.filter((t) => t.deptId === d.id).length
+            })).sort((a, b) => b.count - a.count).slice(0, 6)
+          : [
+              { label: "Not Started", fullLabel: "Not Started", count: allHubTickets.filter((t) => t.status === "Not Started").length },
+              { label: "In Progress", fullLabel: "In Progress", count: allHubTickets.filter((t) => t.status === "In Progress").length },
+              { label: "Paused", fullLabel: "Paused / Waiting", count: allHubTickets.filter((t) => t.status === "Paused").length },
+              { label: "Completed", fullLabel: "Completed", count: hubDoneCount },
+              { label: "Scheduled", fullLabel: "Scheduled Pre-Tickets", count: state.tickets.filter((t) => t.status === "Scheduled").length }
+            ];
+        const maxBarVal = Math.max(1, ...chartBars.map((b) => b.count));
+        const avgBarVal = chartBars.length ? (chartBars.reduce((acc, b) => acc + b.count, 0) / chartBars.length) : 0;
+        const avgPct = Math.min(92, Math.max(10, Math.round((avgBarVal / maxBarVal) * 100)));
+        const peakBarVal = Math.max(...chartBars.map((b) => b.count));
+
+        const ringRadius = 26;
+        const ringCirc = 2 * Math.PI * ringRadius;
+        const ringOffset = ringCirc * (1 - hubCompletionPct / 100);
+
+        const shouldAnimateBars = allowKpiStagger || animateOverviewBarsOnce;
+        animateOverviewBarsOnce = false;
+        const overviewBentoHtml =
+          '<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">' +
+            // Left: Sylva-style growing bar chart with segmented control
+            '<div class="lg:col-span-2 rounded-2xl border card-kpi-grad p-5 flex flex-col justify-between gap-4 ' + (allowKpiStagger ? "stagger-in" : "") + '" style="--stagger-i:5">' +
+              '<div class="flex flex-wrap items-start justify-between gap-3">' +
+                '<div>' +
+                  '<div class="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">District Snapshot</div>' +
+                  '<h2 class="font-display text-base font-bold tracking-tight mt-0.5">Request Activity &amp; Momentum</h2>' +
+                  '<p class="text-[11px] text-[var(--ink-muted)] mt-0.5">' + allHubTickets.length + ' active hub tickets · ' + hubDoneCount + ' completed (' + hubCompletionPct + '%)</p>' +
+                '</div>' +
+                '<div class="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--surface-muted)] border border-[var(--surface-border)]">' +
+                  '<button type="button" data-overview-chart-mode="status" class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (chartMode === "status" ? "brand-grad-bg text-white shadow-xs" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">By Status</button>' +
+                  '<button type="button" data-overview-chart-mode="department" class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (chartMode === "department" ? "brand-grad-bg text-white shadow-xs" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">By Department</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="relative pt-6 pb-1 px-1">' +
+                '<div class="absolute left-0 right-0 border-t border-dashed border-[var(--surface-border)] pointer-events-none" style="bottom: calc(26px + ' + Math.round(avgPct * 1.18) + 'px);">' +
+                  '<span class="absolute right-0 -top-4 text-[10px] font-semibold text-[var(--ink-muted)] tabular-nums">avg ' + avgBarVal.toFixed(1) + '</span>' +
+                '</div>' +
+                '<div class="grid gap-3 items-end h-[156px]" style="grid-template-columns: repeat(' + chartBars.length + ', minmax(0, 1fr));">' +
+                  chartBars.map((b, idx) => {
+                    const barH = b.count === 0 ? 6 : Math.max(14, Math.round((b.count / maxBarVal) * 118));
+                    const isPeak = b.count === peakBarVal && b.count > 0;
+                    const barStyle = isPeak
+                      ? "background: linear-gradient(180deg, var(--brand) 0%, var(--brand-2) 100%); box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--brand) 65%, transparent);"
+                      : "background: color-mix(in srgb, var(--brand) 22%, var(--surface-muted));";
+                    return (
+                      '<div class="flex flex-col items-center justify-end gap-1.5 h-full group" title="' + escapeHtml(b.fullLabel + ": " + b.count + " ticket" + (b.count === 1 ? "" : "s")) + '">' +
+                        '<span class="text-[11px] font-bold tabular-nums ' + (isPeak ? "text-[var(--brand)]" : "text-[var(--ink-muted)] group-hover:text-[var(--ink)]") + ' transition-colors">' + b.count + '</span>' +
+                        '<div class="w-full max-w-[52px] rounded-t-xl rounded-b-md chart-bar-fill ' + (shouldAnimateBars ? "animate-bar" : "") + ' group-hover:brightness-110" style="height:' + barH + 'px; --bar-i:' + idx + '; ' + barStyle + '"></div>' +
+                        '<span class="text-[10px] font-semibold text-[var(--ink-muted)] truncate w-full text-center">' + escapeHtml(b.label) + '</span>' +
+                      '</div>'
+                    );
+                  }).join("") +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            // Right: Foundra-style high-contrast spotlight card + Lucent SVG radial ring
+            '<div class="rounded-2xl border spotlight-card-dark p-5 flex flex-col justify-between gap-4 ' + (allowKpiStagger ? "stagger-in" : "") + '" style="--stagger-i:6">' +
+              '<div class="flex items-start justify-between gap-3">' +
+                '<div>' +
+                  '<div class="text-[10px] font-bold uppercase tracking-widest text-white/70">Action Center</div>' +
+                  '<h2 class="font-display text-base font-bold tracking-tight text-white mt-0.5">Needs Your Attention</h2>' +
+                '</div>' +
+                '<div class="relative w-[62px] h-[62px] shrink-0 flex items-center justify-center" title="District completion rate">' +
+                  '<svg class="w-[62px] h-[62px] -rotate-90" viewBox="0 0 64 64">' +
+                    '<circle cx="32" cy="32" r="' + ringRadius + '" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="5"/>' +
+                    '<circle cx="32" cy="32" r="' + ringRadius + '" fill="none" stroke="#6ee7b7" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + ringCirc.toFixed(2) + '" stroke-dashoffset="' + ringOffset.toFixed(2) + '" class="quota-ring-arc ' + (allowKpiStagger ? "animate-ring" : "") + '" style="--ring-c:' + ringCirc.toFixed(2) + '; --ring-target:' + ringOffset.toFixed(2) + ';"/>' +
+                  '</svg>' +
+                  '<span class="absolute text-xs font-extrabold text-white tabular-nums">' + hubCompletionPct + '%</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="space-y-2">' +
+                '<button type="button" data-go-team-tab="proofs" class="spotlight-row w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left cursor-pointer">' +
+                  '<div class="min-w-0">' +
+                    '<div class="text-xs font-bold text-white truncate">Proofs to Review</div>' +
+                    '<div class="text-[11px] text-white/70">' + myPendingProofs.length + ' awaiting feedback</div>' +
+                  '</div>' +
+                  '<span class="text-xs font-bold text-emerald-300 shrink-0">' + (myPendingProofs.length > 0 ? "Review →" : "Open →") + '</span>' +
+                '</button>' +
+                '<button type="button" data-go-team-tab="assigned" class="spotlight-row w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left cursor-pointer">' +
+                  '<div class="min-w-0">' +
+                    '<div class="text-xs font-bold text-white truncate">Assigned to You</div>' +
+                    '<div class="text-[11px] text-white/70">' + myAssignedOpen.length + ' open ticket' + (myAssignedOpen.length === 1 ? "" : "s") + '</div>' +
+                  '</div>' +
+                  '<span class="text-xs font-bold text-emerald-300 shrink-0">View →</span>' +
+                '</button>' +
+                '<button type="button" data-team-status-filter="Scheduled" class="spotlight-row w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left cursor-pointer">' +
+                  '<div class="min-w-0">' +
+                    '<div class="text-xs font-bold text-white truncate">Scheduled Pre-Tickets</div>' +
+                    '<div class="text-[11px] text-white/70">' + myScheduledCount + ' upcoming queued</div>' +
+                  '</div>' +
+                  '<span class="text-xs font-bold text-emerald-300 shrink-0">Filter →</span>' +
+                '</button>' +
+              '</div>' +
+              '<div class="space-y-1.5 pt-1">' +
+                '<div class="flex items-center justify-between text-[11px] text-white/75">' +
+                  '<span>Hub Resolution Rate</span>' +
+                  '<span class="font-bold text-white tabular-nums">' + hubDoneCount + ' / ' + allHubTickets.length + '</span>' +
+                '</div>' +
+                '<div class="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">' +
+                  '<div class="h-full rounded-full bg-gradient-to-r from-emerald-300 to-teal-200 spotlight-progress-fill ' + (allowKpiStagger ? "animate-fill" : "") + '" style="width:' + hubCompletionPct + '%;"></div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
           '</div>';
 
         const bannerHtml = state.lastSubmittedBanner
@@ -4961,10 +5230,24 @@
         const visibleTickets = sortByKey(filteredTickets, state.teamSort);
         const openedPage = paginateList(visibleTickets, "opened");
 
+        const hasActiveOpenedFilters = state.teamStatusFilter !== "all" || state.teamDeptFilter !== "all" || String(state.teamOpenedSearch || "").trim().length > 0;
         const openedBodyHtml = state.ticketViewMode === "table"
           ? renderTicketsTable(openedPage.pageItems, { showDept: true, showRequester: false, showAssignee: true, showActions: false, emptyText: "No tickets match your selected filters." })
           : (openedPage.pageItems.length === 0
-            ? '<div class="rounded-2xl border card-grad p-8 text-center text-xs text-[var(--ink-muted)]">No tickets match your selected filters.</div>'
+            ? '<div class="rounded-2xl border card-kpi-grad p-8 text-center flex flex-col items-center gap-3">' +
+                '<div class="w-11 h-11 rounded-2xl flex items-center justify-center brand-soft border border-[var(--brand-border)]">' +
+                  '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5v2"/><path d="M15 11v2"/><path d="M15 17v2"/><path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>' +
+                '</div>' +
+                '<div class="space-y-1">' +
+                  '<div class="text-sm font-bold text-[var(--ink)]">' + (hasActiveOpenedFilters ? "No tickets match your selected filters" : "You haven't opened any tickets yet") + '</div>' +
+                  '<p class="text-xs text-[var(--ink-muted)] max-w-md">' + (hasActiveOpenedFilters ? "Try clearing your filters or search to view all of your submitted requests." : "Need support from IT, Facilities, Parks, or Marketing? Submit a request or jump into items assigned to you.") + '</p>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center justify-center gap-2 pt-1">' +
+                  (hasActiveOpenedFilters ? '<button type="button" data-clear-team-filters="true" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Clear Filters</button>' : "") +
+                  '<button type="button" data-go-team-tab="new" class="btn-press brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-xs cursor-pointer">+ Open New Ticket</button>' +
+                  (myAssignedOpen.length > 0 ? '<button type="button" data-go-team-tab="assigned" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Assigned to Me (' + myAssignedOpen.length + ') →</button>' : "") +
+                '</div>' +
+              '</div>'
             : '<div class="space-y-3">' + openedPage.pageItems.map((t, idx) => {
               const dept = getDept(t.deptId);
               const proj = t.projectId ? getProject(t.projectId) : null;
@@ -5037,6 +5320,7 @@
           '<div class="space-y-5">' +
             heroHtml +
             kpiCardsHtml +
+            overviewBentoHtml +
             bannerHtml +
             '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)]/75 px-3.5 py-2.5 shadow-xs">' +
               '<div class="flex flex-wrap items-center gap-1.5">' + filterPills + '</div>' +
@@ -9682,13 +9966,30 @@
           container.classList.remove("view-enter");
           void container.offsetWidth;
           container.classList.add("view-enter");
+          const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           const skelOverlay = document.getElementById("view-skeleton-overlay");
-          if (skelOverlay && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          if (skelOverlay && !reduceMotion) {
             const innerSkel = skelOverlay.firstElementChild;
             if (innerSkel) innerSkel.className = (useFullWidth ? "max-w-none" : "max-w-6xl") + " mx-auto space-y-5";
             skelOverlay.classList.remove("is-playing");
             void skelOverlay.offsetWidth;
             skelOverlay.classList.add("is-playing");
+          }
+          if (!reduceMotion) {
+            container.querySelectorAll("[data-countup]").forEach((el) => {
+              const target = Number(el.getAttribute("data-countup")) || 0;
+              if (target <= 0) return;
+              const start = performance.now();
+              const dur = 420;
+              el.textContent = "0";
+              const tick = (now) => {
+                const p = Math.min(1, (now - start) / dur);
+                const eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = String(Math.round(target * eased));
+                if (p < 1) window.requestAnimationFrame(tick);
+              };
+              window.requestAnimationFrame(tick);
+            });
           }
           if (window.scrollY > 0) {
             window.scrollTo({ top: 0, behavior: "smooth" });
@@ -11990,6 +12291,26 @@
             }
           });
         }
+
+        document.querySelectorAll("[data-overview-chart-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const nextMode = btn.getAttribute("data-overview-chart-mode");
+            if (nextMode === state.overviewChartMode) return;
+            state.overviewChartMode = nextMode;
+            animateOverviewBarsOnce = true;
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-clear-team-filters]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.teamStatusFilter = "all";
+            state.teamDeptFilter = "all";
+            state.teamOpenedSearch = "";
+            resetTicketPage("opened");
+            render();
+          });
+        });
 
         document.querySelectorAll("[data-team-status-filter]").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -15006,6 +15327,15 @@
             renderHeaderControls();
           }
           closeModal();
+          return;
+        }
+        const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+        const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable);
+        if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "b" || e.key === "B")) {
+          e.preventDefault();
+          state.sidebarCollapsed = !state.sidebarCollapsed;
+          try { window.localStorage.setItem(STORAGE_SIDEBAR_KEY, state.sidebarCollapsed ? "1" : "0"); } catch (err) {}
+          render();
         }
       });
 
@@ -15044,6 +15374,7 @@
         closeCustomSelectPopover(false);
         closeAllActionMenus();
         updateHeaderHeight();
+        positionPortalPillThumb(false);
       });
       if (typeof ResizeObserver !== "undefined" && appHeaderEl) {
         new ResizeObserver(updateHeaderHeight).observe(appHeaderEl);
