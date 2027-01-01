@@ -428,8 +428,8 @@
       to { opacity: 1; transform: none; }
     }
     @keyframes navCutoutIn {
-      from { opacity: 0.78; transform: scaleX(0.965); }
-      to { opacity: 1; transform: scaleX(1); }
+      from { opacity: 0.72; }
+      to { opacity: 1; }
     }
     @keyframes barGrowUp {
       from { transform: scaleY(0); opacity: 0.45; }
@@ -985,8 +985,8 @@
       border-color: transparent !important;
       box-shadow: none !important;
       backdrop-filter: none !important;
-      transform-origin: right center;
-      animation: navCutoutIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      transform: none !important;
+      animation: navCutoutIn 180ms ease both;
     }
     #app-shell[data-surface="dark"] .sidebar-nav-btn.is-active {
       color: color-mix(in srgb, var(--brand) 52%, #ffffff) !important;
@@ -997,34 +997,58 @@
       }
     }
     @media (min-width: 768px) {
+      #sidebar:not(.is-collapsed) {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+      #sidebar:not(.is-collapsed) .sidebar-workspace-pill,
+      #sidebar:not(.is-collapsed) #sidebar-context-card,
+      #sidebar:not(.is-collapsed) .sidebar-section-label {
+        margin-left: 0.875rem;
+        margin-right: 0.875rem;
+      }
+      #sidebar:not(.is-collapsed) .sidebar-nav-btn {
+        margin-left: 0.875rem;
+        margin-right: 0.875rem;
+        width: calc(100% - 1.75rem);
+      }
       #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active {
-        margin-right: -0.875rem;
-        width: calc(100% + 0.875rem);
+        margin-left: 0.875rem;
+        margin-right: 0 !important;
+        width: calc(100% - 0.875rem) !important;
         padding-right: 1.5rem;
         border-radius: 9999px 0 0 9999px !important;
+        box-shadow: 2px 0 0 0 var(--surface-bg) !important;
       }
       #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active::before,
       #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active::after {
         content: "";
         position: absolute;
         right: 0;
-        width: 18px;
-        height: 18px;
+        width: 20px;
+        height: 20px;
+        background-color: var(--surface-bg);
+        box-shadow: 2px 0 0 0 var(--surface-bg);
         pointer-events: none;
+        -webkit-mask-size: 20px 20px;
+        mask-size: 20px 20px;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
       }
       #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active::before {
         top: -18px;
-        background: radial-gradient(circle at 0 0, transparent 17.5px, var(--surface-bg) 18.2px);
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M20 0 A18 18 0 0 1 2 18 L0 18 L0 20 L20 20 Z' fill='%23000'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M20 0 A18 18 0 0 1 2 18 L0 18 L0 20 L20 20 Z' fill='%23000'/%3E%3C/svg%3E");
       }
       #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active::after {
         bottom: -18px;
-        background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--surface-bg) 18.2px);
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 2 A18 18 0 0 1 20 20 L20 0 L0 0 L0 2 Z' fill='%23000'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 2 A18 18 0 0 1 20 20 L20 0 L0 0 L0 2 Z' fill='%23000'/%3E%3C/svg%3E");
       }
     }
     .sidebar-nav-btn:not(.is-active):hover {
-      background-color: rgba(255, 255, 255, 0.12);
+      background-color: rgba(255, 255, 255, 0.13);
       color: #ffffff;
-      transform: translateX(3px);
     }
     .sidebar-nav-icon {
       background: transparent !important;
@@ -1254,7 +1278,7 @@
       </aside>
 
       <!-- Main Workspace -->
-      <main class="relative flex-1 min-w-0 p-4 md:p-6 md:-ml-px space-y-6">
+      <main class="relative flex-1 min-w-0 p-4 md:p-6 space-y-6">
         <div id="view-skeleton-overlay" class="view-skeleton-overlay" aria-hidden="true">
           <div class="max-w-6xl mx-auto space-y-5">
             <div class="aviro-skel-bar h-24 w-full"></div>
@@ -4152,7 +4176,7 @@
               id: "new",
               section: "My Requests",
               label: "Open New Ticket",
-              badge: "+",
+              badge: "",
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>'
             }
           ];
@@ -4215,7 +4239,7 @@
               id: "invite",
               section: "Department",
               label: "Invite Team Member",
-              badge: pendingDeptInvites > 0 ? pendingDeptInvites : "+",
+              badge: pendingDeptInvites > 0 ? pendingDeptInvites : "",
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="17" y1="11" x2="23" y2="11"/></svg>'
             },
             {
@@ -4306,7 +4330,7 @@
               id: "invite",
               section: "Organization",
               label: "Invite & Access",
-              badge: pendingAllInvites > 0 ? pendingAllInvites : "+",
+              badge: pendingAllInvites > 0 ? pendingAllInvites : "",
               icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="17" y1="11" x2="23" y2="11"/></svg>'
             },
             {
@@ -4412,7 +4436,7 @@
             sectionHtml = '<div class="sidebar-section-label' + (prevSection ? ' mt-2.5' : '') + '">' + escapeHtml(item.section) + '</div>';
             prevSection = item.section;
           }
-          const badgeVal = String(item.badge);
+          const badgeVal = item.badge === "" || item.badge === null || item.badge === undefined ? "" : String(item.badge);
           return (
             sectionHtml +
             '<button type="button" data-subtab="' + item.id + '" data-tooltip="' + escapeHtml(item.label) + '" title="' + escapeHtml(item.label + (badgeVal ? " (" + badgeVal + ")" : "")) + '" ' +
@@ -4422,7 +4446,7 @@
                 '<span class="sidebar-nav-icon w-5 h-5 flex items-center justify-center shrink-0">' + item.icon + '</span>' +
                 '<span class="sidebar-hide-collapsed truncate">' + escapeHtml(item.label) + '</span>' +
               '</span>' +
-              '<span class="sidebar-badge text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ' + (active ? "brand-grad-bg text-white shadow-xs" : "bg-white/16 text-white") + '">' + escapeHtml(item.badge) + '</span>' +
+              (badgeVal ? '<span class="sidebar-badge inline-flex items-center justify-center min-w-[24px] h-6 px-2 text-[11px] leading-none font-bold rounded-full tabular-nums shrink-0 ' + (active ? "brand-grad-bg text-white shadow-xs" : "bg-white/16 text-white") + '">' + escapeHtml(badgeVal) + '</span>' : "") +
             '</button>'
           );
         }).join("");
