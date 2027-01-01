@@ -41,6 +41,7 @@
       --surface-border: color-mix(in srgb, var(--brand) 10%, #e5e9f2);
       --ink: #0f172a;
       --ink-muted: #64748b;
+      transition: background-color 260ms ease, color 200ms ease, border-color 220ms ease;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -64,6 +65,7 @@
       --surface-border: color-mix(in srgb, var(--brand) 10%, #e5e9f2);
       --ink: #0f172a;
       --ink-muted: #64748b;
+      transition: background-color 260ms ease, color 200ms ease, border-color 220ms ease;
     }
 
     #app-shell[data-surface="dark"] {
@@ -355,7 +357,8 @@
         color-mix(in srgb, var(--brand-2) 78%, #0f172a) 100%
       );
       border-right-color: transparent !important;
-      box-shadow: 4px 0 24px -14px color-mix(in srgb, var(--brand) 55%, rgba(15, 23, 42, 0.35));
+      box-shadow: 2px 0 18px -14px color-mix(in srgb, var(--brand) 45%, rgba(15, 23, 42, 0.25));
+      transition: background-color 260ms ease, border-color 220ms ease, box-shadow 220ms ease;
     }
     #app-shell[data-surface="dark"] .app-sidebar {
       background: linear-gradient(
@@ -363,7 +366,7 @@
         color-mix(in srgb, var(--brand) 44%, #090e1c) 0%,
         color-mix(in srgb, var(--brand-2) 32%, #070b14) 100%
       );
-      border-right-color: rgba(255, 255, 255, 0.06) !important;
+      border-right-color: transparent !important;
     }
     @media (prefers-color-scheme: dark) {
       #app-shell[data-surface="auto"] .app-sidebar {
@@ -372,7 +375,7 @@
           color-mix(in srgb, var(--brand) 44%, #090e1c) 0%,
           color-mix(in srgb, var(--brand-2) 32%, #070b14) 100%
         );
-        border-right-color: rgba(255, 255, 255, 0.06) !important;
+        border-right-color: transparent !important;
       }
     }
     .org-drag-handle {
@@ -399,12 +402,15 @@
       transform: scale(1.005);
     }
     .interactive-card {
-      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease, background-color 260ms ease, color 200ms ease;
     }
     .interactive-card:hover {
       transform: translateY(-2px);
       box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.16);
       border-color: color-mix(in srgb, var(--brand) 36%, var(--surface-border));
+    }
+    .interactive-card:hover .kpi-icon-tile {
+      transform: scale(1.08);
     }
     .btn-press {
       transition: transform 140ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, filter 160ms ease;
@@ -414,19 +420,62 @@
     }
 
     @keyframes viewFadeSlide {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(10px) scale(0.996); }
       to { opacity: 1; transform: none; }
     }
     @keyframes kpiRise {
-      from { opacity: 0.92; transform: translateY(4px); }
+      from { opacity: 0.9; transform: translateY(6px); }
       to { opacity: 1; transform: none; }
     }
+    @keyframes navCutoutIn {
+      from { opacity: 0.72; transform: translateX(-6px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes aviroShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @keyframes skeletonVeilFade {
+      0% { opacity: 0.92; }
+      55% { opacity: 0.68; }
+      100% { opacity: 0; visibility: hidden; }
+    }
     .view-enter {
-      animation: viewFadeSlide 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: viewFadeSlide 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .stagger-in {
-      animation: kpiRise 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: calc(min(var(--stagger-i, 0), 6) * 20ms);
+      animation: kpiRise 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(min(var(--stagger-i, 0), 6) * 24ms);
+    }
+    .view-skeleton-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      padding: 1rem 1rem 0;
+    }
+    @media (min-width: 768px) {
+      .view-skeleton-overlay {
+        padding: 1.5rem 1.5rem 0;
+      }
+    }
+    .view-skeleton-overlay.is-playing {
+      animation: skeletonVeilFade 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .aviro-skel-bar {
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--surface-card) 86%, var(--surface-muted)) 25%,
+        color-mix(in srgb, var(--brand) 9%, var(--surface-card)) 50%,
+        color-mix(in srgb, var(--surface-card) 86%, var(--surface-muted)) 75%
+      );
+      background-size: 220% 100%;
+      animation: aviroShimmer 900ms linear infinite;
+      border-radius: 1rem;
+      border: 1px solid color-mix(in srgb, var(--surface-border) 55%, transparent);
+      box-shadow: 0 4px 14px -8px rgba(15, 23, 42, 0.08);
     }
 
     .accordion-body {
@@ -709,30 +758,55 @@
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .view-enter, .stagger-in, .toast-enter, .modal-backdrop-open, .modal-panel-open, .action-popover {
+      .view-enter, .stagger-in, .toast-enter, .modal-backdrop-open, .modal-panel-open, .action-popover, .sidebar-nav-btn.is-active, .view-skeleton-overlay.is-playing, .aviro-skel-bar {
         animation: none !important;
       }
-      .interactive-card, .btn-press, .hero-cta, .accordion-body, .brand-grad-bar, .ring-progress, .app-header, #scroll-top-btn, #sidebar, input, select, textarea {
+      .interactive-card, .btn-press, .hero-cta, .accordion-body, .brand-grad-bar, .ring-progress, .app-header, .app-sidebar, #app-shell, #scroll-top-btn, #sidebar, .kpi-icon-tile, .sidebar-nav-btn, .sidebar-nav-icon, input, select, textarea {
         transition: none !important;
       }
+      .view-skeleton-overlay { display: none !important; }
     }
 
-    /* Floating pure white KPI cards with circular pastel icons (Musicale style) */
+    /* Floating pure white KPI cards with clean unboxed outline icons (Aviro style) */
     .card-kpi-grad {
       background: var(--surface-card);
       border-color: color-mix(in srgb, var(--surface-border) 55%, transparent);
       box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.04), 0 10px 26px -14px rgba(15, 23, 42, 0.11);
     }
     .kpi-icon-tile {
-      border-radius: 9999px !important;
-      background: color-mix(in srgb, var(--brand) 13%, var(--surface-card));
+      background: transparent !important;
       color: var(--brand);
-      border: 1px solid color-mix(in srgb, var(--brand) 16%, transparent);
+      border: none !important;
+      box-shadow: none !important;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
+    }
+    .kpi-icon-tile svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    .kpi-icon-tile.kpi-icon-danger {
+      color: #e11d48 !important;
+    }
+    #app-shell[data-surface="dark"] .kpi-icon-tile.kpi-icon-danger {
+      color: #fda4af !important;
+    }
+    @media (prefers-color-scheme: dark) {
+      #app-shell[data-surface="auto"] .kpi-icon-tile.kpi-icon-danger {
+        color: #fda4af !important;
+      }
+    }
+    #app-shell[data-surface="dark"] .card-kpi-grad .kpi-icon-tile {
+      color: color-mix(in srgb, var(--brand) 52%, #ffffff);
+    }
+    @media (prefers-color-scheme: dark) {
+      #app-shell[data-surface="auto"] .card-kpi-grad .kpi-icon-tile {
+        color: color-mix(in srgb, var(--brand) 52%, #ffffff);
+      }
     }
     #app-shell[data-card-style="bold"] .card-kpi-grad .kpi-icon-tile {
-      background: rgba(255, 255, 255, 0.2);
+      background: transparent !important;
       color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.28);
+      border: none !important;
     }
     #app-shell[data-card-style="bold"] .card-kpi-grad,
     #app-shell[data-card-style="bold"] .card-dept-bold {
@@ -819,37 +893,87 @@
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
     }
 
-    /* Beautified sidebar navigation on rich colored sidebar (Musicale/Dashy style) */
+    /* Beautified sidebar navigation with unboxed outline icons & Aviro connected cutout active tab */
     .sidebar-workspace-pill {
       background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.16);
       color: #ffffff;
       backdrop-filter: blur(8px);
     }
     .sidebar-nav-btn {
       position: relative;
-      overflow: hidden;
-      transition: background-color 160ms ease, color 160ms ease, transform 150ms ease, box-shadow 160ms ease, border-color 160ms ease;
+      z-index: 0;
+      overflow: visible;
+      transition: background-color 200ms ease, color 180ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
     }
     .sidebar-nav-btn.is-active {
-      background: rgba(255, 255, 255, 0.22) !important;
-      color: #ffffff !important;
-      border-color: rgba(255, 255, 255, 0.28) !important;
-      box-shadow: inset 3px 0 0 #ffffff, 0 8px 20px -10px rgba(15, 23, 42, 0.42);
-      backdrop-filter: blur(6px);
+      z-index: 2;
+      background: var(--surface-bg) !important;
+      color: var(--brand) !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      animation: navCutoutIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #app-shell[data-surface="dark"] .sidebar-nav-btn.is-active {
+      color: color-mix(in srgb, var(--brand) 52%, #ffffff) !important;
+    }
+    @media (prefers-color-scheme: dark) {
+      #app-shell[data-surface="auto"] .sidebar-nav-btn.is-active {
+        color: color-mix(in srgb, var(--brand) 52%, #ffffff) !important;
+      }
+    }
+    @media (min-width: 768px) {
+      #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active {
+        margin-right: -0.875rem;
+        width: calc(100% + 0.875rem);
+        padding-right: 1.5rem;
+        border-radius: 9999px 0 0 9999px !important;
+      }
+      #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active::before,
+      #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        width: 14px;
+        height: 14px;
+        pointer-events: none;
+      }
+      #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active::before {
+        top: -14px;
+        background: radial-gradient(circle at 0 0, transparent 13.6px, var(--surface-bg) 14.3px);
+      }
+      #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active::after {
+        bottom: -14px;
+        background: radial-gradient(circle at 0 100%, transparent 13.6px, var(--surface-bg) 14.3px);
+      }
     }
     .sidebar-nav-btn:not(.is-active):hover {
       background-color: rgba(255, 255, 255, 0.12);
       color: #ffffff;
-      transform: translateX(2px);
+      transform: translateX(3px);
     }
     .sidebar-nav-icon {
-      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      color: currentColor;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease;
+    }
+    .sidebar-nav-icon svg {
+      width: 1.15rem;
+      height: 1.15rem;
     }
     .sidebar-nav-btn:not(.is-active):hover .sidebar-nav-icon {
+      transform: scale(1.1);
       color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.32);
-      background-color: rgba(255, 255, 255, 0.18);
+    }
+    .sidebar-nav-btn.is-active .sidebar-nav-icon {
+      color: inherit;
+    }
+    .sidebar-nav-btn.is-active .sidebar-settings-meta {
+      color: var(--ink-muted);
+      opacity: 1 !important;
     }
     .sidebar-section-label {
       display: flex;
@@ -889,9 +1013,16 @@
       }
       #sidebar.is-collapsed .sidebar-nav-btn {
         justify-content: center;
-        padding-left: 0.35rem;
-        padding-right: 0.35rem;
+        width: 44px;
+        height: 44px;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 0;
+        border-radius: 14px !important;
         overflow: visible;
+      }
+      #sidebar.is-collapsed .sidebar-nav-btn:not(.is-active):hover {
+        transform: translateY(-1px);
       }
       #sidebar.is-collapsed .sidebar-badge {
         position: absolute;
@@ -1007,14 +1138,14 @@
         </div>
 
         <div class="pt-3 mt-auto border-t border-white/15 shrink-0">
-          <button id="open-settings-btn" type="button" title="Settings — Colors, theme & accessibility" class="sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-white/20 bg-white/12 text-white text-[13px] font-medium cursor-pointer backdrop-blur-sm">
+          <button id="open-settings-btn" type="button" title="Settings — Colors, theme & accessibility" class="sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-transparent bg-white/10 text-white text-[13px] font-medium cursor-pointer">
             <span class="flex items-center gap-2.5 min-w-0">
-              <span class="sidebar-nav-icon w-7 h-7 rounded-lg border border-white/20 bg-white/15 text-white flex items-center justify-center shrink-0">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span class="sidebar-nav-icon w-5 h-5 flex items-center justify-center shrink-0">
+                <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               </span>
               <span class="sidebar-hide-collapsed min-w-0 text-left leading-tight">
                 <span class="block font-semibold truncate">Settings</span>
-                <span class="block text-[10px] opacity-75 truncate">Colors &amp; theme</span>
+                <span class="sidebar-settings-meta block text-[10px] opacity-75 truncate">Colors &amp; theme</span>
               </span>
             </span>
             <span class="sidebar-hide-collapsed w-3.5 h-3.5 rounded-full border border-white/50 brand-grad-bg shadow-xs shrink-0"></span>
@@ -1023,7 +1154,19 @@
       </aside>
 
       <!-- Main Workspace -->
-      <main class="flex-1 min-w-0 p-4 md:p-6 space-y-6">
+      <main class="relative flex-1 min-w-0 p-4 md:p-6 space-y-6">
+        <div id="view-skeleton-overlay" class="view-skeleton-overlay" aria-hidden="true">
+          <div class="max-w-6xl mx-auto space-y-5">
+            <div class="aviro-skel-bar h-24 w-full"></div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="aviro-skel-bar h-24"></div>
+              <div class="aviro-skel-bar h-24"></div>
+              <div class="aviro-skel-bar h-24"></div>
+              <div class="aviro-skel-bar h-24"></div>
+            </div>
+            <div class="aviro-skel-bar h-44 w-full"></div>
+          </div>
+        </div>
         <div id="view-container" class="max-w-6xl mx-auto space-y-6">
           <!-- Active Portal View rendered by JS -->
         </div>
@@ -3819,13 +3962,11 @@
         if (settingsBtn) {
           const activeSettings = !!state.showSettings;
           settingsBtn.className = activeSettings
-            ? "sidebar-nav-btn is-active btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-white/30 bg-white/22 text-white shadow-md text-[13px] font-semibold cursor-pointer backdrop-blur-sm"
-            : "sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-white/20 bg-white/12 text-white/95 text-[13px] font-medium cursor-pointer backdrop-blur-sm";
+            ? "sidebar-nav-btn is-active btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-[13px] font-semibold cursor-pointer"
+            : "sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-transparent bg-white/10 text-white/95 text-[13px] font-medium cursor-pointer";
           const iconWrap = settingsBtn.querySelector(".sidebar-nav-icon");
           if (iconWrap) {
-            iconWrap.className = activeSettings
-              ? "sidebar-nav-icon w-7 h-7 rounded-lg bg-white/25 border border-white/30 text-white flex items-center justify-center shrink-0"
-              : "sidebar-nav-icon w-7 h-7 rounded-lg border border-white/20 bg-white/15 text-white flex items-center justify-center shrink-0";
+            iconWrap.className = "sidebar-nav-icon w-5 h-5 flex items-center justify-center shrink-0";
           }
         }
       }
@@ -4145,13 +4286,13 @@
           return (
             sectionHtml +
             '<button type="button" data-subtab="' + item.id + '" title="' + escapeHtml(item.label + (badgeVal ? " (" + badgeVal + ")" : "")) + '" ' +
-            'class="sidebar-nav-btn w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-[13px] font-medium border border-transparent cursor-pointer ' +
-            (active ? "is-active font-semibold" : "text-white/85 hover:text-white") + '">' +
+            'class="sidebar-nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] font-medium border border-transparent cursor-pointer ' +
+            (active ? "is-active font-semibold" : "text-white/90 hover:text-white") + '">' +
               '<span class="flex items-center gap-2.5 min-w-0">' +
-                '<span class="sidebar-nav-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ' + (active ? "bg-white/25 text-white border border-white/25" : "bg-white/10 text-white/90 border border-white/10") + '">' + item.icon + '</span>' +
+                '<span class="sidebar-nav-icon w-5 h-5 flex items-center justify-center shrink-0">' + item.icon + '</span>' +
                 '<span class="sidebar-hide-collapsed truncate">' + escapeHtml(item.label) + '</span>' +
               '</span>' +
-              '<span class="sidebar-badge text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ' + (active ? "bg-white text-slate-900 shadow-xs" : "bg-white/15 text-white border border-white/15") + '">' + escapeHtml(item.badge) + '</span>' +
+              '<span class="sidebar-badge text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ' + (active ? "brand-grad-bg text-white shadow-xs" : "bg-white/16 text-white") + '">' + escapeHtml(item.badge) + '</span>' +
             '</button>'
           );
         }).join("");
@@ -4236,7 +4377,7 @@
         const cardSurface = isOverdueCard ? "card-overdue-grad" : "card-kpi-grad";
         const ringCls = opts.active ? (isOverdueCard ? " ring-2 ring-rose-500" : " ring-2 ring-[var(--brand)]") : "";
         const iconTileCls = isOverdueCard
-          ? "bg-rose-500/15 text-rose-600 border border-rose-500/30"
+          ? "kpi-icon-tile kpi-icon-danger"
           : "kpi-icon-tile";
         const labelCls = isOverdueCard ? "text-rose-600 font-semibold" : "text-[var(--ink-muted)] kpi-muted font-medium";
         const valueCls = isOverdueCard ? "text-rose-600" : "";
@@ -4248,7 +4389,7 @@
           '<' + tag + typeAttr + (allowKpiStagger ? ' style="--stagger-i:' + (opts.i || 0) + '"' : "") + ' class="interactive-card ' + (opts.attrs ? "btn-press text-left cursor-pointer " : "") + animCls + 'rounded-2xl border ' + cardSurface + ' p-4 shadow-sm flex flex-col justify-between' + ringCls + '">' +
             '<div class="flex items-start justify-between gap-2">' +
               '<span class="text-xs leading-snug ' + labelCls + '">' + opts.label + '</span>' +
-              '<span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ' + iconTileCls + '">' + (KPI_ICONS[opts.icon] || KPI_ICONS.layers) + '</span>' +
+              '<span class="w-6 h-6 flex items-center justify-center shrink-0 ' + iconTileCls + '">' + (KPI_ICONS[opts.icon] || KPI_ICONS.layers) + '</span>' +
             '</div>' +
             '<div class="mt-2">' +
               '<div class="font-display text-2xl font-extrabold tabular-nums tracking-tight ' + valueCls + '">' + opts.value + '</div>' +
@@ -9541,6 +9682,14 @@
           container.classList.remove("view-enter");
           void container.offsetWidth;
           container.classList.add("view-enter");
+          const skelOverlay = document.getElementById("view-skeleton-overlay");
+          if (skelOverlay && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            const innerSkel = skelOverlay.firstElementChild;
+            if (innerSkel) innerSkel.className = (useFullWidth ? "max-w-none" : "max-w-6xl") + " mx-auto space-y-5";
+            skelOverlay.classList.remove("is-playing");
+            void skelOverlay.offsetWidth;
+            skelOverlay.classList.add("is-playing");
+          }
           if (window.scrollY > 0) {
             window.scrollTo({ top: 0, behavior: "smooth" });
           }
