@@ -3761,12 +3761,77 @@
       }
 
       function getActiveActorRole() {
-        if (state.portal === "team") return "Requester";
+        if (state.portal === "team") {
+          const prof = getStaffProfile(state.currentStaff);
+          if (state.currentStaff === state.org.executiveName) return "Admin";
+          return (prof && prof.role) || "Team";
+        }
         if (state.portal === "manager") {
           const m = getActiveManagerMember();
           return (m && (m.isHead ? "Lead Manager" : m.accessLevel)) || "Manager";
         }
         return "Admin";
+      }
+
+      function getActiveAccessInfo() {
+        const role = getActiveActorRole();
+        const isAdmin = role === "Admin" || role === "Executive";
+        const isManager = isAdmin || role === "Lead Manager" || role === "Manager" || role === "Supervisor";
+        const label = isAdmin ? "Admin" : (isManager ? role : "Team");
+        const summary = isAdmin
+          ? "Full Access (All 3 portals)"
+          : (isManager ? "My Requests + Department" : "My Requests only");
+        return {
+          role: label,
+          canTeam: true,
+          canManager: isManager,
+          canAdmin: isAdmin,
+          summary
+        };
+      }
+
+      function canAccessPortal(portalId, accessInfo) {
+        const info = accessInfo || getActiveAccessInfo();
+        if (portalId === "team") return true;
+        if (portalId === "manager") return !!info.canManager;
+        if (portalId === "admin") return !!info.canAdmin;
+        return true;
+      }
+
+      function getPortalRequiredRoleLabel(portalId) {
+        if (portalId === "manager") return "Supervisor, Manager, or Lead Manager";
+        if (portalId === "admin") return "Admin";
+        return "Team";
+      }
+
+      function renderAccessScopeChipsHtml(accessInfo) {
+        const info = accessInfo || getActiveAccessInfo();
+        const lockMini = '<svg class="w-2.5 h-2.5 shrink-0 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+        const checkMini = '<svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+        const items = [
+          { label: "Requests", ok: true },
+          { label: "Department", ok: info.canManager },
+          { label: "Org", ok: info.canAdmin }
+        ];
+        return (
+          '<div class="pt-2 border-t border-[var(--surface-border)] space-y-1.5">' +
+            '<div class="flex items-center justify-between gap-2 text-[10px]">' +
+              '<span class="font-semibold uppercase tracking-wide text-[var(--ink-muted)]">Access Level</span>' +
+              '<span class="font-bold text-[var(--ink)]">' + escapeHtml(info.role) + '</span>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-1">' +
+              items.map((it) =>
+                '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold border ' +
+                (it.ok
+                  ? "brand-soft"
+                  : "border-[var(--surface-border)] bg-[var(--surface-muted)]/60 text-[var(--ink-muted)] opacity-75") + '">' +
+                  (it.ok ? checkMini : lockMini) +
+                  '<span>' + escapeHtml(it.label) + '</span>' +
+                '</span>'
+              ).join("") +
+            '</div>' +
+          '</div>'
+        );
       }
 
       function getVisibleTicketComments(tk) {
@@ -4288,15 +4353,30 @@
             icon: '<svg class="w-3.5 h-3.5 shrink-0 hidden sm:inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>'
           }
         ];
+        const accessInfo = getActiveAccessInfo();
+        const isDemoClean = !!state.cleanDemoMode;
+        const lockIconSvg = '<svg class="w-3 h-3 shrink-0 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
         document.getElementById("portal-switcher").innerHTML =
           '<span class="portal-pill-thumb brand-grad-bg shadow-sm" aria-hidden="true"></span>' +
           portals.map((p) => {
             const active = !state.showSettings && state.portal === p.id;
+            const allowed = canAccessPortal(p.id, accessInfo);
+            const lockedInDemo = isDemoClean && !allowed;
+            const reqLabel = getPortalRequiredRoleLabel(p.id);
+            const tip = allowed
+              ? p.label + " — Allowed for " + accessInfo.role + " access"
+              : (lockedInDemo
+                  ? p.label + " — Locked for " + accessInfo.role + " (requires " + reqLabel + " access)"
+                  : p.label + " — Requires " + reqLabel + " access (unlocked in preview mode)");
             return (
               '<button type="button" data-switch-portal="' + p.id + '" ' +
-              'class="relative z-10 btn-press w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer ' +
-              (active ? "is-portal-active text-[var(--brand-fg)]" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
-                p.icon +
+              (lockedInDemo ? 'data-locked-portal="true" aria-disabled="true" ' : '') +
+              'title="' + escapeHtml(tip) + '" ' +
+              'class="relative z-10 btn-press w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors duration-200 ' +
+              (lockedInDemo
+                ? "opacity-55 hover:opacity-85 text-[var(--ink-muted)] cursor-not-allowed"
+                : (active ? "is-portal-active text-[var(--brand-fg)] cursor-pointer" : "text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer")) + '">' +
+                (lockedInDemo ? lockIconSvg : p.icon) +
                 '<span>' + escapeHtml(p.label) + '</span>' +
               '</button>'
             );
@@ -4387,14 +4467,20 @@
                   ? '<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[var(--surface-card)] tabular-nums">' + (unreadNotifs > 9 ? "9+" : unreadNotifs) + '</span>'
                   : '') +
               '</button>' +
-              '<div title="' + escapeHtml(activeUser + " (" + userSub + ")") + '" class="inline-flex items-center sm:gap-2 p-1 sm:pl-1.5 sm:pr-3 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 shadow-xs sm:max-w-[235px] transition-colors hover:border-[var(--brand-border)] shrink-0">' +
+              '<div title="' + escapeHtml(activeUser + " · " + accessInfo.role + " (" + accessInfo.summary + ")") + '" class="inline-flex items-center sm:gap-2 p-1 sm:pl-1.5 sm:pr-3 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 shadow-xs sm:max-w-[265px] transition-colors hover:border-[var(--brand-border)] shrink-0">' +
                 '<span class="relative w-7 h-7 rounded-full brand-grad-bg text-white flex items-center justify-center text-[11px] font-bold shrink-0 shadow-xs">' +
                   escapeHtml(userInitials) +
                   '<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--surface-card)]" aria-hidden="true"></span>' +
                 '</span>' +
                 '<span class="hidden sm:block min-w-0 leading-tight">' +
-                  '<span class="block text-xs font-semibold text-[var(--ink)] truncate">' + escapeHtml(activeUser) + '</span>' +
-                  '<span class="hidden md:block text-[10px] font-medium text-[var(--ink-muted)] truncate">' + escapeHtml(userSub) + '</span>' +
+                  '<span class="flex items-center gap-1.5 min-w-0">' +
+                    '<span class="text-xs font-semibold text-[var(--ink)] truncate">' + escapeHtml(activeUser) + '</span>' +
+                    '<span class="hidden lg:inline-flex items-center gap-0.5 px-1.5 py-px rounded-md text-[9px] font-bold brand-soft border shrink-0 whitespace-nowrap">' +
+                      (isDemoClean ? '<svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' : "") +
+                      escapeHtml(accessInfo.role) +
+                    '</span>' +
+                  '</span>' +
+                  '<span class="hidden md:block text-[10px] font-medium text-[var(--ink-muted)] truncate">' + escapeHtml(isDemoClean ? accessInfo.summary : userSub) + '</span>' +
                 '</span>' +
               '</div>' +
               bellPopoverHtml +
@@ -4500,6 +4586,7 @@
                     '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span title="' + escapeHtml(activeProfile.deptName) + '" class="font-medium text-[var(--ink-muted)] text-right truncate">' + escapeHtml(activeProfile.deptName) + '</span></div>' +
                   '</div>'
                 : '<p class="pt-2.5 border-t border-[var(--surface-border)] text-xs text-[var(--ink-muted)] leading-snug">Submit requests to any department and check status updates here.</p>') +
+              renderAccessScopeChipsHtml(getActiveAccessInfo()) +
               '<div class="preview-only-block pt-2 border-t border-[var(--surface-border)] space-y-1">' +
                 '<div class="flex items-center justify-between gap-2">' +
                   '<label for="staff-user-select" class="text-[10px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">Switch Staff</label>' +
@@ -4614,6 +4701,7 @@
                 '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Department</span><span title="' + escapeHtml(dept.name) + '" class="font-medium text-[var(--ink-muted)] text-right truncate">' + escapeHtml(dept.name) + '</span></div>' +
                 '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Team size</span><span class="font-semibold text-[var(--ink)] text-right">' + dept.roster.length + ' member' + (dept.roster.length === 1 ? "" : "s") + '</span></div>' +
               '</div>' +
+              renderAccessScopeChipsHtml(getActiveAccessInfo()) +
               '<div class="preview-only-block pt-2 border-t border-[var(--surface-border)] space-y-1">' +
                 '<div class="flex items-center justify-between gap-2">' +
                   '<label for="manager-dept-select" class="text-[10px] font-semibold uppercase tracking-wide text-[var(--ink-muted)]">Switch Manager</label>' +
@@ -4728,8 +4816,8 @@
               '</div>' +
               '<div class="pt-2.5 border-t border-[var(--surface-border)] space-y-1.5 text-xs">' +
                 '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Title</span><span class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(state.org.executiveTitle) + '</span></div>' +
-                '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Access</span><span class="font-semibold text-[var(--ink)] text-right">Full Access</span></div>' +
               '</div>' +
+              renderAccessScopeChipsHtml(getActiveAccessInfo()) +
             '</div>';
         }
 
@@ -5063,8 +5151,8 @@
       function buildQuickSearchItems() {
         const items = [
           { type: "Action", title: "Open New Ticket", sub: "Submit a new request to any department", keywords: "new ticket create request", run: () => { state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; state.portal = "team"; state.teamTab = "new"; render(); } },
-          { type: "View", title: "Manager Overview Dashboard", sub: "Tickets %, Completion Circles, Donut & Team Workload", keywords: "manager overview dashboard circles donut", run: () => { state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; state.portal = "manager"; state.managerTab = "overview"; render(); } },
-          { type: "View", title: "Executive Project Overview", sub: "Organization percentages & department comparison", keywords: "organization admin executive overview rollup", run: () => { state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; state.portal = "admin"; state.adminTab = "rollup"; render(); } },
+          { type: "View", title: "Manager Overview Dashboard", sub: "Tickets %, Completion Circles, Donut & Team Workload", keywords: "manager overview dashboard circles donut", run: () => { if (state.cleanDemoMode && !canAccessPortal("manager")) { showToast("Access Restricted", "Manager Overview requires " + getPortalRequiredRoleLabel("manager") + " access.", "warning"); return; } state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; state.portal = "manager"; state.managerTab = "overview"; render(); } },
+          { type: "View", title: "Executive Project Overview", sub: "Organization percentages & department comparison", keywords: "organization admin executive overview rollup", run: () => { if (state.cleanDemoMode && !canAccessPortal("admin")) { showToast("Access Restricted", "Organization Overview requires Admin access.", "warning"); return; } state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; state.portal = "admin"; state.adminTab = "rollup"; render(); } },
           { type: "View", title: "Schedule Calendar", sub: "View tickets, proofs, and project deadlines by date", keywords: "calendar schedule due dates timeline", run: () => { state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; if (state.portal === "team") state.teamTab = "schedule"; else if (state.portal === "manager") state.managerTab = "schedule"; else state.adminTab = "schedule"; render(); } },
           { type: "View", title: "Settings — Colors & ADA", sub: "Theme colors, display mode, fonts & contrast", keywords: "settings theme dark mode color ada font", run: () => { state.activeTicketId = null; state.activeProofId = null; state.showSettings = true; render(); } }
         ];
@@ -16633,7 +16721,13 @@
           state.cleanDemoMode = !state.cleanDemoMode;
           document.documentElement.classList.toggle("is-clean-demo", state.cleanDemoMode);
           try { window.localStorage.setItem(STORAGE_CLEAN_DEMO_KEY, state.cleanDemoMode ? "1" : "0"); } catch (err) {}
-          showToast(state.cleanDemoMode ? "Presentation Mode ON" : "Presentation Mode OFF", state.cleanDemoMode ? "Temporary Preview Only switchers hidden for demos." : "Preview Only switchers are visible again.");
+          const infoNow = getActiveAccessInfo();
+          showToast(
+            state.cleanDemoMode ? "Presentation Mode ON" : "Presentation Mode OFF",
+            state.cleanDemoMode
+              ? "Showing " + infoNow.role + " access (" + infoNow.summary + "). Restricted portals are locked."
+              : "Preview Only switchers restored and all portals unlocked."
+          );
           renderHeaderControls();
           return;
         }
@@ -16718,6 +16812,17 @@
       document.getElementById("portal-switcher").addEventListener("click", (e) => {
         const btn = e.target.closest("[data-switch-portal]");
         if (!btn) return;
+        const targetPortal = btn.getAttribute("data-switch-portal");
+        if (state.cleanDemoMode && !canAccessPortal(targetPortal)) {
+          const infoNow = getActiveAccessInfo();
+          const portalName = targetPortal === "manager" ? "Department" : "Organization";
+          showToast(
+            "Access Restricted",
+            "Current access (" + infoNow.role + ") cannot open " + portalName + ". Requires " + getPortalRequiredRoleLabel(targetPortal) + " access.",
+            "warning"
+          );
+          return;
+        }
         headerBellOpen = false;
         if (state.showSettings) {
           discardUnsavedSettings();
@@ -16726,7 +16831,7 @@
         state.activeTicketId = null;
         state.activeProofId = null;
         state.ticketPauseComposerOpen = false;
-        state.portal = btn.getAttribute("data-switch-portal");
+        state.portal = targetPortal;
         closeMobileSidebar();
         render();
       });
