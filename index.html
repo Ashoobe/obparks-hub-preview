@@ -420,11 +420,11 @@
     }
 
     @keyframes viewFadeSlide {
-      from { opacity: 0; transform: translateY(14px) scale(0.992); }
+      from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: none; }
     }
     @keyframes kpiRise {
-      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: none; }
     }
     @keyframes navCutoutIn {
@@ -432,7 +432,7 @@
       to { opacity: 1; }
     }
     @keyframes barGrowUp {
-      from { transform: scaleY(0); opacity: 0.45; }
+      from { transform: scaleY(0); opacity: 0.35; }
       to { transform: scaleY(1); opacity: 1; }
     }
     @keyframes barFillX {
@@ -448,37 +448,36 @@
       100% { background-position: -200% 0; }
     }
     @keyframes skeletonVeilFade {
-      0% { opacity: 0.88; }
-      55% { opacity: 0.5; }
+      0% { opacity: 0; visibility: hidden; }
       100% { opacity: 0; visibility: hidden; }
     }
     .view-enter {
-      animation: viewFadeSlide 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: viewFadeSlide 580ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
     .stagger-in {
-      animation: kpiRise 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: calc(min(var(--stagger-i, 0), 7) * 48ms);
+      animation: kpiRise 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(min(var(--stagger-i, 0), 7) * 85ms);
     }
     .chart-bar-fill {
       transform-origin: bottom center;
-      transition: height 420ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, filter 160ms ease;
+      transition: height 620ms cubic-bezier(0.16, 1, 0.3, 1), background-color 280ms ease, filter 200ms ease;
     }
     .chart-bar-fill.animate-bar {
-      animation: barGrowUp 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: calc(var(--bar-i, 0) * 58ms + 110ms);
+      animation: barGrowUp 960ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--bar-i, 0) * 95ms + 180ms);
     }
     .spotlight-progress-fill {
       transform-origin: left center;
-      transition: width 460ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 680ms cubic-bezier(0.16, 1, 0.3, 1);
     }
     .spotlight-progress-fill.animate-fill {
-      animation: barFillX 680ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+      animation: barFillX 1150ms cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
     }
     .quota-ring-arc {
-      transition: stroke-dashoffset 600ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: stroke-dashoffset 820ms cubic-bezier(0.16, 1, 0.3, 1);
     }
     .quota-ring-arc.animate-ring {
-      animation: ringSweepIn 780ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+      animation: ringSweepIn 1250ms cubic-bezier(0.16, 1, 0.3, 1) 220ms both;
     }
     .spotlight-card-dark {
       background: linear-gradient(
@@ -519,7 +518,7 @@
       border-radius: 9999px;
       z-index: 0;
       pointer-events: none;
-      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1), width 460ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .view-skeleton-overlay {
       position: absolute;
@@ -989,7 +988,7 @@
       box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.34) !important;
       backdrop-filter: none !important;
       transform: none !important;
-      animation: navCutoutIn 180ms ease both;
+      animation: navCutoutIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     #app-shell[data-surface="dark"] .sidebar-nav-btn.is-active {
       background: color-mix(in srgb, var(--brand) 28%, var(--surface-card)) !important;
@@ -5070,8 +5069,8 @@
         animateOverviewBarsOnce = false;
         const overviewBentoHtml =
           '<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">' +
-            // Left: Sylva-style growing bar chart with segmented control
-            '<div class="lg:col-span-2 rounded-2xl border card-kpi-grad p-5 flex flex-col justify-between gap-4 ' + (allowKpiStagger ? "stagger-in" : "") + '" style="--stagger-i:5">' +
+            // Left: Sylva-style growing bar chart with segmented control (always uses card-grad for ADA contrast in Bold mode!)
+            '<div class="lg:col-span-2 rounded-2xl border card-grad p-5 flex flex-col justify-between gap-4 ' + (allowKpiStagger ? "stagger-in" : "") + '" style="--stagger-i:5">' +
               '<div class="flex flex-wrap items-start justify-between gap-3">' +
                 '<div>' +
                   '<div class="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">District Snapshot</div>' +
@@ -5166,9 +5165,9 @@
                 '</div>' +
               '</div>' +
               '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
-                '<button type="button" data-open-ticket="' + escapeHtml(state.lastSubmittedBanner.reqId) + '" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">View Ticket Details</button>' +
-                '<button type="button" data-jump-dept="' + state.lastSubmittedBanner.deptId + '" class="brand-grad-bg px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">Open ' + escapeHtml(state.lastSubmittedBanner.deptName) + ' Dashboard →</button>' +
-                '<button type="button" id="dismiss-submitted-banner-btn" aria-label="Dismiss banner" class="px-2.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-bold cursor-pointer">×</button>' +
+                '<button type="button" data-open-ticket="' + escapeHtml(state.lastSubmittedBanner.reqId) + '" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[var(--ink)] text-xs font-semibold cursor-pointer">View Ticket Details</button>' +
+                '<button type="button" data-jump-dept="' + state.lastSubmittedBanner.deptId + '" class="' + (state.cardStyle === "bold" ? "bg-white text-slate-900 hover:bg-white/90" : "brand-grad-bg") + ' px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer">Open ' + escapeHtml(state.lastSubmittedBanner.deptName) + ' Dashboard →</button>' +
+                '<button type="button" id="dismiss-submitted-banner-btn" aria-label="Dismiss banner" class="px-2.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[var(--ink)] text-xs font-bold cursor-pointer">×</button>' +
               '</div>' +
             '</div>'
           : "";
@@ -5212,7 +5211,7 @@
         const openedBodyHtml = state.ticketViewMode === "table"
           ? renderTicketsTable(openedPage.pageItems, { showDept: true, showRequester: false, showAssignee: true, showActions: false, emptyText: "No tickets match your selected filters." })
           : (openedPage.pageItems.length === 0
-            ? '<div class="rounded-2xl border card-kpi-grad p-8 text-center flex flex-col items-center gap-3">' +
+            ? '<div class="rounded-2xl border card-grad p-8 text-center flex flex-col items-center gap-3">' +
                 '<div class="w-11 h-11 rounded-2xl flex items-center justify-center brand-soft border border-[var(--brand-border)]">' +
                   '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5v2"/><path d="M15 11v2"/><path d="M15 17v2"/><path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z"/></svg>' +
                 '</div>' +
@@ -5221,9 +5220,9 @@
                   '<p class="text-xs text-[var(--ink-muted)] max-w-md">' + (hasActiveOpenedFilters ? "Try clearing your filters or search to view all of your submitted requests." : "Need support from IT, Facilities, Parks, or Marketing? Submit a request or jump into items assigned to you.") + '</p>' +
                 '</div>' +
                 '<div class="flex flex-wrap items-center justify-center gap-2 pt-1">' +
-                  (hasActiveOpenedFilters ? '<button type="button" data-clear-team-filters="true" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Clear Filters</button>' : "") +
+                  (hasActiveOpenedFilters ? '<button type="button" data-clear-team-filters="true" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[var(--ink)] text-xs font-semibold cursor-pointer">Clear Filters</button>' : "") +
                   '<button type="button" data-go-team-tab="new" class="btn-press brand-grad-bg px-4 py-2 rounded-xl text-xs font-semibold shadow-xs cursor-pointer">+ Open New Ticket</button>' +
-                  (myAssignedOpen.length > 0 ? '<button type="button" data-go-team-tab="assigned" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">Assigned to Me (' + myAssignedOpen.length + ') →</button>' : "") +
+                  (myAssignedOpen.length > 0 ? '<button type="button" data-go-team-tab="assigned" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-[var(--ink)] text-xs font-semibold cursor-pointer">Assigned to Me (' + myAssignedOpen.length + ') →</button>' : "") +
                 '</div>' +
               '</div>'
             : '<div class="space-y-3">' + openedPage.pageItems.map((t, idx) => {
@@ -9945,24 +9944,16 @@
           void container.offsetWidth;
           container.classList.add("view-enter");
           const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          const skelOverlay = document.getElementById("view-skeleton-overlay");
-          if (skelOverlay && !reduceMotion) {
-            const innerSkel = skelOverlay.firstElementChild;
-            if (innerSkel) innerSkel.className = (useFullWidth ? "max-w-none" : "max-w-6xl") + " mx-auto space-y-5";
-            skelOverlay.classList.remove("is-playing");
-            void skelOverlay.offsetWidth;
-            skelOverlay.classList.add("is-playing");
-          }
           if (!reduceMotion) {
             container.querySelectorAll("[data-countup]").forEach((el) => {
               const target = Number(el.getAttribute("data-countup")) || 0;
               if (target <= 0) return;
               const start = performance.now();
-              const dur = 420;
+              const dur = 900;
               el.textContent = "0";
               const tick = (now) => {
                 const p = Math.min(1, (now - start) / dur);
-                const eased = 1 - Math.pow(1 - p, 3);
+                const eased = 1 - Math.pow(1 - p, 4);
                 el.textContent = String(Math.round(target * eased));
                 if (p < 1) window.requestAnimationFrame(tick);
               };
