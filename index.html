@@ -483,21 +483,23 @@
     .spotlight-card-dark {
       background: linear-gradient(
         145deg,
-        color-mix(in srgb, var(--brand) 62%, #071b14) 0%,
-        color-mix(in srgb, var(--brand-2) 48%, #07191a) 62%,
-        #07171a 100%
+        color-mix(in srgb, var(--brand) 82%, #0f172a) 0%,
+        color-mix(in srgb, var(--brand-2) 72%, #0f172a) 100%
       );
       color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.14);
-      box-shadow: 0 18px 36px -18px color-mix(in srgb, var(--brand) 65%, rgba(15, 23, 42, 0.55));
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 36px -18px color-mix(in srgb, var(--brand) 65%, rgba(15, 23, 42, 0.45));
     }
     #app-shell[data-surface="dark"] .spotlight-card-dark {
       background: linear-gradient(
         145deg,
-        color-mix(in srgb, var(--brand) 36%, #0b1623) 0%,
-        color-mix(in srgb, var(--brand-2) 26%, #09131d) 100%
+        color-mix(in srgb, var(--brand) 42%, #0b1220) 0%,
+        color-mix(in srgb, var(--brand-2) 32%, #0b1220) 100%
       );
-      border-color: color-mix(in srgb, var(--brand) 42%, rgba(255, 255, 255, 0.14));
+      border-color: color-mix(in srgb, var(--brand) 48%, rgba(255, 255, 255, 0.14));
+    }
+    .spotlight-progress-accent {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.96), color-mix(in srgb, var(--brand-2) 28%, #ffffff));
     }
     .spotlight-row {
       background: rgba(255, 255, 255, 0.08);
@@ -980,74 +982,30 @@
     }
     .sidebar-nav-btn.is-active {
       z-index: 2;
-      background: var(--surface-bg) !important;
+      background: var(--surface-card) !important;
       color: var(--brand) !important;
       border-color: transparent !important;
-      box-shadow: none !important;
+      border-radius: 14px !important;
+      box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.34) !important;
       backdrop-filter: none !important;
       transform: none !important;
       animation: navCutoutIn 180ms ease both;
     }
     #app-shell[data-surface="dark"] .sidebar-nav-btn.is-active {
-      color: color-mix(in srgb, var(--brand) 52%, #ffffff) !important;
+      background: color-mix(in srgb, var(--brand) 28%, var(--surface-card)) !important;
+      color: #ffffff !important;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 55%, rgba(255, 255, 255, 0.25)), 0 8px 20px -10px rgba(0, 0, 0, 0.48) !important;
     }
     @media (prefers-color-scheme: dark) {
       #app-shell[data-surface="auto"] .sidebar-nav-btn.is-active {
-        color: color-mix(in srgb, var(--brand) 52%, #ffffff) !important;
-      }
-    }
-    @media (min-width: 768px) {
-      #sidebar:not(.is-collapsed) {
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-      }
-      #sidebar:not(.is-collapsed) .sidebar-workspace-pill,
-      #sidebar:not(.is-collapsed) #sidebar-context-card,
-      #sidebar:not(.is-collapsed) .sidebar-section-label {
-        margin-left: 0.875rem;
-        margin-right: 0.875rem;
-      }
-      #sidebar:not(.is-collapsed) .sidebar-nav-btn {
-        margin-left: 0.875rem;
-        margin-right: 0.875rem;
-        width: calc(100% - 1.75rem);
-      }
-      #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active {
-        margin-left: 0.875rem;
-        margin-right: 0 !important;
-        width: calc(100% - 0.875rem) !important;
-        padding-right: 1.5rem;
-        border-radius: 9999px 0 0 9999px !important;
-        box-shadow: 2px 0 0 0 var(--surface-bg) !important;
-      }
-      #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active::before,
-      #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active::after {
-        content: "";
-        position: absolute;
-        right: 0;
-        width: 20px;
-        height: 20px;
-        background-color: var(--surface-bg);
-        box-shadow: 2px 0 0 0 var(--surface-bg);
-        pointer-events: none;
-        -webkit-mask-size: 20px 20px;
-        mask-size: 20px 20px;
-        -webkit-mask-repeat: no-repeat;
-        mask-repeat: no-repeat;
-      }
-      #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active::before {
-        top: -18px;
-        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M20 0 A18 18 0 0 1 2 18 L0 18 L0 20 L20 20 Z' fill='%23000'/%3E%3C/svg%3E");
-        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M20 0 A18 18 0 0 1 2 18 L0 18 L0 20 L20 20 Z' fill='%23000'/%3E%3C/svg%3E");
-      }
-      #sidebar:not(.is-collapsed) .sidebar-nav-btn.is-active::after {
-        bottom: -18px;
-        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 2 A18 18 0 0 1 20 20 L20 0 L0 0 L0 2 Z' fill='%23000'/%3E%3C/svg%3E");
-        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 2 A18 18 0 0 1 20 20 L20 0 L0 0 L0 2 Z' fill='%23000'/%3E%3C/svg%3E");
+        background: color-mix(in srgb, var(--brand) 28%, var(--surface-card)) !important;
+        color: #ffffff !important;
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 55%, rgba(255, 255, 255, 0.25)), 0 8px 20px -10px rgba(0, 0, 0, 0.48) !important;
       }
     }
     .sidebar-nav-btn:not(.is-active):hover {
-      background-color: rgba(255, 255, 255, 0.13);
+      background-color: rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
       color: #ffffff;
     }
     .sidebar-nav-icon {
@@ -5160,8 +5118,8 @@
                 '</div>' +
                 '<div class="relative w-[62px] h-[62px] shrink-0 flex items-center justify-center" title="District completion rate">' +
                   '<svg class="w-[62px] h-[62px] -rotate-90" viewBox="0 0 64 64">' +
-                    '<circle cx="32" cy="32" r="' + ringRadius + '" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="5"/>' +
-                    '<circle cx="32" cy="32" r="' + ringRadius + '" fill="none" stroke="#6ee7b7" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + ringCirc.toFixed(2) + '" stroke-dashoffset="' + ringOffset.toFixed(2) + '" class="quota-ring-arc ' + (allowKpiStagger ? "animate-ring" : "") + '" style="--ring-c:' + ringCirc.toFixed(2) + '; --ring-target:' + ringOffset.toFixed(2) + ';"/>' +
+                    '<circle cx="32" cy="32" r="' + ringRadius + '" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5"/>' +
+                    '<circle cx="32" cy="32" r="' + ringRadius + '" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + ringCirc.toFixed(2) + '" stroke-dashoffset="' + ringOffset.toFixed(2) + '" class="quota-ring-arc ' + (allowKpiStagger ? "animate-ring" : "") + '" style="--ring-c:' + ringCirc.toFixed(2) + '; --ring-target:' + ringOffset.toFixed(2) + ';"/>' +
                   '</svg>' +
                   '<span class="absolute text-xs font-extrabold text-white tabular-nums">' + hubCompletionPct + '%</span>' +
                 '</div>' +
@@ -5170,32 +5128,32 @@
                 '<button type="button" data-go-team-tab="proofs" class="spotlight-row w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left cursor-pointer">' +
                   '<div class="min-w-0">' +
                     '<div class="text-xs font-bold text-white truncate">Proofs to Review</div>' +
-                    '<div class="text-[11px] text-white/70">' + myPendingProofs.length + ' awaiting feedback</div>' +
+                    '<div class="text-[11px] text-white/75">' + myPendingProofs.length + ' awaiting feedback</div>' +
                   '</div>' +
-                  '<span class="text-xs font-bold text-emerald-300 shrink-0">' + (myPendingProofs.length > 0 ? "Review →" : "Open →") + '</span>' +
+                  '<span class="text-xs font-bold text-white shrink-0">' + (myPendingProofs.length > 0 ? "Review →" : "Open →") + '</span>' +
                 '</button>' +
                 '<button type="button" data-go-team-tab="assigned" class="spotlight-row w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left cursor-pointer">' +
                   '<div class="min-w-0">' +
                     '<div class="text-xs font-bold text-white truncate">Assigned to You</div>' +
-                    '<div class="text-[11px] text-white/70">' + myAssignedOpen.length + ' open ticket' + (myAssignedOpen.length === 1 ? "" : "s") + '</div>' +
+                    '<div class="text-[11px] text-white/75">' + myAssignedOpen.length + ' open ticket' + (myAssignedOpen.length === 1 ? "" : "s") + '</div>' +
                   '</div>' +
-                  '<span class="text-xs font-bold text-emerald-300 shrink-0">View →</span>' +
+                  '<span class="text-xs font-bold text-white shrink-0">View →</span>' +
                 '</button>' +
                 '<button type="button" data-team-status-filter="Scheduled" class="spotlight-row w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left cursor-pointer">' +
                   '<div class="min-w-0">' +
                     '<div class="text-xs font-bold text-white truncate">Scheduled Pre-Tickets</div>' +
-                    '<div class="text-[11px] text-white/70">' + myScheduledCount + ' upcoming queued</div>' +
+                    '<div class="text-[11px] text-white/75">' + myScheduledCount + ' upcoming queued</div>' +
                   '</div>' +
-                  '<span class="text-xs font-bold text-emerald-300 shrink-0">Filter →</span>' +
+                  '<span class="text-xs font-bold text-white shrink-0">Filter →</span>' +
                 '</button>' +
               '</div>' +
               '<div class="space-y-1.5 pt-1">' +
-                '<div class="flex items-center justify-between text-[11px] text-white/75">' +
+                '<div class="flex items-center justify-between text-[11px] text-white/80">' +
                   '<span>Hub Resolution Rate</span>' +
                   '<span class="font-bold text-white tabular-nums">' + hubDoneCount + ' / ' + allHubTickets.length + '</span>' +
                 '</div>' +
-                '<div class="h-1.5 w-full rounded-full bg-white/15 overflow-hidden">' +
-                  '<div class="h-full rounded-full bg-gradient-to-r from-emerald-300 to-teal-200 spotlight-progress-fill ' + (allowKpiStagger ? "animate-fill" : "") + '" style="width:' + hubCompletionPct + '%;"></div>' +
+                '<div class="h-1.5 w-full rounded-full bg-white/20 overflow-hidden">' +
+                  '<div class="h-full rounded-full spotlight-progress-accent spotlight-progress-fill ' + (allowKpiStagger ? "animate-fill" : "") + '" style="width:' + hubCompletionPct + '%;"></div>' +
                 '</div>' +
               '</div>' +
             '</div>' +
