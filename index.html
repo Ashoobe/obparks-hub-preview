@@ -2048,6 +2048,7 @@
 
         managerTab: "overview", // "overview" | "tickets" | "team" | "invite" | "projects" | "overdue"
         managerOverviewScope: "dept", // "dept" | "district"
+        managerOverviewChart: "donut", // "donut" | "bars"
         managerProjectView: "dept_tasks", // "dept_tasks" | "led_projects"
         managerLedProjectId: "",
         inviteSubTab: "send", // "send" | "pending"
@@ -6179,6 +6180,130 @@
           const mgrRingC = 2 * Math.PI * mgrRingR;
           const mgrRingOffset = mgrRingC * (1 - combinedHealthPct / 100);
 
+          const ovChartMode = state.managerOverviewChart === "bars" ? "bars" : "donut";
+          const donutColors = [
+            { color: "#64748b", label: "Not Started" },
+            { color: "#3b82f6", label: "In Progress" },
+            { color: "#f59e0b", label: "Paused" },
+            { color: "#10b981", label: "Completed" },
+            { color: "#8b5cf6", label: "Scheduled" }
+          ];
+          const donutR = 62;
+          const donutCirc = 2 * Math.PI * donutR;
+          let donutAccOffset = 0;
+          const donutSegmentsHtml = scopePool.length === 0
+            ? '<circle cx="84" cy="84" r="' + donutR + '" fill="none" stroke="var(--surface-muted)" stroke-width="20"/>'
+            : ovBars.map((b, idx) => {
+                if (b.count <= 0) return "";
+                const frac = b.count / scopeDenom;
+                const segLen = Math.max(2, frac * donutCirc - 2);
+                const offset = -donutAccOffset;
+                donutAccOffset += frac * donutCirc;
+                const col = (donutColors[idx] || donutColors[0]).color;
+                return '<circle cx="84" cy="84" r="' + donutR + '" fill="none" stroke="' + col + '" stroke-width="20" stroke-linecap="butt" stroke-dasharray="' + segLen.toFixed(2) + ' ' + donutCirc.toFixed(2) + '" stroke-dashoffset="' + offset.toFixed(2) + '" style="transition:stroke-dasharray 700ms cubic-bezier(0.16,1,0.3,1), stroke-dashoffset 700ms cubic-bezier(0.16,1,0.3,1);"><title>' + escapeHtml(b.full + ": " + b.count + " (" + Math.round(frac * 100) + "%)") + '</title></circle>';
+              }).join("");
+          const donutTotalPctDone = scopeActive.length ? Math.round((scopeActive.filter((t) => t.status === "Done").length / scopeActive.length) * 100) : 0;
+
+          const chartVisualHtml = ovChartMode === "donut"
+            ? '<div class="flex flex-col sm:flex-row items-center justify-center gap-6 py-2 min-h-[184px]">' +
+                '<div class="relative w-[168px] h-[168px] shrink-0 flex items-center justify-center">' +
+                  '<svg class="w-[168px] h-[168px] -rotate-90" viewBox="0 0 168 168">' +
+                    '<circle cx="84" cy="84" r="' + donutR + '" fill="none" stroke="var(--surface-muted)" stroke-width="20"/>' +
+                    donutSegmentsHtml +
+                  '</svg>' +
+                  '<div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">' +
+                    '<span class="font-display text-2xl font-extrabold tabular-nums text-[var(--ink)] leading-none">' + donutTotalPctDone + '%</span>' +
+                    '<span class="text-[10px] font-semibold text-[var(--ink-muted)] mt-1">Completed</span>' +
+                    '<span class="text-[10px] text-[var(--ink-muted)] tabular-nums">' + scopePool.length + ' total</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="flex-1 w-full max-w-xs space-y-2">' +
+                  ovBars.map((b, idx) => {
+                    const sharePct = scopePool.length ? Math.round((b.count / scopeDenom) * 100) : 0;
+                    const col = (donutColors[idx] || donutColors[0]).color;
+                    return (
+                      '<div class="flex items-center justify-between gap-2 text-xs">' +
+                        '<span class="flex items-center gap-2 min-w-0">' +
+                          '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + col + ';"></span>' +
+                          '<span class="text-[var(--ink)] font-medium truncate">' + escapeHtml(b.label) + '</span>' +
+                        '</span>' +
+                        '<span class="flex items-center gap-2 shrink-0 tabular-nums">' +
+                          '<span class="text-[var(--ink-muted)] text-[11px]">' + b.count + '</span>' +
+                          '<span class="font-bold text-[var(--ink)] min-w-[34px] text-right">' + sharePct + '%</span>' +
+                        '</span>' +
+                      '</div>'
+                    );
+                  }).join("") +
+                '</div>' +
+              '</div>'
+            : '<div class="relative pt-6 pb-1 px-1">' +
+                '<div class="absolute left-0 right-0 border-t border-dashed border-[var(--surface-border)] pointer-events-none" style="bottom: calc(36px + ' + Math.round(avgOvPctHeight * 1.14) + 'px);">' +
+                  '<span class="absolute right-0 -top-4 text-[10px] font-semibold text-[var(--ink-muted)] tabular-nums">avg ' + avgOvCount.toFixed(1) + '</span>' +
+                '</div>' +
+                '<div class="grid gap-3 items-end h-[168px]" style="grid-template-columns: repeat(' + ovBars.length + ', minmax(0, 1fr));">' +
+                  ovBars.map((b, idx) => {
+                    const barH = b.count === 0 ? 6 : Math.max(14, Math.round((b.count / maxOvCount) * 114));
+                    const sharePct = scopePool.length ? Math.round((b.count / scopeDenom) * 100) : 0;
+                    const isPeak = b.count === peakOvVal && b.count > 0;
+                    const barStyle = isPeak
+                      ? "background: linear-gradient(180deg, var(--brand) 0%, var(--brand-2) 100%); box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--brand) 65%, transparent);"
+                      : "background: color-mix(in srgb, var(--brand) 22%, var(--surface-muted));";
+                    return (
+                      '<div class="flex flex-col items-center justify-end gap-1 h-full group" title="' + escapeHtml(b.full + ": " + b.count + " (" + sharePct + "%)") + '">' +
+                        '<span class="text-[11px] font-bold tabular-nums ' + (isPeak ? "text-[var(--ink)]" : "text-[var(--ink-muted)] group-hover:text-[var(--ink)]") + '">' + b.count + '</span>' +
+                        '<div class="w-full max-w-[54px] rounded-t-xl rounded-b-md chart-bar-fill ' + (shouldAnimateMgrBars ? "animate-bar" : "") + ' group-hover:brightness-110" style="height:' + barH + 'px; --bar-i:' + idx + '; ' + barStyle + '"></div>' +
+                        '<span class="text-[10px] font-semibold text-[var(--ink-muted)] truncate w-full text-center">' + escapeHtml(b.label) + '</span>' +
+                        '<span class="text-[10px] font-bold tabular-nums ' + (isPeak ? "text-[var(--ink)]" : "text-[var(--ink-muted)]/80") + '">' + sharePct + '%</span>' +
+                      '</div>'
+                    );
+                  }).join("") +
+                '</div>' +
+              '</div>';
+
+          const approvedProofsCount = (state.proofs || []).filter((p) => p.status === "Approved").length;
+          const totalProofsCount = (state.proofs || []).length;
+          const proofApprovedPct = totalProofsCount ? Math.round((approvedProofsCount / totalProofsCount) * 100) : 100;
+          const onTimePct = activeDeptTickets.length
+            ? Math.max(0, Math.round(((activeDeptTickets.length - dStats.overdueTickets.length) / activeDeptTickets.length) * 100))
+            : 100;
+
+          const makePercentRingCard = (label, pct, sub, strokeCol, tabTarget) => {
+            const rr = 34;
+            const rc = 2 * Math.PI * rr;
+            const ro = rc * (1 - Math.max(0, Math.min(100, pct)) / 100);
+            return (
+              '<button type="button" data-go-manager-tab="' + tabTarget + '" class="interactive-card btn-press flex flex-col items-center text-center gap-2 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/25 hover:bg-[var(--surface-muted)]/55 p-3.5 cursor-pointer">' +
+                '<div class="relative w-[84px] h-[84px] flex items-center justify-center">' +
+                  '<svg class="w-[84px] h-[84px] -rotate-90" viewBox="0 0 84 84">' +
+                    '<circle cx="42" cy="42" r="' + rr + '" fill="none" stroke="var(--surface-muted)" stroke-width="8"/>' +
+                    '<circle cx="42" cy="42" r="' + rr + '" fill="none" stroke="' + strokeCol + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + rc.toFixed(2) + '" stroke-dashoffset="' + ro.toFixed(2) + '" class="quota-ring-arc ' + (allowKpiStagger ? "animate-ring" : "") + '" style="--ring-c:' + rc.toFixed(2) + '; --ring-target:' + ro.toFixed(2) + ';"/>' +
+                  '</svg>' +
+                  '<span class="absolute font-display text-lg font-extrabold tabular-nums text-[var(--ink)]">' + pct + '%</span>' +
+                '</div>' +
+                '<div class="space-y-0.5">' +
+                  '<div class="text-xs font-bold text-[var(--ink)] leading-snug">' + escapeHtml(label) + '</div>' +
+                  '<div class="text-[10px] text-[var(--ink-muted)]">' + escapeHtml(sub) + '</div>' +
+                '</div>' +
+              '</button>'
+            );
+          };
+
+          const ovRingsStrip =
+            '<div class="rounded-2xl border card-grad p-4 sm:p-5 space-y-3">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div>' +
+                  '<h2 class="font-display text-sm font-bold tracking-tight">Completion Circles (%)</h2>' +
+                  '<p class="text-[11px] text-[var(--ink-muted)]">Visual snapshot of tickets, projects, proofs, and on-time delivery.</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
+                makePercentRingCard("Tickets Resolved", deptTicketPct, deptDoneTickets + " of " + activeDeptTickets.length + " tickets", "var(--brand)", "tickets") +
+                makePercentRingCard("Project Tasks", deptTaskPct, dStats.allDeptTasks.length + " active tasks", "var(--brand-2)", "projects") +
+                makePercentRingCard("Proofs Approved", proofApprovedPct, approvedProofsCount + " of " + totalProofsCount + " proofs", "#10b981", "proofs") +
+                makePercentRingCard("On-Time Rate", onTimePct, dStats.overdueTickets.length + " overdue ticket" + (dStats.overdueTickets.length === 1 ? "" : "s"), dStats.overdueTickets.length > 0 ? "#f43f5e" : "#0ea5e9", "overdue") +
+              '</div>' +
+            '</div>';
+
           const ovHero =
             '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 ' + (allowKpiStagger ? "stagger-in" : "") + '" style="--stagger-i:0">' +
               '<div class="space-y-1.5">' +
@@ -6240,34 +6365,18 @@
                     '<h2 class="font-display text-base font-bold tracking-tight mt-0.5">' + (ovScope === "district" ? "All District Ticket Breakdown" : escapeHtml(dept.name) + " Ticket Breakdown") + '</h2>' +
                     '<p class="text-[11px] text-[var(--ink-muted)] mt-0.5">' + scopeActive.length + ' active ticket' + (scopeActive.length === 1 ? "" : "s") + ' · ' + scopePool.filter((t) => t.status === "Scheduled").length + ' scheduled</p>' +
                   '</div>' +
-                  '<div class="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--surface-muted)] border border-[var(--surface-border)]">' +
-                    '<button type="button" data-manager-overview-scope="dept" class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (ovScope === "dept" ? "brand-grad-bg shadow-xs" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">My Department</button>' +
-                    '<button type="button" data-manager-overview-scope="district" class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (ovScope === "district" ? "brand-grad-bg shadow-xs" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">All District</button>' +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<div class="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--surface-muted)] border border-[var(--surface-border)]">' +
+                      '<button type="button" data-manager-overview-chart="donut" class="btn-press px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (ovChartMode === "donut" ? "brand-grad-bg shadow-xs" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">Circle</button>' +
+                      '<button type="button" data-manager-overview-chart="bars" class="btn-press px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (ovChartMode === "bars" ? "brand-grad-bg shadow-xs" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">Bars</button>' +
+                    '</div>' +
+                    '<div class="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--surface-muted)] border border-[var(--surface-border)]">' +
+                      '<button type="button" data-manager-overview-scope="dept" class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (ovScope === "dept" ? "brand-grad-bg shadow-xs" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">My Department</button>' +
+                      '<button type="button" data-manager-overview-scope="district" class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (ovScope === "district" ? "brand-grad-bg shadow-xs" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">All District</button>' +
+                    '</div>' +
                   '</div>' +
                 '</div>' +
-                '<div class="relative pt-6 pb-1 px-1">' +
-                  '<div class="absolute left-0 right-0 border-t border-dashed border-[var(--surface-border)] pointer-events-none" style="bottom: calc(36px + ' + Math.round(avgOvPctHeight * 1.14) + 'px);">' +
-                    '<span class="absolute right-0 -top-4 text-[10px] font-semibold text-[var(--ink-muted)] tabular-nums">avg ' + avgOvCount.toFixed(1) + '</span>' +
-                  '</div>' +
-                  '<div class="grid gap-3 items-end h-[168px]" style="grid-template-columns: repeat(' + ovBars.length + ', minmax(0, 1fr));">' +
-                    ovBars.map((b, idx) => {
-                      const barH = b.count === 0 ? 6 : Math.max(14, Math.round((b.count / maxOvCount) * 114));
-                      const sharePct = scopePool.length ? Math.round((b.count / scopeDenom) * 100) : 0;
-                      const isPeak = b.count === peakOvVal && b.count > 0;
-                      const barStyle = isPeak
-                        ? "background: linear-gradient(180deg, var(--brand) 0%, var(--brand-2) 100%); box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--brand) 65%, transparent);"
-                        : "background: color-mix(in srgb, var(--brand) 22%, var(--surface-muted));";
-                      return (
-                        '<div class="flex flex-col items-center justify-end gap-1 h-full group" title="' + escapeHtml(b.full + ": " + b.count + " (" + sharePct + "%)") + '">' +
-                          '<span class="text-[11px] font-bold tabular-nums ' + (isPeak ? "text-[var(--brand-on-card)]" : "text-[var(--ink-muted)] group-hover:text-[var(--ink)]") + '">' + b.count + '</span>' +
-                          '<div class="w-full max-w-[54px] rounded-t-xl rounded-b-md chart-bar-fill ' + (shouldAnimateMgrBars ? "animate-bar" : "") + ' group-hover:brightness-110" style="height:' + barH + 'px; --bar-i:' + idx + '; ' + barStyle + '"></div>' +
-                          '<span class="text-[10px] font-semibold text-[var(--ink-muted)] truncate w-full text-center">' + escapeHtml(b.label) + '</span>' +
-                          '<span class="text-[10px] font-bold tabular-nums ' + (isPeak ? "text-[var(--brand-on-card)]" : "text-[var(--ink-muted)]/80") + '">' + sharePct + '%</span>' +
-                        '</div>'
-                      );
-                    }).join("") +
-                  '</div>' +
-                '</div>' +
+                chartVisualHtml +
               '</div>' +
 
               '<div class="rounded-2xl border spotlight-card-dark p-5 flex flex-col justify-between gap-4 ' + (allowKpiStagger ? "stagger-in" : "") + '" style="--stagger-i:6">' +
@@ -6398,7 +6507,7 @@
               '</div>' +
             '</div>';
 
-          return '<div class="space-y-5">' + ovHero + ovKpis + ovTopBento + ovBottomBento + '</div>';
+          return '<div class="space-y-5">' + ovHero + ovKpis + ovRingsStrip + ovTopBento + ovBottomBento + '</div>';
         }
 
         if (state.managerTab === "tickets") {
@@ -13316,6 +13425,16 @@
             state.managerTab = btn.getAttribute("data-go-manager-tab");
             state.activeTicketId = null;
             state.activeProofId = null;
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-manager-overview-chart]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const nextChart = btn.getAttribute("data-manager-overview-chart");
+            if (nextChart === state.managerOverviewChart) return;
+            state.managerOverviewChart = nextChart;
+            animateOverviewBarsOnce = true;
             render();
           });
         });
