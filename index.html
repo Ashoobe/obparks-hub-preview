@@ -2046,7 +2046,8 @@
         sampleBulkLoaded: false,
         pendingAssignees: {},
 
-        managerTab: "tickets", // "tickets" | "team" | "invite" | "projects" | "overdue"
+        managerTab: "overview", // "overview" | "tickets" | "team" | "invite" | "projects" | "overdue"
+        managerOverviewScope: "dept", // "dept" | "district"
         managerProjectView: "dept_tasks", // "dept_tasks" | "led_projects"
         managerLedProjectId: "",
         inviteSubTab: "send", // "send" | "pending"
@@ -4454,6 +4455,13 @@
           activeKey = state.managerTab;
           navItems = [
             {
+              id: "overview",
+              section: "Department",
+              label: "Overview",
+              badge: dStats.avgPct + "%",
+              icon: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>'
+            },
+            {
               id: "tickets",
               section: "Department",
               label: "Department Tickets",
@@ -6120,6 +6128,278 @@
         syncDeptMembers(dept);
         const dStats = calcSingleDeptOverall(dept.id);
         const totalOverdueCount = dStats.overdueTickets.length + dStats.overdueTasks.filter((t) => !dStats.overdueTickets.some((tk) => tk.taskId === t.id)).length;
+
+        if (state.managerTab === "overview") {
+          const activeMgr = getActiveManagerMember(dept);
+          const activeMgrName = activeMgr ? activeMgr.name : dept.head;
+          const activeMgrRole = (activeMgr && (activeMgr.isHead ? "Lead Manager" : activeMgr.accessLevel)) || "Manager";
+          const mgrFirstName = String(activeMgrName || "Manager").split(/\s+/)[0];
+          const nowHr = new Date().getHours();
+          const greetWord = nowHr < 12 ? "Good morning" : (nowHr < 17 ? "Good afternoon" : "Good evening");
+
+          const activeDeptTickets = dStats.deptTickets.filter((t) => t.status !== "Scheduled");
+          const deptDoneTickets = activeDeptTickets.filter((t) => t.status === "Done").length;
+          const deptTicketPct = activeDeptTickets.length ? Math.round((deptDoneTickets / activeDeptTickets.length) * 100) : 100;
+          const deptTaskPct = dStats.allDeptTasks.length
+            ? Math.round(dStats.allDeptTasks.reduce((a, t) => a + (Number(t.pct) || 0), 0) / dStats.allDeptTasks.length)
+            : deptTicketPct;
+          const openQueueTotal = dStats.openTickets.length + dStats.inProgTickets.length + dStats.pausedTickets.length;
+          const activeOpenProjects = getActiveOpenProjects();
+          const relatedProjects = activeOpenProjects.filter((p) =>
+            p.lead === activeMgrName ||
+            p.lead === dept.head ||
+            (p.tasks || []).some((t) => t.deptId === dept.id)
+          );
+          const pendingProofsAll = (state.proofs || []).filter((p) => p.status !== "Approved");
+          const unassignedDeptTickets = activeDeptTickets.filter((t) => t.status !== "Done" && (!t.assignee || t.assignee === "Unassigned")).length;
+
+          const combinedHealthPct = (activeDeptTickets.length && dStats.allDeptTasks.length)
+            ? Math.round((deptTicketPct + deptTaskPct) / 2)
+            : (dStats.allDeptTasks.length ? deptTaskPct : deptTicketPct);
+
+          const ovScope = state.managerOverviewScope === "district" ? "district" : "dept";
+          const scopePool = ovScope === "district" ? state.tickets : dStats.deptTickets;
+          const scopeActive = scopePool.filter((t) => t.status !== "Scheduled");
+          const scopeDenom = Math.max(1, scopePool.length);
+          const ovBars = [
+            { label: "Not Started", full: "Not Started", count: scopeActive.filter((t) => t.status === "Not Started").length },
+            { label: "In Progress", full: "In Progress", count: scopeActive.filter((t) => t.status === "In Progress").length },
+            { label: "Paused", full: "Paused / Waiting", count: scopeActive.filter((t) => t.status === "Paused").length },
+            { label: "Completed", full: "Completed", count: scopeActive.filter((t) => t.status === "Done").length },
+            { label: "Scheduled", full: "Scheduled Pre-Tickets", count: scopePool.filter((t) => t.status === "Scheduled").length }
+          ];
+          const maxOvCount = Math.max(1, ...ovBars.map((b) => b.count));
+          const avgOvCount = ovBars.reduce((acc, b) => acc + b.count, 0) / ovBars.length;
+          const avgOvPctHeight = Math.min(92, Math.max(10, Math.round((avgOvCount / maxOvCount) * 100)));
+          const peakOvVal = Math.max(...ovBars.map((b) => b.count));
+          const shouldAnimateMgrBars = allowKpiStagger || animateOverviewBarsOnce;
+          animateOverviewBarsOnce = false;
+
+          const mgrRingR = 26;
+          const mgrRingC = 2 * Math.PI * mgrRingR;
+          const mgrRingOffset = mgrRingC * (1 - combinedHealthPct / 100);
+
+          const ovHero =
+            '<div class="rounded-2xl border card-hero-grad p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 ' + (allowKpiStagger ? "stagger-in" : "") + '" style="--stagger-i:0">' +
+              '<div class="space-y-1.5">' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<span class="text-xs px-2.5 py-0.5 rounded-full hero-pill border font-medium">' + escapeHtml(dept.name) + ' · ' + escapeHtml(activeMgrRole) + '</span>' +
+                '</div>' +
+                '<h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight">' + escapeHtml(greetWord + ", " + mgrFirstName) + '!</h1>' +
+                '<p class="text-xs hero-sub">' + deptTicketPct + '% tickets completed · ' + relatedProjects.length + ' active project' + (relatedProjects.length === 1 ? "" : "s") + ' · ' + totalOverdueCount + ' overdue item' + (totalOverdueCount === 1 ? "" : "s") + '.</p>' +
+              '</div>' +
+              '<div class="flex flex-wrap items-center gap-2 shrink-0">' +
+                '<button type="button" data-go-manager-tab="tickets" class="btn-press hero-secondary-btn px-3.5 py-2.5 rounded-xl text-xs font-semibold border cursor-pointer">View Tickets (' + openQueueTotal + ')</button>' +
+                '<button type="button" id="open-dept-task-btn" class="hero-cta btn-press px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm cursor-pointer">+ New Dept Task</button>' +
+              '</div>' +
+            '</div>';
+
+          const ovKpis =
+            '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
+              renderKpiCard({
+                i: 1,
+                attrs: 'data-go-manager-tab="tickets"',
+                label: "Ticket Completion",
+                value: deptTicketPct + "%",
+                sub: deptDoneTickets + " of " + activeDeptTickets.length + " tickets resolved",
+                icon: "check"
+              }) +
+              renderKpiCard({
+                i: 2,
+                attrs: 'data-go-manager-tab="projects"',
+                label: "Project Task Progress",
+                value: deptTaskPct + "%",
+                sub: dStats.allDeptTasks.length + " active project task" + (dStats.allDeptTasks.length === 1 ? "" : "s"),
+                icon: "layers"
+              }) +
+              renderKpiCard({
+                i: 3,
+                attrs: 'data-go-manager-tab="tickets"',
+                label: "Open Ticket Queue",
+                value: openQueueTotal,
+                sub: dStats.openTickets.length + " new · " + dStats.inProgTickets.length + " active · " + dStats.pausedTickets.length + " paused",
+                icon: "inbox"
+              }) +
+              renderKpiCard({
+                i: 4,
+                attrs: 'data-go-manager-tab="overdue"',
+                danger: totalOverdueCount > 0,
+                label: "Overdue Items",
+                value: totalOverdueCount,
+                sub: totalOverdueCount > 0 ? "Needs follow-up" : "All on schedule",
+                icon: "alert"
+              }) +
+            '</div>';
+
+          const ovTopBento =
+            '<div class="grid grid-cols-1 lg:grid-cols-3 gap-4">' +
+              '<div class="lg:col-span-2 rounded-2xl border card-grad p-5 flex flex-col justify-between gap-4 ' + (allowKpiStagger ? "stagger-in" : "") + '" style="--stagger-i:5">' +
+                '<div class="flex flex-wrap items-start justify-between gap-3">' +
+                  '<div>' +
+                    '<div class="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">Ticket Distribution (%)</div>' +
+                    '<h2 class="font-display text-base font-bold tracking-tight mt-0.5">' + (ovScope === "district" ? "All District Ticket Breakdown" : escapeHtml(dept.name) + " Ticket Breakdown") + '</h2>' +
+                    '<p class="text-[11px] text-[var(--ink-muted)] mt-0.5">' + scopeActive.length + ' active ticket' + (scopeActive.length === 1 ? "" : "s") + ' · ' + scopePool.filter((t) => t.status === "Scheduled").length + ' scheduled</p>' +
+                  '</div>' +
+                  '<div class="inline-flex items-center gap-1 p-1 rounded-full bg-[var(--surface-muted)] border border-[var(--surface-border)]">' +
+                    '<button type="button" data-manager-overview-scope="dept" class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (ovScope === "dept" ? "brand-grad-bg shadow-xs" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">My Department</button>' +
+                    '<button type="button" data-manager-overview-scope="district" class="btn-press px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer ' + (ovScope === "district" ? "brand-grad-bg shadow-xs" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">All District</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="relative pt-6 pb-1 px-1">' +
+                  '<div class="absolute left-0 right-0 border-t border-dashed border-[var(--surface-border)] pointer-events-none" style="bottom: calc(36px + ' + Math.round(avgOvPctHeight * 1.14) + 'px);">' +
+                    '<span class="absolute right-0 -top-4 text-[10px] font-semibold text-[var(--ink-muted)] tabular-nums">avg ' + avgOvCount.toFixed(1) + '</span>' +
+                  '</div>' +
+                  '<div class="grid gap-3 items-end h-[168px]" style="grid-template-columns: repeat(' + ovBars.length + ', minmax(0, 1fr));">' +
+                    ovBars.map((b, idx) => {
+                      const barH = b.count === 0 ? 6 : Math.max(14, Math.round((b.count / maxOvCount) * 114));
+                      const sharePct = scopePool.length ? Math.round((b.count / scopeDenom) * 100) : 0;
+                      const isPeak = b.count === peakOvVal && b.count > 0;
+                      const barStyle = isPeak
+                        ? "background: linear-gradient(180deg, var(--brand) 0%, var(--brand-2) 100%); box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--brand) 65%, transparent);"
+                        : "background: color-mix(in srgb, var(--brand) 22%, var(--surface-muted));";
+                      return (
+                        '<div class="flex flex-col items-center justify-end gap-1 h-full group" title="' + escapeHtml(b.full + ": " + b.count + " (" + sharePct + "%)") + '">' +
+                          '<span class="text-[11px] font-bold tabular-nums ' + (isPeak ? "text-[var(--brand-on-card)]" : "text-[var(--ink-muted)] group-hover:text-[var(--ink)]") + '">' + b.count + '</span>' +
+                          '<div class="w-full max-w-[54px] rounded-t-xl rounded-b-md chart-bar-fill ' + (shouldAnimateMgrBars ? "animate-bar" : "") + ' group-hover:brightness-110" style="height:' + barH + 'px; --bar-i:' + idx + '; ' + barStyle + '"></div>' +
+                          '<span class="text-[10px] font-semibold text-[var(--ink-muted)] truncate w-full text-center">' + escapeHtml(b.label) + '</span>' +
+                          '<span class="text-[10px] font-bold tabular-nums ' + (isPeak ? "text-[var(--brand-on-card)]" : "text-[var(--ink-muted)]/80") + '">' + sharePct + '%</span>' +
+                        '</div>'
+                      );
+                    }).join("") +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+
+              '<div class="rounded-2xl border spotlight-card-dark p-5 flex flex-col justify-between gap-4 ' + (allowKpiStagger ? "stagger-in" : "") + '" style="--stagger-i:6">' +
+                '<div class="flex items-start justify-between gap-3">' +
+                  '<div>' +
+                    '<div class="text-[10px] font-bold uppercase tracking-widest spotlight-muted">Department Health</div>' +
+                    '<h2 class="font-display text-base font-bold tracking-tight mt-0.5">Overall Score</h2>' +
+                  '</div>' +
+                  '<div class="relative w-[64px] h-[64px] shrink-0 flex items-center justify-center" title="Combined tickets + project tasks completion">' +
+                    '<svg class="w-[64px] h-[64px] -rotate-90" viewBox="0 0 64 64">' +
+                      '<circle cx="32" cy="32" r="' + mgrRingR + '" fill="none" stroke="var(--spotlight-track)" stroke-width="5"/>' +
+                      '<circle cx="32" cy="32" r="' + mgrRingR + '" fill="none" stroke="var(--spotlight-accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + mgrRingC.toFixed(2) + '" stroke-dashoffset="' + mgrRingOffset.toFixed(2) + '" class="quota-ring-arc ' + (allowKpiStagger ? "animate-ring" : "") + '" style="--ring-c:' + mgrRingC.toFixed(2) + '; --ring-target:' + mgrRingOffset.toFixed(2) + ';"/>' +
+                    '</svg>' +
+                    '<span class="absolute text-xs font-extrabold tabular-nums">' + combinedHealthPct + '%</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="space-y-2">' +
+                  '<button type="button" data-go-manager-tab="tickets" class="spotlight-row w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left cursor-pointer">' +
+                    '<div class="min-w-0">' +
+                      '<div class="text-xs font-bold truncate">Open Queue</div>' +
+                      '<div class="text-[11px] spotlight-muted">' + openQueueTotal + ' open' + (unassignedDeptTickets > 0 ? " · " + unassignedDeptTickets + " unassigned" : "") + '</div>' +
+                    '</div>' +
+                    '<span class="text-xs font-bold shrink-0">Manage →</span>' +
+                  '</button>' +
+                  '<button type="button" data-go-manager-tab="projects" class="spotlight-row w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left cursor-pointer">' +
+                    '<div class="min-w-0">' +
+                      '<div class="text-xs font-bold truncate">Active Projects</div>' +
+                      '<div class="text-[11px] spotlight-muted">' + relatedProjects.length + ' active · ' + deptTaskPct + '% tasks done</div>' +
+                    '</div>' +
+                    '<span class="text-xs font-bold shrink-0">View →</span>' +
+                  '</button>' +
+                  '<button type="button" data-go-manager-tab="proofs" class="spotlight-row w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left cursor-pointer">' +
+                    '<div class="min-w-0">' +
+                      '<div class="text-xs font-bold truncate">Proofs in Review</div>' +
+                      '<div class="text-[11px] spotlight-muted">' + pendingProofsAll.length + ' awaiting approval</div>' +
+                    '</div>' +
+                    '<span class="text-xs font-bold shrink-0">Review →</span>' +
+                  '</button>' +
+                '</div>' +
+                '<div class="space-y-1.5 pt-1">' +
+                  '<div class="flex items-center justify-between text-[11px] spotlight-muted">' +
+                    '<span>Ticket Resolution</span>' +
+                    '<span class="font-bold tabular-nums" style="color:var(--spotlight-fg);">' + deptTicketPct + '% (' + deptDoneTickets + '/' + activeDeptTickets.length + ')</span>' +
+                  '</div>' +
+                  '<div class="h-1.5 w-full rounded-full overflow-hidden" style="background:var(--spotlight-track);">' +
+                    '<div class="h-full rounded-full spotlight-progress-accent spotlight-progress-fill ' + (allowKpiStagger ? "animate-fill" : "") + '" style="width:' + deptTicketPct + '%;"></div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          const projectsRowsHtml = relatedProjects.length === 0
+            ? '<div class="py-8 text-center text-xs text-[var(--ink-muted)]">No active projects currently assigned to ' + escapeHtml(dept.name) + '.</div>'
+            : relatedProjects.map((p) => {
+                const pStats = calcProjectStats(p);
+                const mySliceTasks = (p.tasks || []).filter((t) => t.deptId === dept.id);
+                const mySlicePct = mySliceTasks.length
+                  ? Math.round(mySliceTasks.reduce((a, t) => a + (Number(t.pct) || 0), 0) / mySliceTasks.length)
+                  : pStats.overallPct;
+                return (
+                  '<button type="button" data-go-manager-tab="projects" class="interactive-card btn-press w-full text-left rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/35 hover:bg-[var(--surface-muted)]/70 p-3.5 space-y-2 cursor-pointer">' +
+                    '<div class="flex items-start justify-between gap-2">' +
+                      '<div class="min-w-0">' +
+                        '<div class="text-xs font-bold text-[var(--ink)] truncate">' + escapeHtml(p.name) + '</div>' +
+                        '<div class="text-[11px] text-[var(--ink-muted)] truncate">Lead: ' + escapeHtml(p.lead) + ' · Ends ' + escapeHtml(p.endDate || p.due || "TBD") + '</div>' +
+                      '</div>' +
+                      '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold brand-soft border tabular-nums shrink-0">' + pStats.overallPct + '%</span>' +
+                    '</div>' +
+                    '<div class="h-2 w-full rounded-full bg-[var(--surface-border)]/70 overflow-hidden">' +
+                      '<div class="h-full rounded-full brand-grad-bar spotlight-progress-fill ' + (allowKpiStagger ? "animate-fill" : "") + '" style="width:' + pStats.overallPct + '%;"></div>' +
+                    '</div>' +
+                    '<div class="flex items-center justify-between text-[10px] text-[var(--ink-muted)]">' +
+                      '<span>' + escapeHtml(dept.name) + ' slice: <strong class="text-[var(--ink)]">' + mySlicePct + '%</strong> (' + mySliceTasks.length + ' task' + (mySliceTasks.length === 1 ? "" : "s") + ')</span>' +
+                      '<span>Overall project: ' + pStats.overallPct + '%</span>' +
+                    '</div>' +
+                  '</button>'
+                );
+              }).join("");
+
+          const rosterRowsHtml = dept.roster.map((m) => {
+            const mTickets = activeDeptTickets.filter((t) => t.assignee === m.name);
+            const mDoneTk = mTickets.filter((t) => t.status === "Done").length;
+            const mTasks = dStats.allDeptTasks.filter((t) => t.owner === m.name);
+            const mTotalWork = mTickets.length + mTasks.length;
+            const mPct = mTotalWork === 0
+              ? 100
+              : Math.round(((mTickets.reduce((a, t) => a + (t.status === "Done" ? 100 : (t.status === "In Progress" ? 50 : 0)), 0) + mTasks.reduce((a, t) => a + (Number(t.pct) || 0), 0)) / mTotalWork));
+            return (
+              '<div class="flex items-center gap-3 py-2.5 border-b border-[var(--surface-border)]/60 last:border-b-0">' +
+                '<div class="w-8 h-8 rounded-full brand-soft border text-[11px] font-bold flex items-center justify-center shrink-0">' + escapeHtml(getInitials(m.name)) + '</div>' +
+                '<div class="min-w-0 flex-1 space-y-1">' +
+                  '<div class="flex items-center justify-between gap-2">' +
+                    '<div class="min-w-0">' +
+                      '<span class="text-xs font-bold text-[var(--ink)] truncate block">' + escapeHtml(m.name) + '</span>' +
+                      '<span class="text-[10px] text-[var(--ink-muted)] truncate block">' + (mTotalWork === 0 ? "Available · No active items" : (mDoneTk + "/" + mTickets.length + " tickets · " + mTasks.length + " task" + (mTasks.length === 1 ? "" : "s"))) + '</span>' +
+                    '</div>' +
+                    '<span class="text-xs font-extrabold tabular-nums shrink-0 ' + (mTotalWork === 0 ? "text-[var(--ink-muted)]" : "text-[var(--brand-on-card)]") + '">' + (mTotalWork === 0 ? "—" : (mPct + "%")) + '</span>' +
+                  '</div>' +
+                  '<div class="h-1.5 w-full rounded-full bg-[var(--surface-muted)] overflow-hidden">' +
+                    '<div class="h-full rounded-full brand-grad-bar spotlight-progress-fill ' + (allowKpiStagger ? "animate-fill" : "") + '" style="width:' + (mTotalWork === 0 ? 0 : mPct) + '%;"></div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+
+          const ovBottomBento =
+            '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">' +
+              '<div class="rounded-2xl border card-grad p-5 space-y-3">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<div>' +
+                    '<h2 class="font-display text-sm font-bold tracking-tight">Active Projects Progress (%)</h2>' +
+                    '<p class="text-[11px] text-[var(--ink-muted)]">Real-time completion across projects involving ' + escapeHtml(dept.name) + '.</p>' +
+                  '</div>' +
+                  '<button type="button" data-go-manager-tab="projects" class="text-xs font-semibold text-[var(--brand-on-card)] hover:underline cursor-pointer shrink-0">Open All →</button>' +
+                '</div>' +
+                '<div class="space-y-2.5">' + projectsRowsHtml + '</div>' +
+              '</div>' +
+              '<div class="rounded-2xl border card-grad p-5 space-y-2">' +
+                '<div class="flex items-center justify-between gap-2 pb-1">' +
+                  '<div>' +
+                    '<h2 class="font-display text-sm font-bold tracking-tight">Team Workload &amp; Completion (%)</h2>' +
+                    '<p class="text-[11px] text-[var(--ink-muted)]">' + dept.roster.length + ' member' + (dept.roster.length === 1 ? "" : "s") + ' in ' + escapeHtml(dept.name) + '.</p>' +
+                  '</div>' +
+                  '<button type="button" data-go-manager-tab="team" class="text-xs font-semibold text-[var(--brand-on-card)] hover:underline cursor-pointer shrink-0">Manage Team →</button>' +
+                '</div>' +
+                '<div>' + rosterRowsHtml + '</div>' +
+              '</div>' +
+            '</div>';
+
+          return '<div class="space-y-5">' + ovHero + ovKpis + ovTopBento + ovBottomBento + '</div>';
+        }
 
         if (state.managerTab === "tickets") {
           const activeMgr = getActiveManagerMember(dept);
@@ -8558,7 +8838,7 @@
       function getRouteAnimClass(routeKey) {
         if (routeKey === "settings" || routeKey.startsWith("ticket:")) return "anim-focus-panel";
         if (routeKey.startsWith("proof:") || routeKey.endsWith(":proofs")) return "anim-studio-curtain";
-        if (routeKey === "team:opened") return "anim-home-rise";
+        if (routeKey === "team:opened" || routeKey === "manager:overview") return "anim-home-rise";
         if (routeKey === "team:assigned" || routeKey === "manager:tickets" || routeKey === "admin:tickets") return "anim-slide-right";
         if (routeKey === "team:new" || routeKey.endsWith(":invite")) return "anim-paper-unfold";
         if (routeKey === "manager:team" || routeKey === "manager:projects" || routeKey === "manager:sponsorship") return "anim-dept-glide";
@@ -12424,7 +12704,7 @@
             saveCurrentPrefsForUser(state.currentStaff);
             state.showSettings = false;
             if (state.portal === "team") state.teamTab = "opened";
-            else if (state.portal === "manager") state.managerTab = "tickets";
+            else if (state.portal === "manager") state.managerTab = "overview";
             else state.adminTab = "rollup";
             showToast("Preferences Saved", "Your theme has been saved for " + state.currentStaff + ".");
             render();
@@ -13030,6 +13310,25 @@
             render();
           });
         }
+
+        document.querySelectorAll("[data-go-manager-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.managerTab = btn.getAttribute("data-go-manager-tab");
+            state.activeTicketId = null;
+            state.activeProofId = null;
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-manager-overview-scope]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const nextScope = btn.getAttribute("data-manager-overview-scope");
+            if (nextScope === state.managerOverviewScope) return;
+            state.managerOverviewScope = nextScope;
+            animateOverviewBarsOnce = true;
+            render();
+          });
+        });
 
         document.querySelectorAll("[data-jump-dept]").forEach((btn) => {
           btn.addEventListener("click", () => {
