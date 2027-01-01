@@ -480,7 +480,82 @@
       100% { opacity: 0; visibility: hidden; }
     }
     .view-enter {
-      animation: viewFadeSlide 580ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: viewFadeSlide 620ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    /* ===== 8 Distinct Signature Page Transitions (Code & Chill Motion System) ===== */
+    @keyframes animHomeRise {
+      from { opacity: 0; transform: translateY(18px) scale(0.992); filter: blur(3px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes animSlideRight {
+      from { opacity: 0; transform: translateX(30px); filter: blur(2px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes animStudioCurtain {
+      from { opacity: 0; transform: scale(0.964) translateY(12px); filter: blur(4px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes animPaperUnfold {
+      from { opacity: 0; transform: perspective(1100px) rotateX(-5deg) translateY(14px); filter: blur(2px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes animDeptGlide {
+      from { opacity: 0; transform: translateX(-28px); filter: blur(2px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes animOrgElevate {
+      from { opacity: 0; transform: scale(0.972) translateY(18px); filter: blur(3px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes animCascadeDrop {
+      from { opacity: 0; transform: translateY(-18px); filter: blur(2px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes animFocusPanel {
+      from { opacity: 0; transform: translateX(36px) scale(0.988); filter: blur(2.5px); }
+      to { opacity: 1; transform: none; filter: none; }
+    }
+    @keyframes childStaggerRise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes routeBarSweep {
+      0% { transform: scaleX(0); opacity: 1; }
+      65% { transform: scaleX(0.92); opacity: 1; }
+      88% { transform: scaleX(1); opacity: 0.9; }
+      100% { transform: scaleX(1); opacity: 0; }
+    }
+
+    .anim-home-rise { animation: animHomeRise 680ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .anim-slide-right { animation: animSlideRight 620ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .anim-studio-curtain { animation: animStudioCurtain 720ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .anim-paper-unfold { transform-origin: top center; animation: animPaperUnfold 680ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .anim-dept-glide { animation: animDeptGlide 620ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .anim-org-elevate { animation: animOrgElevate 680ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .anim-cascade-drop { animation: animCascadeDrop 620ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .anim-focus-panel { animation: animFocusPanel 600ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+
+    .page-child-stagger {
+      animation: childStaggerRise 640ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+      animation-delay: calc(min(var(--child-i, 0), 6) * 75ms + 70ms);
+    }
+
+    #route-progress-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      pointer-events: none;
+      transform-origin: left center;
+      transform: scaleX(0);
+      opacity: 0;
+      background: linear-gradient(90deg, var(--brand) 0%, var(--brand-2) 100%);
+      z-index: 40;
+    }
+    #route-progress-bar.is-sweeping {
+      animation: routeBarSweep 740ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     .stagger-in {
       animation: kpiRise 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -863,7 +938,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .view-enter, .stagger-in, .toast-enter, .modal-backdrop-open, .modal-panel-open, .action-popover, .sidebar-nav-btn.is-active, .view-skeleton-overlay.is-playing, .aviro-skel-bar, .chart-bar-fill.animate-bar, .spotlight-progress-fill.animate-fill, .quota-ring-arc.animate-ring {
+      .view-enter, .stagger-in, .toast-enter, .modal-backdrop-open, .modal-panel-open, .action-popover, .sidebar-nav-btn.is-active, .view-skeleton-overlay.is-playing, .aviro-skel-bar, .chart-bar-fill.animate-bar, .spotlight-progress-fill.animate-fill, .quota-ring-arc.animate-ring, .anim-home-rise, .anim-slide-right, .anim-studio-curtain, .anim-paper-unfold, .anim-dept-glide, .anim-org-elevate, .anim-cascade-drop, .anim-focus-panel, .page-child-stagger, #route-progress-bar.is-sweeping {
         animation: none !important;
       }
       .interactive-card, .btn-press, .hero-cta, .accordion-body, .brand-grad-bar, .ring-progress, .app-header, .app-sidebar, #app-shell, #scroll-top-btn, #sidebar, .kpi-icon-tile, .sidebar-nav-btn, .sidebar-nav-icon, .portal-pill-thumb, .spotlight-row, .chart-bar-fill, input, select, textarea {
@@ -1241,6 +1316,7 @@
           <!-- Rendered by JS -->
         </div>
       </div>
+      <div id="route-progress-bar" aria-hidden="true"></div>
     </header>
 
     <!-- Main Layout -->
@@ -8441,6 +8517,30 @@
         return state.portal + ":" + sub;
       }
 
+      const ROUTE_ANIM_CLASSES = [
+        "view-enter",
+        "anim-home-rise",
+        "anim-slide-right",
+        "anim-studio-curtain",
+        "anim-paper-unfold",
+        "anim-dept-glide",
+        "anim-org-elevate",
+        "anim-cascade-drop",
+        "anim-focus-panel"
+      ];
+
+      function getRouteAnimClass(routeKey) {
+        if (routeKey === "settings" || routeKey.startsWith("ticket:")) return "anim-focus-panel";
+        if (routeKey.startsWith("proof:") || routeKey.endsWith(":proofs")) return "anim-studio-curtain";
+        if (routeKey === "team:opened") return "anim-home-rise";
+        if (routeKey === "team:assigned" || routeKey === "manager:tickets" || routeKey === "admin:tickets") return "anim-slide-right";
+        if (routeKey === "team:new" || routeKey.endsWith(":invite")) return "anim-paper-unfold";
+        if (routeKey === "manager:team" || routeKey === "manager:projects" || routeKey === "manager:sponsorship") return "anim-dept-glide";
+        if (routeKey === "admin:hierarchy" || routeKey === "admin:request_types" || routeKey === "admin:locations" || routeKey === "admin:sponsorship") return "anim-org-elevate";
+        if (routeKey === "admin:rollup" || routeKey === "admin:tree" || routeKey.endsWith(":overdue") || routeKey === "admin:notifications") return "anim-cascade-drop";
+        return "view-enter";
+      }
+
       // ====================================
       // CUSTOM THEMED SELECT DROPDOWNS
       // ====================================
@@ -10154,11 +10254,36 @@
         }
 
         if (routeChanged) {
-          container.classList.remove("view-enter");
-          void container.offsetWidth;
-          container.classList.add("view-enter");
           const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          ROUTE_ANIM_CLASSES.forEach((cls) => container.classList.remove(cls));
+          const routeAnimCls = getRouteAnimClass(routeKey);
+          container.setAttribute("data-route-anim", routeAnimCls);
           if (!reduceMotion) {
+            void container.offsetWidth;
+            container.classList.add(routeAnimCls);
+
+            // Top hairline progress beam along the sticky header
+            const routeBar = document.getElementById("route-progress-bar");
+            if (routeBar) {
+              routeBar.classList.remove("is-sweeping");
+              void routeBar.offsetWidth;
+              routeBar.classList.add("is-sweeping");
+            }
+
+            // Auto-stagger direct section children on every page (skipping nodes that already animate individually)
+            const rootWrapper = container.firstElementChild;
+            if (rootWrapper && rootWrapper.children && rootWrapper.children.length > 1) {
+              let childIdx = 0;
+              Array.from(rootWrapper.children).forEach((child) => {
+                if (childIdx > 6) return;
+                if (child.classList.contains("stagger-in") || child.querySelector(".stagger-in")) return;
+                child.style.setProperty("--child-i", String(childIdx));
+                child.classList.add("page-child-stagger");
+                childIdx++;
+              });
+            }
+
+            // Smooth count-up rolling KPI numbers on route change
             container.querySelectorAll("[data-countup]").forEach((el) => {
               const target = Number(el.getAttribute("data-countup")) || 0;
               if (target <= 0) return;
