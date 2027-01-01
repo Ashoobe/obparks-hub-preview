@@ -1090,8 +1090,8 @@
       }
       #sidebar.is-collapsed .sidebar-workspace-pill {
         justify-content: center;
-        padding-left: 0.35rem;
-        padding-right: 0.35rem;
+        padding-left: 0;
+        padding-right: 0;
       }
       #sidebar.is-collapsed .sidebar-nav-btn {
         justify-content: center;
@@ -1200,13 +1200,9 @@
             <button id="close-sidebar-btn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-white/15 border border-white/25 text-white cursor-pointer">Close</button>
           </div>
 
-          <div class="sidebar-workspace-pill flex items-center justify-between gap-2 px-3 py-2 rounded-xl border shadow-xs">
-            <span class="sidebar-hide-collapsed inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-white min-w-0">
-              <span class="w-2 h-2 rounded-full bg-white shrink-0 shadow-xs"></span>
-              <span id="sidebar-nav-heading" class="truncate">Workspace</span>
-            </span>
-            <button id="toggle-sidebar-collapse-btn" type="button" title="Collapse menu to icons" aria-label="Collapse or expand side menu" class="hidden md:inline-flex items-center justify-center w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-white cursor-pointer transition shrink-0">
-              <svg id="sidebar-collapse-icon" class="w-3.5 h-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
+          <div class="sidebar-workspace-pill hidden md:flex items-center justify-end px-1 pt-0.5 !bg-transparent !border-0 !shadow-none" style="background:transparent;border:none;backdrop-filter:none;">
+            <button id="toggle-sidebar-collapse-btn" type="button" title="Collapse menu to icons [B]" aria-label="Collapse or expand side menu" class="inline-flex items-center justify-center w-8 h-8 text-white/85 hover:text-white hover:scale-110 bg-transparent border-0 shadow-none cursor-pointer transition shrink-0">
+              <svg id="sidebar-collapse-icon" class="w-[18px] h-[18px] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg>
             </button>
           </div>
 
