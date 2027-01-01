@@ -9621,14 +9621,9 @@
               ).join("") +
             '</div>' +
             (proof.versions.length >= 2
-              ? '<div class="flex flex-wrap items-center gap-1.5">' +
-                  '<button type="button" id="proof-toggle-compare-btn" class="btn-press px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' + (state.proofCompareMode ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--brand-border)] brand-soft") + '">' +
-                    (state.proofCompareMode ? "✓ Comparing Side-by-Side" : "⇄ Compare Versions") +
-                  '</button>' +
-                  '<button type="button" id="proof-wide-toggle-btn" title="Collapse or expand left menu for more reading space" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] cursor-pointer">' +
-                    (state.sidebarCollapsed ? "⤡ Show Menu" : "⤢ More Space") +
-                  '</button>' +
-                '</div>'
+              ? '<button type="button" id="proof-toggle-compare-btn" class="btn-press px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' + (state.proofCompareMode ? "brand-grad-bg border-transparent shadow-xs" : "border-[var(--brand-border)] brand-soft") + '">' +
+                  (state.proofCompareMode ? "✓ Comparing Side-by-Side" : "⇄ Compare Versions") +
+                '</button>'
               : '<span class="text-[11px] text-[var(--ink-muted)]">All future versions are saved here</span>') +
           '</div>';
 
@@ -14668,14 +14663,6 @@
                 }
                 state.proofPendingPin = null;
               }
-              render();
-            });
-          }
-          const proofWideBtn = document.getElementById("proof-wide-toggle-btn");
-          if (proofWideBtn) {
-            proofWideBtn.addEventListener("click", () => {
-              state.sidebarCollapsed = !state.sidebarCollapsed;
-              try { window.localStorage.setItem(STORAGE_SIDEBAR_KEY, state.sidebarCollapsed ? "1" : "0"); } catch (e) {}
               render();
             });
           }
