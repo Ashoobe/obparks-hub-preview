@@ -4387,12 +4387,12 @@
                   ? '<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[var(--surface-card)] tabular-nums">' + (unreadNotifs > 9 ? "9+" : unreadNotifs) + '</span>'
                   : '') +
               '</button>' +
-              '<div title="' + escapeHtml(activeUser + " (" + userSub + ")") + '" class="inline-flex items-center gap-2 pl-1.5 pr-2.5 sm:pr-3 py-1 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 shadow-xs max-w-[136px] sm:max-w-[235px] transition-colors hover:border-[var(--brand-border)]">' +
+              '<div title="' + escapeHtml(activeUser + " (" + userSub + ")") + '" class="inline-flex items-center sm:gap-2 p-1 sm:pl-1.5 sm:pr-3 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 shadow-xs sm:max-w-[235px] transition-colors hover:border-[var(--brand-border)] shrink-0">' +
                 '<span class="relative w-7 h-7 rounded-full brand-grad-bg text-white flex items-center justify-center text-[11px] font-bold shrink-0 shadow-xs">' +
                   escapeHtml(userInitials) +
                   '<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--surface-card)]" aria-hidden="true"></span>' +
                 '</span>' +
-                '<span class="min-w-0 leading-tight">' +
+                '<span class="hidden sm:block min-w-0 leading-tight">' +
                   '<span class="block text-xs font-semibold text-[var(--ink)] truncate">' + escapeHtml(activeUser) + '</span>' +
                   '<span class="hidden md:block text-[10px] font-medium text-[var(--ink-muted)] truncate">' + escapeHtml(userSub) + '</span>' +
                 '</span>' +
@@ -4871,263 +4871,6 @@
         );
       }
 
-      // ========================
-      // PORTAL 1: TEAM PORTAL (2 SEPARATE PAGES)
-      // ========================
-      function renderTeamPortal() {
-        if (state.teamTab === "new") {
-          const errs = state.formErrors || {};
-          const errorKeys = Object.keys(errs);
-          const errorBannerHtml = errorKeys.length > 0
-            ? '<div class="rounded-xl border border-rose-500/50 bg-rose-500/10 p-3 text-xs text-rose-600 space-y-1">' +
-                '<div class="font-bold">Please complete all required fields before submitting:</div>' +
-                '<div>Missing: ' + escapeHtml(errorKeys.map((k) => errs[k]).join(", ")) + '</div>' +
-              '</div>'
-            : "";
-
-          const deptButtonsHtml = state.departments.map((d) => {
-            const selected = state.ticketDraftDeptId === d.id;
-            return (
-              '<button type="button" data-draft-dept="' + d.id + '" ' +
-              'class="p-2.5 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between min-h-[60px] ' +
-              (selected ? "brand-grad-bg border-transparent shadow-sm" : "card-grad hover:opacity-95") + '">' +
-                '<div class="text-xs font-bold leading-snug">' + escapeHtml(d.name) + '</div>' +
-                '<div class="text-xs truncate mt-0.5 ' + (selected ? "text-white/85" : "text-[var(--ink-muted)]") + '">Head: ' + escapeHtml(d.head) + '</div>' +
-              '</button>'
-            );
-          }).join("");
-
-          const draftDept = state.ticketDraftDeptId ? getDept(state.ticketDraftDeptId) : null;
-          const reqTypeDetails = draftDept ? getDeptRequestTypeDetails(draftDept.id) : [];
-          const reqTypeBtnsHtml = !draftDept
-            ? '<div class="text-xs text-[var(--ink-muted)] px-2.5 py-2 rounded-xl border border-dashed border-[var(--surface-border)]">Select a department above to choose a request type</div>'
-            : '<div class="space-y-2">' +
-                '<div class="flex flex-wrap gap-1.5">' +
-                  reqTypeDetails.map((item) => {
-                    const active = state.draftRequestType === item.name;
-                    const countBadge = item.count > 0
-                      ? '<span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums ' +
-                          (active ? "bg-white/25 text-white" : "bg-[var(--surface-muted)] text-[var(--ink-muted)]") + '">' + item.count + '</span>'
-                      : "";
-                    return (
-                      '<button type="button" data-draft-reqtype="' + escapeHtml(item.name) + '" ' +
-                      'class="px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer border transition inline-flex items-center ' +
-                      (active ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink)] hover:bg-[var(--surface-muted)]") + '">' +
-                        '<span>' + escapeHtml(item.name) + '</span>' +
-                        countBadge +
-                      '</button>'
-                    );
-                  }).join("") +
-                '</div>' +
-                '<div class="text-[11px] text-[var(--ink-muted)]">Based on previous requests for ' + escapeHtml(draftDept.name) + ' (most frequent first).</div>' +
-                (state.draftRequestType === "Other"
-                  ? '<div class="pt-1">' +
-                      '<label for="draft-custom-reqtype" class="block text-xs font-semibold mb-1">Specify custom request type (optional — saved for future requests)</label>' +
-                      '<input id="draft-custom-reqtype" type="text" value="' + escapeHtml(state.draftCustomRequestType) + '" placeholder="e.g., Badge Printer Setup" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
-                    '</div>'
-                  : "") +
-              '</div>';
-
-          const liveLocations = getLocationsList();
-          const locationOptions = '<option value=""' + (state.draftLocation === "" ? " selected" : "") + '>Select facility or location...</option>' +
-            liveLocations.map((loc) => '<option value="' + escapeHtml(loc) + '"' + (state.draftLocation === loc ? " selected" : "") + '>' + escapeHtml(loc) + '</option>').join("") +
-            '<option value="__other__"' + (state.draftLocation === "__other__" ? " selected" : "") + '>Other (Type location…)</option>';
-
-          const activeProjects = getActiveOpenProjects();
-          const projOptions = '<option value=""' + (state.draftProjectId === "" ? " selected" : "") + '>Everyday Request (None)</option>' +
-            activeProjects.map((p) => '<option value="' + p.id + '"' + (state.draftProjectId === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + ' (Ends ' + escapeHtml(p.endDate || p.targetDate) + ')</option>').join("");
-
-          const selectedDraftProj = state.draftProjectId ? getProject(state.draftProjectId) : null;
-          const isLinkedToDraftProj = (sp) => !!state.draftProjectId && (sp.projectId === state.draftProjectId || (selectedDraftProj && Array.isArray(selectedDraftProj.sponsorIds) && selectedDraftProj.sponsorIds.includes(sp.id)));
-          const fmtTicketSponsorOpt = (sp, suffix) =>
-            '<option value="' + escapeHtml(sp.id) + '"' + (state.draftSponsorId === sp.id ? " selected" : "") + '>' +
-              escapeHtml(sp.name + " (" + sp.tier + ")" + (suffix ? " — " + suffix : "")) +
-            '</option>';
-          const projLinkedSponsors = state.sponsors.filter(isLinkedToDraftProj);
-          const preCreatedSponsors = state.sponsors.filter((sp) => !isLinkedToDraftProj(sp) && getSponsorLinks(sp.id).isPreCreated);
-          const otherSponsors = state.sponsors.filter((sp) => !isLinkedToDraftProj(sp) && !getSponsorLinks(sp.id).isPreCreated);
-          const sponsorOptions =
-            '<option value=""' + (state.draftSponsorId === "" ? " selected" : "") + '>None (Not Sponsor-Related)</option>' +
-            (projLinkedSponsors.length ? '<optgroup label="Linked to Selected Project">' + projLinkedSponsors.map((sp) => fmtTicketSponsorOpt(sp, "Linked to project")).join("") + '</optgroup>' : "") +
-            (preCreatedSponsors.length ? '<optgroup label="Pre-Created / Ready to Link">' + preCreatedSponsors.map((sp) => fmtTicketSponsorOpt(sp, sp.upcomingEvent ? "For " + sp.upcomingEvent : "Ready to link")).join("") + '</optgroup>' : "") +
-            (otherSponsors.length ? '<optgroup label="Other Sponsor Packages">' + otherSponsors.map((sp) => fmtTicketSponsorOpt(sp, sp.upcomingEvent ? "For " + sp.upcomingEvent : "")).join("") + '</optgroup>' : "");
-
-          const computedNotifyDate = state.draftIsScheduled
-            ? computeNotifyDateForLead(state.draftDue, state.draftLeadTime, state.draftNotifyDate)
-            : "";
-
-          const quickDueBtnsHtml = state.draftIsScheduled
-            ? '<button type="button" data-quick-due="' + addDaysIso(TODAY, 30) + '" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">+1 Month</button>' +
-              '<button type="button" data-quick-due="' + addDaysIso(TODAY, 60) + '" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">+2 Months</button>' +
-              '<button type="button" data-quick-due="' + addDaysIso(TODAY, 90) + '" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">+3 Months</button>'
-            : '<button type="button" data-quick-due="2026-12-15" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">Today</button>' +
-              '<button type="button" data-quick-due="2026-12-18" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">+3 Days</button>' +
-              '<button type="button" data-quick-due="2026-12-22" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">Next Week</button>';
-
-          const scheduleBoxHtml = state.draftIsScheduled
-            ? '<div class="rounded-xl border border-indigo-500/35 bg-indigo-500/10 p-3.5 space-y-2.5">' +
-                '<div class="text-xs font-bold text-indigo-700">Auto-Open &amp; Department Email Schedule</div>' +
-                '<p class="text-xs text-[var(--ink-muted)]">This pre-ticket stays saved quietly until the notification date, then automatically opens and emails the department.</p>' +
-                '<div class="flex flex-wrap gap-1.5">' +
-                  PRE_LEAD_OPTIONS.filter((o) => o.id !== "45").map((o) => {
-                    const active = state.draftLeadTime === o.id;
-                    return (
-                      '<button type="button" data-draft-lead-time="' + o.id + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' +
-                        (active ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink)] hover:bg-[var(--surface-muted)]") + '">' +
-                        escapeHtml(o.label) +
-                      '</button>'
-                    );
-                  }).join("") +
-                '</div>' +
-                (state.draftLeadTime === "custom"
-                  ? '<div>' +
-                      '<label for="draft-notify-date" class="block text-xs font-semibold mb-1">Custom Email &amp; Open Date <span class="text-rose-600">*</span></label>' +
-                      '<input id="draft-notify-date" type="date" value="' + escapeHtml(state.draftNotifyDate) + '" class="w-full sm:w-56 px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
-                    '</div>'
-                  : "") +
-                '<div class="text-xs font-medium text-[var(--ink)]">' +
-                  (computedNotifyDate
-                    ? 'Auto-opens &amp; sends email notification on: <strong class="text-indigo-700 tabular-nums">' + escapeHtml(computedNotifyDate) + '</strong>'
-                    : '<span class="text-[var(--ink-muted)]">Pick an Expected Date Needed above to preview when the email notification will send.</span>') +
-                '</div>' +
-                (errs.notifyDate ? '<div class="text-xs text-rose-600 font-medium">' + escapeHtml(errs.notifyDate) + '</div>' : "") +
-              '</div>'
-            : "";
-
-          const draftFilesHtml = state.draftFiles.length === 0
-            ? ""
-            : '<div class="flex flex-wrap gap-1.5 pt-2">' +
-                state.draftFiles.map((f, idx) =>
-                  '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' +
-                    '<span class="truncate max-w-[160px] font-medium">' + escapeHtml(f.name) + '</span>' +
-                    '<span class="text-[var(--ink-muted)]">(' + escapeHtml(f.size) + ')</span>' +
-                    '<button type="button" data-remove-file="' + idx + '" aria-label="Remove file" class="text-rose-600 font-bold pl-1 cursor-pointer">×</button>' +
-                  '</span>'
-                ).join("") +
-              '</div>';
-
-          return (
-            '<div class="max-w-2xl mx-auto space-y-4">' +
-              '<div class="flex flex-wrap items-center justify-between gap-3">' +
-                '<div>' +
-                  '<h1 class="text-xl font-bold tracking-tight">Open a New Ticket</h1>' +
-                  '<p class="text-xs text-[var(--ink-muted)]">Fields marked <span class="text-rose-600 font-bold">*</span> are required.</p>' +
-                '</div>' +
-                '<button type="button" data-go-team-tab="opened" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">← Back to My Tickets</button>' +
-              '</div>' +
-
-              '<form id="team-ticket-form" novalidate class="rounded-2xl border card-grad p-5 space-y-4 shadow-sm">' +
-                '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]/80 px-3 py-2 text-xs">' +
-                  '<span>Requested by: <strong>' + escapeHtml(state.currentStaff) + '</strong></span>' +
-                  '<div class="flex items-center gap-1 p-0.5 rounded-lg bg-[var(--surface-muted)] border border-[var(--surface-border)]">' +
-                    '<button type="button" data-draft-schedule-mode="now" class="px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ' + (!state.draftIsScheduled ? "brand-grad-bg shadow-sm" : "text-[var(--ink-muted)]") + '">Open Now</button>' +
-                    '<button type="button" data-draft-schedule-mode="later" class="px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ' + (state.draftIsScheduled ? "brand-grad-bg shadow-sm" : "text-[var(--ink-muted)]") + '">Schedule Pre-Ticket</button>' +
-                  '</div>' +
-                '</div>' +
-
-                errorBannerHtml +
-
-                '<div>' +
-                  '<div class="text-xs font-semibold mb-1.5">Department <span class="text-rose-600">*</span></div>' +
-                  '<div id="draft-dept-group" class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 rounded-xl ' + (errs.dept ? "ring-2 ring-rose-500 bg-rose-500/5" : "") + '">' + deptButtonsHtml + '</div>' +
-                  (errs.dept ? '<div class="text-xs text-rose-600 mt-1 font-medium">Please select a department.</div>' : "") +
-                '</div>' +
-
-                '<div>' +
-                  '<div class="text-xs font-semibold mb-1.5">Request Type <span class="text-rose-600">*</span></div>' +
-                  '<div id="draft-reqtype-group" class="p-1 rounded-xl ' + (errs.requestType ? "ring-2 ring-rose-500 bg-rose-500/5" : "") + '">' + reqTypeBtnsHtml + '</div>' +
-                  (errs.requestType ? '<div class="text-xs text-rose-600 mt-1 font-medium">Please pick a request type.</div>' : "") +
-                '</div>' +
-
-                '<div>' +
-                  '<label for="draft-location" class="block text-xs font-semibold mb-1">Facility / Location <span class="text-rose-600">*</span></label>' +
-                  '<select id="draft-location" class="w-full px-2.5 py-2 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.location ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '">' + locationOptions + '</select>' +
-                  (state.draftLocation === "__other__"
-                    ? '<div class="mt-2 p-3 rounded-xl border border-[var(--brand-border)] bg-[var(--surface-muted)]/50 space-y-2">' +
-                        '<label for="draft-custom-location" class="block text-xs font-semibold">Enter Facility or Location <span class="text-rose-600">*</span></label>' +
-                        '<input id="draft-custom-location" type="text" value="' + escapeHtml(state.draftCustomLocation || "") + '" placeholder="e.g., Central Park Parking Lot, North Trail, Tennis Court #4" ' +
-                          'class="w-full px-3 py-2 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.location ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '" />' +
-                        '<label class="inline-flex items-center gap-2 text-[11px] text-[var(--ink-muted)] cursor-pointer select-none">' +
-                          '<input id="draft-save-custom-location" type="checkbox"' + (state.draftSaveCustomLocation ? " checked" : "") + ' class="rounded border-[var(--surface-border)]" />' +
-                          '<span>Save this location to the list for future tickets</span>' +
-                        '</label>' +
-                      '</div>'
-                    : "") +
-                  (errs.location ? '<div class="text-xs text-rose-600 mt-1 font-medium">' + escapeHtml(state.draftLocation === "__other__" ? "Please type the facility or location." : "Select a facility or location.") + '</div>' : "") +
-                '</div>' +
-
-                '<div>' +
-                  '<label for="draft-title" class="block text-xs font-semibold mb-1">Ticket Title <span class="text-rose-600">*</span></label>' +
-                  '<input id="draft-title" type="text" value="' + escapeHtml(state.draftTitle) + '" placeholder="e.g., Need registration scanner for Saturday" ' +
-                    'class="w-full px-3 py-2 rounded-xl border bg-[var(--surface-card)] text-sm ' + (errs.title ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '" />' +
-                  (errs.title ? '<div class="text-xs text-rose-600 mt-1 font-medium">Please enter a ticket title.</div>' : "") +
-                '</div>' +
-
-                '<div>' +
-                  '<label for="draft-notes" class="block text-xs font-semibold mb-1">Description / Details <span class="text-rose-600">*</span></label>' +
-                  '<textarea id="draft-notes" rows="3" placeholder="Describe the issue, room/area, or what you need..." ' +
-                    'class="w-full px-3 py-2 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.notes ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '">' + escapeHtml(state.draftNotes) + '</textarea>' +
-                  (errs.notes ? '<div class="text-xs text-rose-600 mt-1 font-medium">Please describe what needs to be done.</div>' : "") +
-                '</div>' +
-
-                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
-                  '<div>' +
-                    '<label for="draft-due" class="min-h-[24px] flex items-center text-xs font-semibold mb-1 whitespace-nowrap">' + (state.draftIsScheduled ? 'Expected Date Needed' : 'Needed By Date') + ' <span class="text-rose-600 ml-0.5">*</span></label>' +
-                    '<input id="draft-due" type="date" value="' + escapeHtml(state.draftDue) + '" ' +
-                      'class="w-full h-9 px-2.5 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.due ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '" />' +
-                    '<div class="flex flex-wrap items-center gap-1.5 mt-1.5">' + quickDueBtnsHtml + '</div>' +
-                    (errs.due ? '<div class="text-xs text-rose-600 mt-1 font-medium">Select a due date.</div>' : "") +
-                  '</div>' +
-                  '<div>' +
-                    '<label for="draft-priority" class="min-h-[24px] flex items-center text-xs font-semibold mb-1">Priority <span class="text-rose-600 ml-0.5">*</span></label>' +
-                    '<select id="draft-priority" class="w-full h-9 px-2.5 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.priority ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '">' +
-                      '<option value=""' + (state.draftPriority === "" ? " selected" : "") + '>Select priority...</option>' +
-                      '<option value="Low"' + (state.draftPriority === "Low" ? " selected" : "") + '>Low — Routine</option>' +
-                      '<option value="Medium"' + (state.draftPriority === "Medium" ? " selected" : "") + '>Medium — Normal</option>' +
-                      '<option value="High"' + (state.draftPriority === "High" ? " selected" : "") + '>High — Time-Sensitive</option>' +
-                      '<option value="Critical"' + (state.draftPriority === "Critical" ? " selected" : "") + '>Critical — Urgent / Safety</option>' +
-                    '</select>' +
-                    (errs.priority ? '<div class="text-xs text-rose-600 mt-1 font-medium">Select a priority.</div>' : "") +
-                  '</div>' +
-                '</div>' +
-
-                scheduleBoxHtml +
-
-                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
-                  '<div>' +
-                    '<label for="draft-project" class="block text-xs font-semibold mb-1">Related Project (Open Projects Only)</label>' +
-                    '<select id="draft-project" class="w-full h-9 px-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' + projOptions + '</select>' +
-                  '</div>' +
-                  '<div>' +
-                    '<label for="draft-sponsor" class="block text-xs font-semibold mb-1">Sponsor (Optional)</label>' +
-                    '<select id="draft-sponsor" class="w-full h-9 px-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' + sponsorOptions + '</select>' +
-                  '</div>' +
-                '</div>' +
-
-                '<div>' +
-                  '<div class="text-xs font-semibold mb-1">Upload Files (Optional)</div>' +
-                  '<div class="rounded-xl border border-dashed border-[var(--surface-border)] bg-[var(--surface-card)]/70 p-3 space-y-2">' +
-                    '<div class="flex flex-wrap items-center gap-2">' +
-                      '<input id="ticket-file-input" type="file" multiple class="hidden" />' +
-                      '<label for="ticket-file-input" class="px-3 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">' +
-                        '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>' +
-                        'Choose Files' +
-                      '</label>' +
-                    '</div>' +
-                    '<div class="text-xs text-[var(--ink-muted)]">Attach photos, PDFs, or spreadsheets.</div>' +
-                    draftFilesHtml +
-                  '</div>' +
-                '</div>' +
-
-                '<div class="flex flex-wrap items-center justify-end gap-2 pt-1">' +
-                  '<button type="button" data-go-team-tab="opened" class="px-4 py-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-semibold cursor-pointer">Cancel</button>' +
-                  '<button type="submit" class="brand-grad-bg px-6 py-2.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">' + (state.draftIsScheduled ? "Save Scheduled Pre-Ticket" : "Submit Ticket") + '</button>' +
-                '</div>' +
-              '</form>' +
-            '</div>'
-          );
-        }
-
       // ====================================
       // INTERACTIVE SCHEDULE CALENDAR VIEW (Lucent-style)
       // ====================================
@@ -5437,6 +5180,263 @@
           }
         });
       }
+
+      // ========================
+      // PORTAL 1: TEAM PORTAL (2 SEPARATE PAGES)
+      // ========================
+      function renderTeamPortal() {
+        if (state.teamTab === "new") {
+          const errs = state.formErrors || {};
+          const errorKeys = Object.keys(errs);
+          const errorBannerHtml = errorKeys.length > 0
+            ? '<div class="rounded-xl border border-rose-500/50 bg-rose-500/10 p-3 text-xs text-rose-600 space-y-1">' +
+                '<div class="font-bold">Please complete all required fields before submitting:</div>' +
+                '<div>Missing: ' + escapeHtml(errorKeys.map((k) => errs[k]).join(", ")) + '</div>' +
+              '</div>'
+            : "";
+
+          const deptButtonsHtml = state.departments.map((d) => {
+            const selected = state.ticketDraftDeptId === d.id;
+            return (
+              '<button type="button" data-draft-dept="' + d.id + '" ' +
+              'class="p-2.5 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between min-h-[60px] ' +
+              (selected ? "brand-grad-bg border-transparent shadow-sm" : "card-grad hover:opacity-95") + '">' +
+                '<div class="text-xs font-bold leading-snug">' + escapeHtml(d.name) + '</div>' +
+                '<div class="text-xs truncate mt-0.5 ' + (selected ? "text-white/85" : "text-[var(--ink-muted)]") + '">Head: ' + escapeHtml(d.head) + '</div>' +
+              '</button>'
+            );
+          }).join("");
+
+          const draftDept = state.ticketDraftDeptId ? getDept(state.ticketDraftDeptId) : null;
+          const reqTypeDetails = draftDept ? getDeptRequestTypeDetails(draftDept.id) : [];
+          const reqTypeBtnsHtml = !draftDept
+            ? '<div class="text-xs text-[var(--ink-muted)] px-2.5 py-2 rounded-xl border border-dashed border-[var(--surface-border)]">Select a department above to choose a request type</div>'
+            : '<div class="space-y-2">' +
+                '<div class="flex flex-wrap gap-1.5">' +
+                  reqTypeDetails.map((item) => {
+                    const active = state.draftRequestType === item.name;
+                    const countBadge = item.count > 0
+                      ? '<span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums ' +
+                          (active ? "bg-white/25 text-white" : "bg-[var(--surface-muted)] text-[var(--ink-muted)]") + '">' + item.count + '</span>'
+                      : "";
+                    return (
+                      '<button type="button" data-draft-reqtype="' + escapeHtml(item.name) + '" ' +
+                      'class="px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer border transition inline-flex items-center ' +
+                      (active ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink)] hover:bg-[var(--surface-muted)]") + '">' +
+                        '<span>' + escapeHtml(item.name) + '</span>' +
+                        countBadge +
+                      '</button>'
+                    );
+                  }).join("") +
+                '</div>' +
+                '<div class="text-[11px] text-[var(--ink-muted)]">Based on previous requests for ' + escapeHtml(draftDept.name) + ' (most frequent first).</div>' +
+                (state.draftRequestType === "Other"
+                  ? '<div class="pt-1">' +
+                      '<label for="draft-custom-reqtype" class="block text-xs font-semibold mb-1">Specify custom request type (optional — saved for future requests)</label>' +
+                      '<input id="draft-custom-reqtype" type="text" value="' + escapeHtml(state.draftCustomRequestType) + '" placeholder="e.g., Badge Printer Setup" class="w-full px-3 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                    '</div>'
+                  : "") +
+              '</div>';
+
+          const liveLocations = getLocationsList();
+          const locationOptions = '<option value=""' + (state.draftLocation === "" ? " selected" : "") + '>Select facility or location...</option>' +
+            liveLocations.map((loc) => '<option value="' + escapeHtml(loc) + '"' + (state.draftLocation === loc ? " selected" : "") + '>' + escapeHtml(loc) + '</option>').join("") +
+            '<option value="__other__"' + (state.draftLocation === "__other__" ? " selected" : "") + '>Other (Type location…)</option>';
+
+          const activeProjects = getActiveOpenProjects();
+          const projOptions = '<option value=""' + (state.draftProjectId === "" ? " selected" : "") + '>Everyday Request (None)</option>' +
+            activeProjects.map((p) => '<option value="' + p.id + '"' + (state.draftProjectId === p.id ? " selected" : "") + '>' + escapeHtml(p.name) + ' (Ends ' + escapeHtml(p.endDate || p.targetDate) + ')</option>').join("");
+
+          const selectedDraftProj = state.draftProjectId ? getProject(state.draftProjectId) : null;
+          const isLinkedToDraftProj = (sp) => !!state.draftProjectId && (sp.projectId === state.draftProjectId || (selectedDraftProj && Array.isArray(selectedDraftProj.sponsorIds) && selectedDraftProj.sponsorIds.includes(sp.id)));
+          const fmtTicketSponsorOpt = (sp, suffix) =>
+            '<option value="' + escapeHtml(sp.id) + '"' + (state.draftSponsorId === sp.id ? " selected" : "") + '>' +
+              escapeHtml(sp.name + " (" + sp.tier + ")" + (suffix ? " — " + suffix : "")) +
+            '</option>';
+          const projLinkedSponsors = state.sponsors.filter(isLinkedToDraftProj);
+          const preCreatedSponsors = state.sponsors.filter((sp) => !isLinkedToDraftProj(sp) && getSponsorLinks(sp.id).isPreCreated);
+          const otherSponsors = state.sponsors.filter((sp) => !isLinkedToDraftProj(sp) && !getSponsorLinks(sp.id).isPreCreated);
+          const sponsorOptions =
+            '<option value=""' + (state.draftSponsorId === "" ? " selected" : "") + '>None (Not Sponsor-Related)</option>' +
+            (projLinkedSponsors.length ? '<optgroup label="Linked to Selected Project">' + projLinkedSponsors.map((sp) => fmtTicketSponsorOpt(sp, "Linked to project")).join("") + '</optgroup>' : "") +
+            (preCreatedSponsors.length ? '<optgroup label="Pre-Created / Ready to Link">' + preCreatedSponsors.map((sp) => fmtTicketSponsorOpt(sp, sp.upcomingEvent ? "For " + sp.upcomingEvent : "Ready to link")).join("") + '</optgroup>' : "") +
+            (otherSponsors.length ? '<optgroup label="Other Sponsor Packages">' + otherSponsors.map((sp) => fmtTicketSponsorOpt(sp, sp.upcomingEvent ? "For " + sp.upcomingEvent : "")).join("") + '</optgroup>' : "");
+
+          const computedNotifyDate = state.draftIsScheduled
+            ? computeNotifyDateForLead(state.draftDue, state.draftLeadTime, state.draftNotifyDate)
+            : "";
+
+          const quickDueBtnsHtml = state.draftIsScheduled
+            ? '<button type="button" data-quick-due="' + addDaysIso(TODAY, 30) + '" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">+1 Month</button>' +
+              '<button type="button" data-quick-due="' + addDaysIso(TODAY, 60) + '" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">+2 Months</button>' +
+              '<button type="button" data-quick-due="' + addDaysIso(TODAY, 90) + '" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">+3 Months</button>'
+            : '<button type="button" data-quick-due="2026-12-15" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">Today</button>' +
+              '<button type="button" data-quick-due="2026-12-18" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">+3 Days</button>' +
+              '<button type="button" data-quick-due="2026-12-22" class="px-2 py-0.5 rounded-md border border-[var(--surface-border)] bg-[var(--surface-card)] text-[11px] font-medium whitespace-nowrap cursor-pointer hover:bg-[var(--surface-muted)]">Next Week</button>';
+
+          const scheduleBoxHtml = state.draftIsScheduled
+            ? '<div class="rounded-xl border border-indigo-500/35 bg-indigo-500/10 p-3.5 space-y-2.5">' +
+                '<div class="text-xs font-bold text-indigo-700">Auto-Open &amp; Department Email Schedule</div>' +
+                '<p class="text-xs text-[var(--ink-muted)]">This pre-ticket stays saved quietly until the notification date, then automatically opens and emails the department.</p>' +
+                '<div class="flex flex-wrap gap-1.5">' +
+                  PRE_LEAD_OPTIONS.filter((o) => o.id !== "45").map((o) => {
+                    const active = state.draftLeadTime === o.id;
+                    return (
+                      '<button type="button" data-draft-lead-time="' + o.id + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer transition ' +
+                        (active ? "brand-grad-bg border-transparent shadow-sm" : "border-[var(--surface-border)] bg-[var(--surface-card)] text-[var(--ink)] hover:bg-[var(--surface-muted)]") + '">' +
+                        escapeHtml(o.label) +
+                      '</button>'
+                    );
+                  }).join("") +
+                '</div>' +
+                (state.draftLeadTime === "custom"
+                  ? '<div>' +
+                      '<label for="draft-notify-date" class="block text-xs font-semibold mb-1">Custom Email &amp; Open Date <span class="text-rose-600">*</span></label>' +
+                      '<input id="draft-notify-date" type="date" value="' + escapeHtml(state.draftNotifyDate) + '" class="w-full sm:w-56 px-2.5 py-1.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs" />' +
+                    '</div>'
+                  : "") +
+                '<div class="text-xs font-medium text-[var(--ink)]">' +
+                  (computedNotifyDate
+                    ? 'Auto-opens &amp; sends email notification on: <strong class="text-indigo-700 tabular-nums">' + escapeHtml(computedNotifyDate) + '</strong>'
+                    : '<span class="text-[var(--ink-muted)]">Pick an Expected Date Needed above to preview when the email notification will send.</span>') +
+                '</div>' +
+                (errs.notifyDate ? '<div class="text-xs text-rose-600 font-medium">' + escapeHtml(errs.notifyDate) + '</div>' : "") +
+              '</div>'
+            : "";
+
+          const draftFilesHtml = state.draftFiles.length === 0
+            ? ""
+            : '<div class="flex flex-wrap gap-1.5 pt-2">' +
+                state.draftFiles.map((f, idx) =>
+                  '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' +
+                    '<span class="truncate max-w-[160px] font-medium">' + escapeHtml(f.name) + '</span>' +
+                    '<span class="text-[var(--ink-muted)]">(' + escapeHtml(f.size) + ')</span>' +
+                    '<button type="button" data-remove-file="' + idx + '" aria-label="Remove file" class="text-rose-600 font-bold pl-1 cursor-pointer">×</button>' +
+                  '</span>'
+                ).join("") +
+              '</div>';
+
+          return (
+            '<div class="max-w-2xl mx-auto space-y-4">' +
+              '<div class="flex flex-wrap items-center justify-between gap-3">' +
+                '<div>' +
+                  '<h1 class="text-xl font-bold tracking-tight">Open a New Ticket</h1>' +
+                  '<p class="text-xs text-[var(--ink-muted)]">Fields marked <span class="text-rose-600 font-bold">*</span> are required.</p>' +
+                '</div>' +
+                '<button type="button" data-go-team-tab="opened" class="px-3.5 py-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer">← Back to My Tickets</button>' +
+              '</div>' +
+
+              '<form id="team-ticket-form" novalidate class="rounded-2xl border card-grad p-5 space-y-4 shadow-sm">' +
+                '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)]/80 px-3 py-2 text-xs">' +
+                  '<span>Requested by: <strong>' + escapeHtml(state.currentStaff) + '</strong></span>' +
+                  '<div class="flex items-center gap-1 p-0.5 rounded-lg bg-[var(--surface-muted)] border border-[var(--surface-border)]">' +
+                    '<button type="button" data-draft-schedule-mode="now" class="px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ' + (!state.draftIsScheduled ? "brand-grad-bg shadow-sm" : "text-[var(--ink-muted)]") + '">Open Now</button>' +
+                    '<button type="button" data-draft-schedule-mode="later" class="px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ' + (state.draftIsScheduled ? "brand-grad-bg shadow-sm" : "text-[var(--ink-muted)]") + '">Schedule Pre-Ticket</button>' +
+                  '</div>' +
+                '</div>' +
+
+                errorBannerHtml +
+
+                '<div>' +
+                  '<div class="text-xs font-semibold mb-1.5">Department <span class="text-rose-600">*</span></div>' +
+                  '<div id="draft-dept-group" class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 rounded-xl ' + (errs.dept ? "ring-2 ring-rose-500 bg-rose-500/5" : "") + '">' + deptButtonsHtml + '</div>' +
+                  (errs.dept ? '<div class="text-xs text-rose-600 mt-1 font-medium">Please select a department.</div>' : "") +
+                '</div>' +
+
+                '<div>' +
+                  '<div class="text-xs font-semibold mb-1.5">Request Type <span class="text-rose-600">*</span></div>' +
+                  '<div id="draft-reqtype-group" class="p-1 rounded-xl ' + (errs.requestType ? "ring-2 ring-rose-500 bg-rose-500/5" : "") + '">' + reqTypeBtnsHtml + '</div>' +
+                  (errs.requestType ? '<div class="text-xs text-rose-600 mt-1 font-medium">Please pick a request type.</div>' : "") +
+                '</div>' +
+
+                '<div>' +
+                  '<label for="draft-location" class="block text-xs font-semibold mb-1">Facility / Location <span class="text-rose-600">*</span></label>' +
+                  '<select id="draft-location" class="w-full px-2.5 py-2 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.location ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '">' + locationOptions + '</select>' +
+                  (state.draftLocation === "__other__"
+                    ? '<div class="mt-2 p-3 rounded-xl border border-[var(--brand-border)] bg-[var(--surface-muted)]/50 space-y-2">' +
+                        '<label for="draft-custom-location" class="block text-xs font-semibold">Enter Facility or Location <span class="text-rose-600">*</span></label>' +
+                        '<input id="draft-custom-location" type="text" value="' + escapeHtml(state.draftCustomLocation || "") + '" placeholder="e.g., Central Park Parking Lot, North Trail, Tennis Court #4" ' +
+                          'class="w-full px-3 py-2 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.location ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '" />' +
+                        '<label class="inline-flex items-center gap-2 text-[11px] text-[var(--ink-muted)] cursor-pointer select-none">' +
+                          '<input id="draft-save-custom-location" type="checkbox"' + (state.draftSaveCustomLocation ? " checked" : "") + ' class="rounded border-[var(--surface-border)]" />' +
+                          '<span>Save this location to the list for future tickets</span>' +
+                        '</label>' +
+                      '</div>'
+                    : "") +
+                  (errs.location ? '<div class="text-xs text-rose-600 mt-1 font-medium">' + escapeHtml(state.draftLocation === "__other__" ? "Please type the facility or location." : "Select a facility or location.") + '</div>' : "") +
+                '</div>' +
+
+                '<div>' +
+                  '<label for="draft-title" class="block text-xs font-semibold mb-1">Ticket Title <span class="text-rose-600">*</span></label>' +
+                  '<input id="draft-title" type="text" value="' + escapeHtml(state.draftTitle) + '" placeholder="e.g., Need registration scanner for Saturday" ' +
+                    'class="w-full px-3 py-2 rounded-xl border bg-[var(--surface-card)] text-sm ' + (errs.title ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '" />' +
+                  (errs.title ? '<div class="text-xs text-rose-600 mt-1 font-medium">Please enter a ticket title.</div>' : "") +
+                '</div>' +
+
+                '<div>' +
+                  '<label for="draft-notes" class="block text-xs font-semibold mb-1">Description / Details <span class="text-rose-600">*</span></label>' +
+                  '<textarea id="draft-notes" rows="3" placeholder="Describe the issue, room/area, or what you need..." ' +
+                    'class="w-full px-3 py-2 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.notes ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '">' + escapeHtml(state.draftNotes) + '</textarea>' +
+                  (errs.notes ? '<div class="text-xs text-rose-600 mt-1 font-medium">Please describe what needs to be done.</div>' : "") +
+                '</div>' +
+
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                  '<div>' +
+                    '<label for="draft-due" class="min-h-[24px] flex items-center text-xs font-semibold mb-1 whitespace-nowrap">' + (state.draftIsScheduled ? 'Expected Date Needed' : 'Needed By Date') + ' <span class="text-rose-600 ml-0.5">*</span></label>' +
+                    '<input id="draft-due" type="date" value="' + escapeHtml(state.draftDue) + '" ' +
+                      'class="w-full h-9 px-2.5 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.due ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '" />' +
+                    '<div class="flex flex-wrap items-center gap-1.5 mt-1.5">' + quickDueBtnsHtml + '</div>' +
+                    (errs.due ? '<div class="text-xs text-rose-600 mt-1 font-medium">Select a due date.</div>' : "") +
+                  '</div>' +
+                  '<div>' +
+                    '<label for="draft-priority" class="min-h-[24px] flex items-center text-xs font-semibold mb-1">Priority <span class="text-rose-600 ml-0.5">*</span></label>' +
+                    '<select id="draft-priority" class="w-full h-9 px-2.5 rounded-xl border bg-[var(--surface-card)] text-xs ' + (errs.priority ? "border-rose-500 ring-1 ring-rose-500" : "border-[var(--surface-border)]") + '">' +
+                      '<option value=""' + (state.draftPriority === "" ? " selected" : "") + '>Select priority...</option>' +
+                      '<option value="Low"' + (state.draftPriority === "Low" ? " selected" : "") + '>Low — Routine</option>' +
+                      '<option value="Medium"' + (state.draftPriority === "Medium" ? " selected" : "") + '>Medium — Normal</option>' +
+                      '<option value="High"' + (state.draftPriority === "High" ? " selected" : "") + '>High — Time-Sensitive</option>' +
+                      '<option value="Critical"' + (state.draftPriority === "Critical" ? " selected" : "") + '>Critical — Urgent / Safety</option>' +
+                    '</select>' +
+                    (errs.priority ? '<div class="text-xs text-rose-600 mt-1 font-medium">Select a priority.</div>' : "") +
+                  '</div>' +
+                '</div>' +
+
+                scheduleBoxHtml +
+
+                '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+                  '<div>' +
+                    '<label for="draft-project" class="block text-xs font-semibold mb-1">Related Project (Open Projects Only)</label>' +
+                    '<select id="draft-project" class="w-full h-9 px-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' + projOptions + '</select>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label for="draft-sponsor" class="block text-xs font-semibold mb-1">Sponsor (Optional)</label>' +
+                    '<select id="draft-sponsor" class="w-full h-9 px-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs">' + sponsorOptions + '</select>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div>' +
+                  '<div class="text-xs font-semibold mb-1">Upload Files (Optional)</div>' +
+                  '<div class="rounded-xl border border-dashed border-[var(--surface-border)] bg-[var(--surface-card)]/70 p-3 space-y-2">' +
+                    '<div class="flex flex-wrap items-center gap-2">' +
+                      '<input id="ticket-file-input" type="file" multiple class="hidden" />' +
+                      '<label for="ticket-file-input" class="px-3 py-1.5 rounded-lg border border-[var(--surface-border)] bg-[var(--surface-card)] hover:bg-[var(--surface-muted)] text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">' +
+                        '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>' +
+                        'Choose Files' +
+                      '</label>' +
+                    '</div>' +
+                    '<div class="text-xs text-[var(--ink-muted)]">Attach photos, PDFs, or spreadsheets.</div>' +
+                    draftFilesHtml +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="flex flex-wrap items-center justify-end gap-2 pt-1">' +
+                  '<button type="button" data-go-team-tab="opened" class="px-4 py-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-card)] text-xs font-semibold cursor-pointer">Cancel</button>' +
+                  '<button type="submit" class="brand-grad-bg px-6 py-2.5 rounded-xl text-xs font-semibold shadow-sm cursor-pointer">' + (state.draftIsScheduled ? "Save Scheduled Pre-Ticket" : "Submit Ticket") + '</button>' +
+                '</div>' +
+              '</form>' +
+            '</div>'
+          );
+        }
 
       // Page 1c: Proofs to Review (Staff)
         if (state.teamTab === "proofs") {
