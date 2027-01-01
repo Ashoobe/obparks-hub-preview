@@ -483,6 +483,23 @@
       animation: viewFadeSlide 620ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
     }
 
+    /* ===== View Transitions API Theme-Reveal Engine (Code & Chill 1955007802326328) ===== */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-old(root) {
+      z-index: 1;
+    }
+    ::view-transition-new(root) {
+      z-index: 9999;
+    }
+    html.is-theme-vt,
+    html.is-theme-vt * {
+      transition: none !important;
+    }
+
     /* ===== 8 Distinct Signature Page Transitions (Code & Chill Motion System) ===== */
     @keyframes animHomeRise {
       from { opacity: 0; transform: translateY(18px) scale(0.992); filter: blur(3px); }
@@ -4299,8 +4316,14 @@
               '</div>'
             : "";
 
+          const isDarkNow = getEffectiveCardBgHex() === "#0f172a";
+          const sunIconSvg = '<svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+          const moonIconSvg = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
           userSlot.innerHTML =
             '<div class="relative flex items-center gap-1.5 sm:gap-2">' +
+              '<button id="header-theme-toggle-btn" type="button" aria-label="' + (isDarkNow ? "Switch to Light Mode" : "Switch to Dark Mode") + '" title="' + (isDarkNow ? "Switch to Light Mode" : "Switch to Dark Mode") + '" class="btn-press relative w-9 h-9 rounded-full border border-[var(--surface-border)] ' + (isDarkNow ? "bg-slate-800" : "bg-[var(--surface-card)]/90") + ' hover:border-[var(--brand-border)] flex items-center justify-center text-[var(--ink)] shadow-xs cursor-pointer shrink-0">' +
+                (isDarkNow ? sunIconSvg : moonIconSvg) +
+              '</button>' +
               '<button id="header-bell-btn" type="button" aria-label="Notifications" aria-expanded="' + (headerBellOpen ? "true" : "false") + '" class="btn-press relative w-9 h-9 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 hover:border-[var(--brand-border)] flex items-center justify-center text-[var(--ink)] shadow-xs cursor-pointer shrink-0">' +
                 '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
                 (unreadNotifs > 0
@@ -8352,9 +8375,12 @@
               '<div class="flex flex-wrap items-start justify-between gap-2">' +
                 '<div>' +
                   '<h2 class="text-base font-bold">1. Color Theme</h2>' +
-                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Pick a theme or custom colors — button and banner text automatically switch between dark and white for WCAG ADA readability.</p>' +
+                  '<p class="text-xs text-[var(--ink-muted)] mt-0.5">Pick a theme or custom colors — text contrast adapts automatically, and every switch plays a fresh reveal animation.</p>' +
                 '</div>' +
-                '<div id="settings-brand-contrast-badge">' + getBrandContrastBadgeHtml() + '</div>' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<span id="settings-reveal-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--surface-muted)] text-[var(--ink-muted)] border border-[var(--surface-border)]">' + (lastThemeRevealLabel ? ("Effect: " + escapeHtml(lastThemeRevealLabel)) : "6 Reveal Effects Ready") + '</span>' +
+                  '<div id="settings-brand-contrast-badge">' + getBrandContrastBadgeHtml() + '</div>' +
+                '</div>' +
               '</div>' +
               '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' + presetCardsHtml + '</div>' +
               '<div class="pt-3 border-t border-[var(--surface-border)]">' +
@@ -12433,26 +12459,39 @@
 
         document.querySelectorAll("[data-hex1]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            state.brand1 = btn.getAttribute("data-hex1");
-            state.brand2 = btn.getAttribute("data-hex2");
-            state.hasUnsavedSettings = isPrefsDirty();
-            render();
+            const nextH1 = btn.getAttribute("data-hex1");
+            const nextH2 = btn.getAttribute("data-hex2");
+            if (nextH1.toLowerCase() === state.brand1.toLowerCase() && nextH2.toLowerCase() === state.brand2.toLowerCase()) return;
+            runThemeTransition(btn, () => {
+              state.brand1 = nextH1;
+              state.brand2 = nextH2;
+              state.hasUnsavedSettings = isPrefsDirty();
+              render();
+            });
           });
         });
 
         document.querySelectorAll("[data-card-choice]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            state.cardStyle = btn.getAttribute("data-card-choice");
-            state.hasUnsavedSettings = isPrefsDirty();
-            render();
+            const nextStyle = btn.getAttribute("data-card-choice");
+            if (nextStyle === state.cardStyle) return;
+            runThemeTransition(btn, () => {
+              state.cardStyle = nextStyle;
+              state.hasUnsavedSettings = isPrefsDirty();
+              render();
+            });
           });
         });
 
         document.querySelectorAll("[data-surface-choice]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            state.surfaceMode = btn.getAttribute("data-surface-choice");
-            state.hasUnsavedSettings = isPrefsDirty();
-            render();
+            const nextMode = btn.getAttribute("data-surface-choice");
+            if (nextMode === state.surfaceMode) return;
+            runThemeTransition(btn, () => {
+              state.surfaceMode = nextMode;
+              state.hasUnsavedSettings = isPrefsDirty();
+              render();
+            });
           });
         });
 
@@ -15474,7 +15513,134 @@
         }
       }
 
+      const THEME_REVEAL_EFFECTS = [
+        { id: "circle", label: "Circle Wipe" },
+        { id: "diagonal", label: "Diagonal Sweep" },
+        { id: "diamond", label: "Diamond Burst" },
+        { id: "horizontal", label: "Horizontal Curtain" },
+        { id: "split", label: "Center Split" },
+        { id: "wave", label: "Rising Wave" }
+      ];
+      let themeRevealCursor = 0;
+      let lastThemeRevealLabel = "";
+      let activeThemeVt = false;
+
+      function runThemeTransition(originEl, mutateFn, forcedEffectId) {
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const canVt = typeof document.startViewTransition === "function" && !reduceMotion && !activeThemeVt;
+        let effect;
+        if (forcedEffectId) {
+          effect = THEME_REVEAL_EFFECTS.find((e) => e.id === forcedEffectId) || THEME_REVEAL_EFFECTS[0];
+        } else {
+          effect = THEME_REVEAL_EFFECTS[themeRevealCursor % THEME_REVEAL_EFFECTS.length];
+          themeRevealCursor = (themeRevealCursor + 1) % THEME_REVEAL_EFFECTS.length;
+        }
+        lastThemeRevealLabel = effect.label;
+        const shellEl = document.getElementById("app-shell");
+        if (shellEl) shellEl.setAttribute("data-last-theme-anim", effect.id);
+
+        if (!canVt) {
+          mutateFn();
+          const pill = document.getElementById("settings-reveal-pill");
+          if (pill) pill.textContent = "Effect: " + effect.label;
+          return;
+        }
+
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 800;
+        let ox = vw * 0.5;
+        let oy = vh * 0.5;
+        if (originEl && typeof originEl.getBoundingClientRect === "function") {
+          const r = originEl.getBoundingClientRect();
+          ox = r.left + r.width / 2;
+          oy = r.top + r.height / 2;
+        }
+        const maxR = Math.hypot(Math.max(ox, vw - ox), Math.max(oy, vh - oy));
+        const oxPct = Math.round((ox / vw) * 1000) / 10;
+        const oyPct = Math.round((oy / vh) * 1000) / 10;
+
+        let frames;
+        let dur = 720;
+        let easing = "cubic-bezier(0.65, 0, 0.35, 1)";
+        if (effect.id === "circle") {
+          frames = [
+            "circle(0px at " + ox + "px " + oy + "px)",
+            "circle(" + Math.ceil(maxR) + "px at " + ox + "px " + oy + "px)"
+          ];
+          dur = 720;
+          easing = "cubic-bezier(0.65, 0, 0.35, 1)";
+        } else if (effect.id === "diagonal") {
+          frames = [
+            "polygon(0% 0%, 0% 0%, 0% 0%)",
+            "polygon(0% 0%, 220% 0%, 0% 220%)"
+          ];
+          dur = 740;
+          easing = "cubic-bezier(0.65, 0, 0.35, 1)";
+        } else if (effect.id === "diamond") {
+          frames = [
+            "polygon(" + oxPct + "% " + oyPct + "%, " + oxPct + "% " + oyPct + "%, " + oxPct + "% " + oyPct + "%, " + oxPct + "% " + oyPct + "%)",
+            "polygon(" + oxPct + "% -150%, 250% " + oyPct + "%, " + oxPct + "% 250%, -150% " + oyPct + "%)"
+          ];
+          dur = 760;
+          easing = "cubic-bezier(0.22, 1, 0.36, 1)";
+        } else if (effect.id === "horizontal") {
+          frames = ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 0%)"];
+          dur = 680;
+          easing = "cubic-bezier(0.65, 0, 0.35, 1)";
+        } else if (effect.id === "split") {
+          frames = ["inset(0% 50% 0% 50%)", "inset(0% 0% 0% 0%)"];
+          dur = 720;
+          easing = "cubic-bezier(0.22, 1, 0.36, 1)";
+        } else {
+          frames = ["inset(100% 0% 0% 0%)", "inset(0% 0% 0% 0%)"];
+          dur = 740;
+          easing = "cubic-bezier(0.16, 1, 0.3, 1)";
+        }
+
+        activeThemeVt = true;
+        document.documentElement.classList.add("is-theme-vt");
+        let transition;
+        try {
+          transition = document.startViewTransition(() => {
+            mutateFn();
+            const pill = document.getElementById("settings-reveal-pill");
+            if (pill) pill.textContent = "Effect: " + effect.label;
+          });
+        } catch (err) {
+          document.documentElement.classList.remove("is-theme-vt");
+          activeThemeVt = false;
+          mutateFn();
+          return;
+        }
+        transition.ready.then(() => {
+          const anim = document.documentElement.animate(
+            { clipPath: frames },
+            { duration: dur, easing, pseudoElement: "::view-transition-new(root)" }
+          );
+          if (anim && anim.finished) {
+            anim.finished.catch(() => {});
+          }
+        }).catch(() => {});
+        transition.finished.finally(() => {
+          document.documentElement.classList.remove("is-theme-vt");
+          activeThemeVt = false;
+        });
+      }
+
       document.getElementById("header-user-slot").addEventListener("click", (e) => {
+        const themeToggleBtn = e.target.closest("#header-theme-toggle-btn");
+        if (themeToggleBtn) {
+          e.stopPropagation();
+          const isDarkNow = getEffectiveCardBgHex() === "#0f172a";
+          runThemeTransition(themeToggleBtn, () => {
+            state.surfaceMode = isDarkNow ? "light" : "dark";
+            saveCurrentPrefsForUser(state.currentStaff);
+            applyTheme();
+            renderHeaderControls();
+            renderSidebar();
+          }, "circle");
+          return;
+        }
         const bellBtn = e.target.closest("#header-bell-btn");
         if (bellBtn) {
           e.stopPropagation();
