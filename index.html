@@ -4447,18 +4447,27 @@
           if (thumb) thumb.style.opacity = "0";
           return;
         }
-        const left = activeBtn.offsetLeft;
-        const width = activeBtn.offsetWidth;
+        const swRect = switcher.getBoundingClientRect();
+        const btnRect = activeBtn.getBoundingClientRect();
+        if (btnRect.width < 8 || swRect.width < 8) return;
+        const left = btnRect.left - swRect.left - (switcher.clientLeft || 0);
+        const width = btnRect.width;
         thumb.style.opacity = "1";
-        if (animate && lastPortalPillRect) {
+        if (animate && lastPortalPillRect && Math.abs(lastPortalPillRect.left - left) + Math.abs(lastPortalPillRect.width - width) > 1) {
           thumb.style.transition = "none";
-          thumb.style.width = lastPortalPillRect.width + "px";
-          thumb.style.transform = "translateX(" + lastPortalPillRect.left + "px)";
+          thumb.style.width = lastPortalPillRect.width.toFixed(2) + "px";
+          thumb.style.transform = "translateX(" + lastPortalPillRect.left.toFixed(2) + "px)";
+          void thumb.offsetWidth;
+          thumb.style.transition = "";
+          thumb.style.width = width.toFixed(2) + "px";
+          thumb.style.transform = "translateX(" + left.toFixed(2) + "px)";
+        } else {
+          thumb.style.transition = "none";
+          thumb.style.width = width.toFixed(2) + "px";
+          thumb.style.transform = "translateX(" + left.toFixed(2) + "px)";
           void thumb.offsetWidth;
           thumb.style.transition = "";
         }
-        thumb.style.width = width + "px";
-        thumb.style.transform = "translateX(" + left + "px)";
         lastPortalPillRect = { left, width };
       }
 
@@ -4518,8 +4527,13 @@
               );
             }).join("");
           const countChanged = prevBtnCount !== visiblePortals.length;
-          if (countChanged) lastPortalPillRect = null;
-          positionPortalPillThumb(!countChanged);
+          if (countChanged) {
+            lastPortalPillRect = null;
+            positionPortalPillThumb(false);
+            requestAnimationFrame(() => positionPortalPillThumb(false));
+          } else {
+            positionPortalPillThumb(true);
+          }
         }
 
         const userSlot = document.getElementById("header-user-slot");
@@ -11626,7 +11640,12 @@
             state.signInShowPersonas = false;
             headerAccountOpen = false;
             headerBellOpen = false;
+            lastPortalPillRect = null;
             render();
+            requestAnimationFrame(() => {
+              positionPortalPillThumb(false);
+              setTimeout(() => positionPortalPillThumb(false), 180);
+            });
             const infoNow = getActiveAccessInfo();
             showToast("Signed in as " + pName, infoNow.role + " · " + infoNow.summary);
           });
@@ -17409,6 +17428,13 @@
       });
       if (typeof ResizeObserver !== "undefined" && appHeaderEl) {
         new ResizeObserver(updateHeaderHeight).observe(appHeaderEl);
+      }
+      const portalSwitcherEl = document.getElementById("portal-switcher");
+      if (typeof ResizeObserver !== "undefined" && portalSwitcherEl) {
+        new ResizeObserver(() => positionPortalPillThumb(false)).observe(portalSwitcherEl);
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => positionPortalPillThumb(false)).catch(() => {});
       }
 
       state.departments.forEach(syncDeptMembers);
