@@ -506,6 +506,34 @@
       display: none !important;
     }
 
+    /* Branded Microsoft 365 Sign-In Screen */
+    @keyframes signinFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes signinCardRise {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .signin-overlay {
+      animation: signinFadeIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      background:
+        radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--brand) 18%, transparent) 0%, transparent 45%),
+        radial-gradient(circle at 84% 78%, color-mix(in srgb, var(--brand-2) 18%, transparent) 0%, transparent 46%),
+        var(--surface-bg);
+    }
+    .signin-card {
+      animation: signinCardRise 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .signin-role-item {
+      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, background-color 160ms ease;
+    }
+    .signin-role-item:hover {
+      transform: translateY(-1px);
+      border-color: var(--brand-border);
+      background-color: color-mix(in srgb, var(--brand) 6%, var(--surface-card));
+    }
+
     /* Schedule Calendar Day Cells */
     .cal-day-cell {
       min-height: 76px;
@@ -1446,6 +1474,9 @@
 
     <!-- Toast Container (inside #app-shell to inherit theme/gradient vars) -->
     <div id="toast-container" class="fixed bottom-16 left-4 right-4 sm:left-auto sm:w-full z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
+
+    <!-- Branded Microsoft 365 Sign-In Screen (Mockup SSO Overlay) -->
+    <div id="signin-screen" class="hidden fixed inset-0 z-[80] overflow-y-auto signin-overlay p-4 sm:p-6"></div>
   </div>
 
   <script>
@@ -2079,6 +2110,10 @@
         managerOverviewChart: "donut", // "donut" | "bars"
         adminOverviewChart: "donut", // "donut" | "bars"
         cleanDemoMode: false,
+        signedInUser: "",
+        isSignedOut: false,
+        signInShowPersonas: false,
+        signInEnforceAccess: true,
         scheduleYear: 2026,
         scheduleMonth: 11, // 0-indexed (11 = Dec 2026)
         scheduleSelectedDate: "2026-12-18",
@@ -2631,6 +2666,7 @@
       let orgDragPayload = null;
       let orgRenamingDeptId = null;
       let headerBellOpen = false;
+      let headerAccountOpen = false;
 
       function isDeptAncestorOrSelf(ancestorId, targetDeptId) {
         if (!ancestorId || !targetDeptId) return false;
@@ -3753,6 +3789,7 @@
       }
 
       function getActiveActorName() {
+        if (state.signedInUser) return state.signedInUser;
         if (state.portal === "team") return state.currentStaff;
         if (state.portal === "manager") {
           const m = getActiveManagerMember();
@@ -3762,6 +3799,11 @@
       }
 
       function getActiveActorRole() {
+        if (state.signedInUser) {
+          if (state.signedInUser === state.org.executiveName) return "Admin";
+          const sProf = getStaffProfile(state.signedInUser);
+          return (sProf && sProf.role) || "Team";
+        }
         if (state.portal === "team") {
           const prof = getStaffProfile(state.currentStaff);
           if (state.currentStaff === state.org.executiveName) return "Admin";
@@ -3772,6 +3814,14 @@
           return (m && (m.isHead ? "Lead Manager" : m.accessLevel)) || "Manager";
         }
         return "Admin";
+      }
+
+      function getActiveActorEmail() {
+        const name = getActiveActorName();
+        if (name === state.org.executiveName) return "lkosey@obparks.org";
+        const prof = getStaffProfile(name);
+        if (prof && prof.email) return prof.email;
+        return name ? String(name).toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "") + "@obparks.org" : "user@obparks.org";
       }
 
       function getActiveAccessInfo() {
@@ -3943,8 +3993,17 @@
 
       function showToast(title, subtitle, variant, onUndo) {
         const container = document.getElementById("toast-container");
+        if (!container) return;
+        const cleanTitle = String(title || "");
+        Array.from(container.children).forEach((el) => {
+          if (el.dataset && el.dataset.toastTitle === cleanTitle) el.remove();
+        });
+        while (container.children.length >= 2) {
+          container.firstElementChild.remove();
+        }
         const isErr = variant === "error";
         const toast = document.createElement("div");
+        toast.dataset.toastTitle = cleanTitle;
         toast.className = "toast-enter pointer-events-auto rounded-xl border bg-[var(--surface-card)] text-[var(--ink)] shadow-lg px-4 py-3 flex items-start gap-3 " +
           (isErr ? "border-rose-500/60" : "border-[var(--surface-border)]");
         toast.innerHTML =
@@ -4361,28 +4420,40 @@
           : portals;
         const switcherEl = document.getElementById("portal-switcher");
         const prevBtnCount = switcherEl.querySelectorAll("[data-switch-portal]").length;
-        switcherEl.innerHTML =
-          '<span class="portal-pill-thumb brand-grad-bg shadow-sm" aria-hidden="true"></span>' +
-          visiblePortals.map((p) => {
-            const active = !state.showSettings && state.portal === p.id;
-            const allowed = canAccessPortal(p.id, accessInfo);
-            const reqLabel = getPortalRequiredRoleLabel(p.id);
-            const tip = allowed
-              ? p.label + " — Allowed for " + accessInfo.role + " access"
-              : p.label + " — Requires " + reqLabel + " access (unlocked in preview mode)";
-            return (
-              '<button type="button" data-switch-portal="' + p.id + '" ' +
-              'title="' + escapeHtml(tip) + '" ' +
-              'class="relative z-10 btn-press w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer ' +
-              (active ? "is-portal-active text-[var(--brand-fg)]" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
-                p.icon +
-                '<span>' + escapeHtml(p.label) + '</span>' +
-              '</button>'
-            );
-          }).join("");
-        const countChanged = prevBtnCount !== visiblePortals.length;
-        if (countChanged) lastPortalPillRect = null;
-        positionPortalPillThumb(!countChanged);
+        if (visiblePortals.length === 1) {
+          const onlyP = visiblePortals[0];
+          switcherEl.className = "flex items-center w-full md:w-auto justify-center md:justify-start";
+          switcherEl.innerHTML =
+            '<span data-switch-portal="' + onlyP.id + '" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-[var(--ink-muted)]">' +
+              onlyP.icon +
+              '<span>' + escapeHtml(onlyP.label) + '</span>' +
+            '</span>';
+          lastPortalPillRect = null;
+        } else {
+          switcherEl.className = "relative flex items-center p-1 rounded-full border border-[var(--surface-border)] bg-[var(--surface-muted)]/70 w-full md:w-auto";
+          switcherEl.innerHTML =
+            '<span class="portal-pill-thumb brand-grad-bg shadow-sm" aria-hidden="true"></span>' +
+            visiblePortals.map((p) => {
+              const active = !state.showSettings && state.portal === p.id;
+              const allowed = canAccessPortal(p.id, accessInfo);
+              const reqLabel = getPortalRequiredRoleLabel(p.id);
+              const tip = allowed
+                ? p.label + " — Allowed for " + accessInfo.role + " access"
+                : p.label + " — Requires " + reqLabel + " access (unlocked in preview mode)";
+              return (
+                '<button type="button" data-switch-portal="' + p.id + '" ' +
+                'title="' + escapeHtml(tip) + '" ' +
+                'class="relative z-10 btn-press w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer ' +
+                (active ? "is-portal-active text-[var(--brand-fg)]" : "text-[var(--ink-muted)] hover:text-[var(--ink)]") + '">' +
+                  p.icon +
+                  '<span>' + escapeHtml(p.label) + '</span>' +
+                '</button>'
+              );
+            }).join("");
+          const countChanged = prevBtnCount !== visiblePortals.length;
+          if (countChanged) lastPortalPillRect = null;
+          positionPortalPillThumb(!countChanged);
+        }
 
         const userSlot = document.getElementById("header-user-slot");
         if (userSlot) {
@@ -4445,46 +4516,82 @@
 
           const isDarkNow = getEffectiveCardBgHex() === "#0f172a";
           const isDemoClean = !!state.cleanDemoMode;
-          const sunIconSvg = '<svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+          const activeEmail = getActiveActorEmail();
+          const sunIconSvg = '<svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
           const moonIconSvg = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
           const eyeOffSvg = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
           const eyeOnSvg = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+          const accountPopoverHtml = headerAccountOpen
+            ? '<div id="header-account-panel" class="action-popover right-0 top-[50px] w-[280px] rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] shadow-xl overflow-hidden z-50">' +
+                '<div class="p-3.5 border-b border-[var(--surface-border)] bg-[var(--surface-muted)]/35 space-y-2.5">' +
+                  '<div class="flex items-center gap-2.5">' +
+                    '<span class="relative w-10 h-10 rounded-full brand-grad-bg text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-xs">' +
+                      escapeHtml(userInitials) +
+                      '<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--surface-card)]" aria-hidden="true"></span>' +
+                    '</span>' +
+                    '<div class="min-w-0 flex-1 leading-tight">' +
+                      '<div class="text-xs font-bold text-[var(--ink)] truncate">' + escapeHtml(activeUser) + '</div>' +
+                      '<div class="text-[11px] text-[var(--ink-muted)] truncate mt-0.5">' + escapeHtml(activeEmail) + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--surface-border)]/70">' +
+                    '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold brand-soft border">' +
+                      '<svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' +
+                      escapeHtml(accessInfo.role) +
+                    '</span>' +
+                    '<span class="text-[10px] font-medium text-[var(--ink-muted)] truncate">' + escapeHtml(accessInfo.summary) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="p-1.5 space-y-0.5">' +
+                  '<button id="acct-theme-toggle-btn" type="button" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer transition-colors">' +
+                    '<span class="inline-flex items-center gap-2.5">' +
+                      '<span class="w-4 h-4 flex items-center justify-center text-[var(--ink-muted)]">' + (isDarkNow ? sunIconSvg : moonIconSvg) + '</span>' +
+                      '<span>' + (isDarkNow ? "Light Mode" : "Dark Mode") + '</span>' +
+                    '</span>' +
+                    '<span class="w-8 h-4 rounded-full p-0.5 transition-colors flex items-center ' + (isDarkNow ? "brand-grad-bg justify-end" : "bg-[var(--surface-border)] justify-start") + '"><span class="w-3 h-3 rounded-full bg-white shadow-xs"></span></span>' +
+                  '</button>' +
+                  '<button id="acct-demo-mode-btn" type="button" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer transition-colors">' +
+                    '<span class="inline-flex items-center gap-2.5">' +
+                      '<span class="w-4 h-4 flex items-center justify-center text-[var(--ink-muted)]">' + (isDemoClean ? eyeOffSvg : eyeOnSvg) + '</span>' +
+                      '<span>Presentation Mode</span>' +
+                    '</span>' +
+                    '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ' + (isDemoClean ? "brand-grad-bg" : "bg-[var(--surface-muted)] text-[var(--ink-muted)]") + '">' + (isDemoClean ? "ON" : "OFF") + '</span>' +
+                  '</button>' +
+                  '<button id="acct-settings-btn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] cursor-pointer transition-colors">' +
+                    '<svg class="w-4 h-4 text-[var(--ink-muted)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' +
+                    '<span>Settings &amp; Colors</span>' +
+                  '</button>' +
+                '</div>' +
+                '<div class="p-1.5 border-t border-[var(--surface-border)]">' +
+                  '<button id="acct-signout-btn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-500/10 cursor-pointer transition-colors">' +
+                    '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>' +
+                    '<span>Sign out</span>' +
+                  '</button>' +
+                '</div>' +
+              '</div>'
+            : "";
+
           userSlot.innerHTML =
-            '<div class="relative flex items-center gap-1.5 sm:gap-2">' +
-              '<button id="header-search-btn" type="button" aria-label="Quick Search (Ctrl+K)" title="Quick Search (Ctrl+K)" class="btn-press inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 hover:border-[var(--brand-border)] text-[var(--ink-muted)] hover:text-[var(--ink)] shadow-xs cursor-pointer shrink-0">' +
-                '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
-                '<span class="hidden lg:inline text-[11px] font-medium">Search</span>' +
-                '<kbd class="hidden xl:inline text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[var(--surface-muted)] border border-[var(--surface-border)] text-[var(--ink-muted)]">Ctrl K</kbd>' +
+            '<div class="relative flex items-center gap-1">' +
+              '<button id="header-search-btn" type="button" aria-label="Quick Search (Ctrl+K)" title="Search (Ctrl+K)" class="btn-press w-9 h-9 rounded-full hover:bg-[var(--surface-muted)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer shrink-0">' +
+                '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
               '</button>' +
-              '<button id="header-demo-mode-btn" type="button" aria-label="' + (isDemoClean ? "Show Preview Switchers" : "Clean Presentation Mode") + '" title="' + (isDemoClean ? "Presentation Mode ON — Click to show Preview Only switchers" : "Clean Presentation Mode — Hide Preview Only switchers for demos") + '" class="btn-press hidden sm:flex relative w-9 h-9 rounded-full border ' + (isDemoClean ? "brand-grad-bg border-transparent" : "border-[var(--surface-border)] bg-[var(--surface-card)]/90 text-[var(--ink)] hover:border-[var(--brand-border)]") + ' items-center justify-center shadow-xs cursor-pointer shrink-0">' +
-                (isDemoClean ? eyeOffSvg : eyeOnSvg) +
-              '</button>' +
-              '<button id="header-theme-toggle-btn" type="button" aria-label="' + (isDarkNow ? "Switch to Light Mode" : "Switch to Dark Mode") + '" title="' + (isDarkNow ? "Switch to Light Mode" : "Switch to Dark Mode") + '" class="btn-press relative w-9 h-9 rounded-full border border-[var(--surface-border)] ' + (isDarkNow ? "bg-slate-800" : "bg-[var(--surface-card)]/90") + ' hover:border-[var(--brand-border)] flex items-center justify-center text-[var(--ink)] shadow-xs cursor-pointer shrink-0">' +
-                (isDarkNow ? sunIconSvg : moonIconSvg) +
-              '</button>' +
-              '<button id="header-bell-btn" type="button" aria-label="Notifications" aria-expanded="' + (headerBellOpen ? "true" : "false") + '" class="btn-press relative w-9 h-9 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 hover:border-[var(--brand-border)] flex items-center justify-center text-[var(--ink)] shadow-xs cursor-pointer shrink-0">' +
-                '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
+              '<button id="header-bell-btn" type="button" aria-label="Notifications" title="Notifications" aria-expanded="' + (headerBellOpen ? "true" : "false") + '" class="btn-press relative w-9 h-9 rounded-full hover:bg-[var(--surface-muted)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer shrink-0">' +
+                '<svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
                 (unreadNotifs > 0
-                  ? '<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-[var(--surface-card)] tabular-nums">' + (unreadNotifs > 9 ? "9+" : unreadNotifs) + '</span>'
+                  ? '<span class="absolute top-0.5 right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-[var(--surface-card)] tabular-nums">' + (unreadNotifs > 9 ? "9+" : unreadNotifs) + '</span>'
                   : '') +
               '</button>' +
-              '<div title="' + escapeHtml(activeUser + " · " + accessInfo.role + " (" + accessInfo.summary + ")") + '" class="inline-flex items-center sm:gap-2 p-1 sm:pl-1.5 sm:pr-3 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 shadow-xs sm:max-w-[265px] transition-colors hover:border-[var(--brand-border)] shrink-0">' +
-                '<span class="relative w-7 h-7 rounded-full brand-grad-bg text-white flex items-center justify-center text-[11px] font-bold shrink-0 shadow-xs">' +
+              '<button id="header-account-btn" type="button" aria-haspopup="menu" aria-expanded="' + (headerAccountOpen ? "true" : "false") + '" title="' + escapeHtml(activeUser + " · " + accessInfo.role) + '" class="btn-press inline-flex items-center sm:gap-2 p-1 sm:pl-1 sm:pr-2.5 ml-0.5 rounded-full hover:bg-[var(--surface-muted)] transition-colors cursor-pointer shrink-0">' +
+                '<span class="relative w-8 h-8 rounded-full brand-grad-bg text-white flex items-center justify-center text-[11px] font-bold shrink-0 shadow-xs">' +
                   escapeHtml(userInitials) +
                   '<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-[var(--surface-card)]" aria-hidden="true"></span>' +
                 '</span>' +
-                '<span class="hidden sm:block min-w-0 leading-tight">' +
-                  '<span class="flex items-center gap-1.5 min-w-0">' +
-                    '<span class="text-xs font-semibold text-[var(--ink)] truncate">' + escapeHtml(activeUser) + '</span>' +
-                    '<span class="hidden lg:inline-flex items-center gap-0.5 px-1.5 py-px rounded-md text-[9px] font-bold brand-soft border shrink-0 whitespace-nowrap">' +
-                      (isDemoClean ? '<svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' : "") +
-                      escapeHtml(accessInfo.role) +
-                    '</span>' +
-                  '</span>' +
-                  '<span class="hidden md:block text-[10px] font-medium text-[var(--ink-muted)] truncate">' + escapeHtml(isDemoClean ? accessInfo.summary : userSub) + '</span>' +
-                '</span>' +
-              '</div>' +
+                '<span class="hidden sm:inline text-xs font-semibold text-[var(--ink)] max-w-[140px] truncate">' + escapeHtml(activeUser) + '</span>' +
+                '<svg class="hidden sm:inline w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0 transition-transform duration-200 ' + (headerAccountOpen ? "rotate-180" : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
+              '</button>' +
               bellPopoverHtml +
+              accountPopoverHtml +
             '</div>';
         }
 
@@ -4804,19 +4911,25 @@
             }
           ];
 
-          const execInitials = String(state.org.executiveName || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "OB";
+          const orgActorName = getActiveActorName() || state.org.executiveName;
+          const orgActorProf = getStaffProfile(orgActorName);
+          const orgActorTitle = orgActorName === state.org.executiveName
+            ? state.org.executiveTitle
+            : ((orgActorProf && orgActorProf.title) || state.org.executiveTitle);
+          const orgActorRole = getActiveAccessInfo().role;
+          const execInitials = String(orgActorName || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "OB";
           contextHtml =
             '<div class="h-1 w-full brand-grad-bg"></div>' +
             '<div class="p-3.5 space-y-3">' +
               '<div class="flex items-center gap-2.5">' +
                 '<div class="w-9 h-9 rounded-full brand-grad-bg text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-sm">' + escapeHtml(execInitials) + '</div>' +
                 '<div class="min-w-0 flex-1">' +
-                  '<div class="text-sm font-bold text-[var(--ink)] truncate">' + escapeHtml(state.org.executiveName) + '</div>' +
-                  '<span class="inline-flex items-center px-1.5 py-0.5 mt-0.5 rounded-md text-[10px] font-semibold brand-soft border">Organization Admin</span>' +
+                  '<div class="text-sm font-bold text-[var(--ink)] truncate">' + escapeHtml(orgActorName) + '</div>' +
+                  '<span class="inline-flex items-center px-1.5 py-0.5 mt-0.5 rounded-md text-[10px] font-semibold brand-soft border">' + escapeHtml(orgActorRole === "Admin" ? "Organization Admin" : orgActorRole) + '</span>' +
                 '</div>' +
               '</div>' +
               '<div class="pt-2.5 border-t border-[var(--surface-border)] space-y-1.5 text-xs">' +
-                '<div class="flex items-center justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Title</span><span class="font-semibold text-[var(--ink)] text-right truncate">' + escapeHtml(state.org.executiveTitle) + '</span></div>' +
+                '<div class="flex items-start justify-between gap-2"><span class="text-[var(--ink-muted)] shrink-0">Title</span><span class="font-semibold text-[var(--ink)] text-right leading-snug">' + escapeHtml(orgActorTitle) + '</span></div>' +
               '</div>' +
               renderAccessScopeChipsHtml(getActiveAccessInfo()) +
             '</div>';
@@ -11216,6 +11329,144 @@
         );
       }
 
+      function renderSignInScreen() {
+        const el = document.getElementById("signin-screen");
+        if (!el) return;
+        if (!state.isSignedOut) {
+          el.classList.add("hidden");
+          el.innerHTML = "";
+          document.body.style.overflow = "";
+          return;
+        }
+        el.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+        const isDarkNow = getEffectiveCardBgHex() === "#0f172a";
+        const sunSvg = '<svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+        const moonSvg = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+        const personas = [
+          { name: state.org.executiveName, title: "Executive Director", role: "Admin", scope: "All 3 portals", portal: "admin", deptId: "" },
+          { name: "Brian DeWolf", title: "Superintendent of Recreation", role: "Lead Manager", scope: "All 3 portals", portal: "manager", deptId: "rec" },
+          { name: "Jack Glimco", title: "Aquatic Facility Manager", role: "Manager", scope: "My Requests + Department", portal: "manager", deptId: "fac" },
+          { name: "Bob Sleva", title: "Park Supervisor", role: "Supervisor", scope: "My Requests only", portal: "team", deptId: "" },
+          { name: "Gloria Marquez", title: "Lead Custodian", role: "Team", scope: "My Requests only", portal: "team", deptId: "" }
+        ];
+        const msLogoSvg =
+          '<svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 21 21" aria-hidden="true">' +
+            '<rect x="1" y="1" width="9" height="9" fill="#f25022"/>' +
+            '<rect x="11" y="1" width="9" height="9" fill="#7fba00"/>' +
+            '<rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>' +
+            '<rect x="11" y="11" width="9" height="9" fill="#ffb900"/>' +
+          '</svg>';
+        el.innerHTML =
+          '<button id="signin-theme-btn" type="button" aria-label="Toggle dark mode" class="fixed top-4 right-4 z-10 btn-press w-10 h-10 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 backdrop-blur-md flex items-center justify-center text-[var(--ink)] shadow-sm cursor-pointer">' +
+            (isDarkNow ? sunSvg : moonSvg) +
+          '</button>' +
+          '<div class="min-h-full flex items-center justify-center py-6">' +
+            '<div class="signin-card w-full max-w-[440px] rounded-3xl border border-[var(--surface-border)] bg-[var(--surface-card)]/95 backdrop-blur-xl shadow-2xl p-7 sm:p-9 space-y-6">' +
+              '<div class="text-center space-y-3">' +
+                '<div class="brand-logo-wrap flex justify-center">' +
+                  '<img src="https://www.obparks.org/themes/custom/obparks/logo.svg" alt="Oak Brook Park District" class="h-12 w-auto object-contain" />' +
+                '</div>' +
+                '<div class="space-y-1">' +
+                  '<h1 class="font-display text-2xl font-extrabold tracking-tight text-[var(--ink)]">Project &amp; Ticket Hub</h1>' +
+                  '<p class="text-xs text-[var(--ink-muted)]">Sign in with your <strong>@obparks.org</strong> Microsoft account to continue.</p>' +
+                '</div>' +
+              '</div>' +
+
+              '<button id="signin-ms-btn" type="button" class="btn-press w-full h-12 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:border-[var(--brand-border)] hover:shadow-md flex items-center justify-center gap-3 text-sm font-semibold text-[var(--ink)] shadow-xs cursor-pointer transition-all">' +
+                msLogoSvg +
+                '<span>Sign in with Microsoft</span>' +
+              '</button>' +
+
+              (state.signInShowPersonas
+                ? '<div class="space-y-3 pt-2 border-t border-[var(--surface-border)]">' +
+                    '<div class="flex items-center justify-between gap-2">' +
+                      '<span class="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">Demo SSO Accounts</span>' +
+                      '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--surface-muted)] text-[var(--ink-muted)]">Preview Only</span>' +
+                    '</div>' +
+                    '<div class="space-y-1.5">' +
+                      personas.map((p) =>
+                        '<button type="button" data-signin-persona="' + escapeHtml(p.name) + '" data-signin-portal="' + p.portal + '" data-signin-dept="' + escapeHtml(p.deptId) + '" class="signin-role-item w-full text-left px-3 py-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/35 flex items-center gap-3 cursor-pointer">' +
+                          '<span class="w-8 h-8 rounded-full brand-grad-bg text-white flex items-center justify-center text-[11px] font-bold shrink-0">' + escapeHtml(getInitials(p.name)) + '</span>' +
+                          '<div class="min-w-0 flex-1 leading-tight">' +
+                            '<div class="flex items-center justify-between gap-2">' +
+                              '<span class="text-xs font-bold text-[var(--ink)] truncate">' + escapeHtml(p.name) + '</span>' +
+                              '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold brand-soft border shrink-0">' + escapeHtml(p.role) + '</span>' +
+                            '</div>' +
+                            '<div class="text-[10px] text-[var(--ink-muted)] truncate mt-0.5">' + escapeHtml(p.title + " · " + p.scope) + '</div>' +
+                          '</div>' +
+                        '</button>'
+                      ).join("") +
+                    '</div>' +
+                    '<label class="flex items-center gap-2 pt-1 text-[11px] text-[var(--ink-muted)] cursor-pointer select-none">' +
+                      '<input id="signin-enforce-access-chk" type="checkbox"' + (state.signInEnforceAccess ? " checked" : "") + ' class="rounded accent-[var(--brand)] cursor-pointer" />' +
+                      '<span>Preview exact role access only (hides restricted portals)</span>' +
+                    '</label>' +
+                  '</div>'
+                : '<p class="text-center text-[11px] text-[var(--ink-muted)]">Click above to choose a sample @obparks.org role and preview its exact dashboard access.</p>') +
+
+              '<div class="pt-2 text-center text-[10px] text-[var(--ink-muted)] border-t border-[var(--surface-border)]/70">' +
+                'Protected by Oak Brook Park District Microsoft 365 SSO' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        const themeBtn = document.getElementById("signin-theme-btn");
+        if (themeBtn) {
+          themeBtn.addEventListener("click", () => {
+            const darkNow = getEffectiveCardBgHex() === "#0f172a";
+            runThemeTransition(themeBtn, () => {
+              state.surfaceMode = darkNow ? "light" : "dark";
+              saveCurrentPrefsForUser(state.currentStaff);
+              applyTheme();
+              renderSignInScreen();
+            }, "circle");
+          });
+        }
+        const msBtn = document.getElementById("signin-ms-btn");
+        if (msBtn) {
+          msBtn.addEventListener("click", () => {
+            state.signInShowPersonas = true;
+            renderSignInScreen();
+          });
+        }
+        const enforceChk = document.getElementById("signin-enforce-access-chk");
+        if (enforceChk) {
+          enforceChk.addEventListener("change", () => {
+            state.signInEnforceAccess = !!enforceChk.checked;
+          });
+        }
+        el.querySelectorAll("[data-signin-persona]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pName = btn.getAttribute("data-signin-persona");
+            const pPortal = btn.getAttribute("data-signin-portal") || "team";
+            const pDept = btn.getAttribute("data-signin-dept") || "";
+            state.signedInUser = pName;
+            state.currentStaff = pName;
+            persistLastUser(pName);
+            loadUserPrefsIntoState(pName);
+            if (pDept) {
+              state.selectedDeptId = pDept;
+              state.selectedManagerName = pName;
+            }
+            state.portal = pPortal;
+            state.cleanDemoMode = !!state.signInEnforceAccess;
+            document.documentElement.classList.toggle("is-clean-demo", state.cleanDemoMode);
+            try { window.localStorage.setItem(STORAGE_CLEAN_DEMO_KEY, state.cleanDemoMode ? "1" : "0"); } catch (err) {}
+            state.showSettings = false;
+            state.activeTicketId = null;
+            state.activeProofId = null;
+            state.isSignedOut = false;
+            state.signInShowPersonas = false;
+            headerAccountOpen = false;
+            headerBellOpen = false;
+            render();
+            const infoNow = getActiveAccessInfo();
+            showToast("Signed in as " + pName, infoNow.role + " · " + infoNow.summary);
+          });
+        });
+      }
+
       function render() {
         closeCustomSelectPopover(false);
         closeAllActionMenus();
@@ -11229,6 +11480,7 @@
         applyTheme();
         renderHeaderControls();
         renderSidebar();
+        renderSignInScreen();
         const container = document.getElementById("view-container");
         const useFullWidth = !!state.sidebarCollapsed || (!!state.activeProofId && !!state.proofCompareMode);
         container.className = (useFullWidth ? "max-w-none" : "max-w-6xl") + " mx-auto space-y-6";
@@ -13357,6 +13609,7 @@
         const staffSelect = document.getElementById("staff-user-select");
         if (staffSelect) {
           staffSelect.addEventListener("change", (e) => {
+            state.signedInUser = "";
             state.currentStaff = e.target.value;
             persistLastUser(state.currentStaff);
             loadUserPrefsIntoState(state.currentStaff);
@@ -14058,6 +14311,7 @@
             const nextMgrName = sepIdx >= 0 ? raw.slice(sepIdx + 2) : "";
             state.selectedDeptId = nextDeptId;
             state.selectedManagerName = nextMgrName;
+            state.signedInUser = "";
             state.activeTicketId = null;
             state.ticketPauseComposerOpen = false;
             state.deptCategoryFilter = "all";
@@ -16714,10 +16968,32 @@
       document.getElementById("header-user-slot").addEventListener("click", (e) => {
         if (e.target.closest("#header-search-btn")) {
           e.stopPropagation();
+          headerAccountOpen = false;
+          headerBellOpen = false;
           openQuickSearchModal();
           return;
         }
-        if (e.target.closest("#header-demo-mode-btn")) {
+        if (e.target.closest("#header-account-btn")) {
+          e.stopPropagation();
+          headerBellOpen = false;
+          headerAccountOpen = !headerAccountOpen;
+          renderHeaderControls();
+          return;
+        }
+        const acctThemeBtn = e.target.closest("#acct-theme-toggle-btn");
+        if (acctThemeBtn) {
+          e.stopPropagation();
+          const isDarkNow = getEffectiveCardBgHex() === "#0f172a";
+          runThemeTransition(acctThemeBtn, () => {
+            state.surfaceMode = isDarkNow ? "light" : "dark";
+            saveCurrentPrefsForUser(state.currentStaff);
+            applyTheme();
+            renderHeaderControls();
+            renderSidebar();
+          }, "circle");
+          return;
+        }
+        if (e.target.closest("#acct-demo-mode-btn")) {
           e.stopPropagation();
           state.cleanDemoMode = !state.cleanDemoMode;
           document.documentElement.classList.toggle("is-clean-demo", state.cleanDemoMode);
@@ -16732,22 +17008,28 @@
           renderHeaderControls();
           return;
         }
-        const themeToggleBtn = e.target.closest("#header-theme-toggle-btn");
-        if (themeToggleBtn) {
+        if (e.target.closest("#acct-settings-btn")) {
           e.stopPropagation();
-          const isDarkNow = getEffectiveCardBgHex() === "#0f172a";
-          runThemeTransition(themeToggleBtn, () => {
-            state.surfaceMode = isDarkNow ? "light" : "dark";
-            saveCurrentPrefsForUser(state.currentStaff);
-            applyTheme();
-            renderHeaderControls();
-            renderSidebar();
-          }, "circle");
+          headerAccountOpen = false;
+          state.activeTicketId = null;
+          state.activeProofId = null;
+          state.showSettings = true;
+          render();
+          return;
+        }
+        if (e.target.closest("#acct-signout-btn")) {
+          e.stopPropagation();
+          headerAccountOpen = false;
+          headerBellOpen = false;
+          state.signInShowPersonas = false;
+          state.isSignedOut = true;
+          renderSignInScreen();
           return;
         }
         const bellBtn = e.target.closest("#header-bell-btn");
         if (bellBtn) {
           e.stopPropagation();
+          headerAccountOpen = false;
           headerBellOpen = !headerBellOpen;
           renderHeaderControls();
           return;
@@ -16898,9 +17180,14 @@
           headerBellOpen = false;
           renderHeaderControls();
         }
+        if (headerAccountOpen && !e.target.closest("#header-account-btn") && !e.target.closest("#header-account-panel")) {
+          headerAccountOpen = false;
+          renderHeaderControls();
+        }
       });
 
       document.addEventListener("keydown", (e) => {
+        if (state.isSignedOut) return;
         if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
           e.preventDefault();
           openQuickSearchModal();
@@ -16908,8 +17195,9 @@
         }
         if (e.key === "Escape") {
           closeAllActionMenus();
-          if (headerBellOpen) {
+          if (headerBellOpen || headerAccountOpen) {
             headerBellOpen = false;
+            headerAccountOpen = false;
             renderHeaderControls();
           }
           closeModal();
