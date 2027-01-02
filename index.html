@@ -1998,10 +1998,10 @@
 
       const ACCESS_LEVEL_RANK = { Admin: 5, "Lead Manager": 4, Manager: 3, Supervisor: 2, Team: 1 };
       const ACCESS_LEVEL_DEFS = [
-        { id: "Team", label: "Team Member", desc: "Opens tickets, tracks their own requests, and updates tasks assigned to them." },
-        { id: "Supervisor", label: "Supervisor", desc: "Helps oversee department tickets, assigns team tasks, and follows up on overdue items." },
-        { id: "Manager", label: "Manager", desc: "Manages day-to-day department operations, tickets, and assigned staff under a Lead Manager." },
-        { id: "Lead Manager", label: "Lead Manager", desc: "Leads a department or division, oversees Managers & Supervisors, can report to another Lead Manager, and leads cross-department projects." },
+        { id: "Team", label: "Team Member", desc: "My Requests only — opens tickets, tracks their own requests, and updates tasks assigned to them." },
+        { id: "Supervisor", label: "Supervisor", desc: "My Requests only — opens tickets, tracks their own requests, and updates tasks assigned to them." },
+        { id: "Manager", label: "Manager", desc: "My Requests + Department access — manages day-to-day department operations, tickets, and assigned staff." },
+        { id: "Lead Manager", label: "Lead Manager (Head Manager)", desc: "Full Access (My Requests, Department & Organization / Admin) — leads a department or division and cross-department projects." },
         { id: "Admin", label: "Admin", desc: "Full organization access across all departments, team hierarchy, projects, and tickets." }
       ];
 
@@ -3742,7 +3742,7 @@
         flatList.forEach(({ dept: d }) => {
           syncDeptMembers(d);
           const leaders = d.roster.filter(
-            (m) => m.isHead || m.accessLevel === "Lead Manager" || m.accessLevel === "Manager" || m.accessLevel === "Supervisor"
+            (m) => m.isHead || m.accessLevel === "Lead Manager" || m.accessLevel === "Manager"
           );
           if (leaders.length > 0) {
             groups.push({ dept: d, leaders });
@@ -3775,9 +3775,9 @@
 
       function getActiveAccessInfo() {
         const role = getActiveActorRole();
-        const isAdmin = role === "Admin" || role === "Executive";
-        const isManager = isAdmin || role === "Lead Manager" || role === "Manager" || role === "Supervisor";
-        const label = isAdmin ? "Admin" : (isManager ? role : "Team");
+        const isAdmin = role === "Admin" || role === "Executive" || role === "Lead Manager";
+        const isManager = isAdmin || role === "Manager";
+        const label = (role === "Admin" || role === "Executive") ? "Admin" : (role === "Lead Manager" ? "Lead Manager" : (role === "Manager" ? "Manager" : (role === "Supervisor" ? "Supervisor" : "Team")));
         const summary = isAdmin
           ? "Full Access (All 3 portals)"
           : (isManager ? "My Requests + Department" : "My Requests only");
@@ -3799,8 +3799,8 @@
       }
 
       function getPortalRequiredRoleLabel(portalId) {
-        if (portalId === "manager") return "Supervisor, Manager, or Lead Manager";
-        if (portalId === "admin") return "Admin";
+        if (portalId === "manager") return "Manager or Head Manager";
+        if (portalId === "admin") return "Head Manager (Admin)";
         return "Team";
       }
 
@@ -5152,7 +5152,7 @@
         const items = [
           { type: "Action", title: "Open New Ticket", sub: "Submit a new request to any department", keywords: "new ticket create request", run: () => { state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; state.portal = "team"; state.teamTab = "new"; render(); } },
           { type: "View", title: "Manager Overview Dashboard", sub: "Tickets %, Completion Circles, Donut & Team Workload", keywords: "manager overview dashboard circles donut", run: () => { if (state.cleanDemoMode && !canAccessPortal("manager")) { showToast("Access Restricted", "Manager Overview requires " + getPortalRequiredRoleLabel("manager") + " access.", "warning"); return; } state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; state.portal = "manager"; state.managerTab = "overview"; render(); } },
-          { type: "View", title: "Executive Project Overview", sub: "Organization percentages & department comparison", keywords: "organization admin executive overview rollup", run: () => { if (state.cleanDemoMode && !canAccessPortal("admin")) { showToast("Access Restricted", "Organization Overview requires Admin access.", "warning"); return; } state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; state.portal = "admin"; state.adminTab = "rollup"; render(); } },
+          { type: "View", title: "Executive Project Overview", sub: "Organization percentages & department comparison", keywords: "organization admin executive overview rollup", run: () => { if (state.cleanDemoMode && !canAccessPortal("admin")) { showToast("Access Restricted", "Organization Overview requires Head Manager (Admin) access.", "warning"); return; } state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; state.portal = "admin"; state.adminTab = "rollup"; render(); } },
           { type: "View", title: "Schedule Calendar", sub: "View tickets, proofs, and project deadlines by date", keywords: "calendar schedule due dates timeline", run: () => { state.showSettings = false; state.activeTicketId = null; state.activeProofId = null; if (state.portal === "team") state.teamTab = "schedule"; else if (state.portal === "manager") state.managerTab = "schedule"; else state.adminTab = "schedule"; render(); } },
           { type: "View", title: "Settings — Colors & ADA", sub: "Theme colors, display mode, fonts & contrast", keywords: "settings theme dark mode color ada font", run: () => { state.activeTicketId = null; state.activeProofId = null; state.showSettings = true; render(); } }
         ];
