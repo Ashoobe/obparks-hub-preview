@@ -11432,44 +11432,45 @@
             '<div class="signin-card w-full max-w-[960px] rounded-[28px] border border-[var(--surface-border)] bg-[var(--surface-card)]/95 backdrop-blur-xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">' +
 
               // Left Animated Showcase Panel (Code & Chill style)
-              '<div class="hidden lg:flex lg:col-span-6 relative flex-col justify-between p-9 brand-grad-bg overflow-hidden min-h-[560px]">' +
+              '<div class="hidden lg:flex lg:col-span-6 relative flex-col justify-between p-9 brand-grad-bg overflow-hidden min-h-[560px]" style="color:#ffffff !important;">' +
+                '<div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(155deg, rgba(15,23,42,0.22) 0%, rgba(15,23,42,0.12) 48%, rgba(15,23,42,0.34) 100%);"></div>' +
                 '<div class="signin-showcase-grid absolute inset-0 pointer-events-none"></div>' +
                 '<div class="signin-orb absolute -top-20 -right-16 w-64 h-64 rounded-full bg-white/15 blur-3xl pointer-events-none"></div>' +
-                '<div class="signin-orb-2 absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-black/15 blur-3xl pointer-events-none"></div>' +
+                '<div class="signin-orb-2 absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-black/20 blur-3xl pointer-events-none"></div>' +
 
                 '<div class="relative z-10 flex items-center justify-between gap-3 signin-stagger-1">' +
                   '<div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-white/95 shadow-sm">' +
                     '<img src="https://www.obparks.org/themes/custom/obparks/logo.svg" alt="Oak Brook Park District" class="h-7 w-auto object-contain" />' +
                   '</div>' +
-                  '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[10px] font-bold uppercase tracking-wider">' +
+                  '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[10px] font-bold uppercase tracking-wider text-white">' +
                     '<span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>Live Hub' +
                   '</span>' +
                 '</div>' +
 
-                '<div class="relative z-10 space-y-5 my-8">' +
+                '<div class="relative z-10 space-y-5 my-8 text-white">' +
                   '<div class="space-y-2.5 signin-stagger-2">' +
-                    '<h2 class="font-display text-3xl font-extrabold tracking-tight leading-[1.12]">One hub for every park &amp; department.</h2>' +
-                    '<p class="text-sm opacity-90 leading-relaxed max-w-[360px]">Tickets, projects, creative proofs, and schedules — unified in one modern workspace.</p>' +
+                    '<h2 class="font-display text-3xl font-extrabold tracking-tight leading-[1.12] text-white" style="text-shadow:0 1px 12px rgba(15,23,42,0.22);">One hub for every park &amp; department.</h2>' +
+                    '<p class="text-sm text-white/90 leading-relaxed max-w-[360px]">Tickets, projects, creative proofs, and schedules — unified in one modern workspace.</p>' +
                   '</div>' +
 
                   // Floating Glass Metric Cards
                   '<div class="relative pt-2 space-y-3">' +
-                    '<div class="signin-float-a flex items-center gap-3.5 rounded-2xl border border-white/25 bg-white/15 backdrop-blur-md p-3.5 shadow-lg max-w-[300px]">' +
+                    '<div class="signin-float-a flex items-center gap-3.5 rounded-2xl border border-white/25 bg-slate-900/20 backdrop-blur-md p-3.5 shadow-lg max-w-[300px] text-white">' +
                       '<svg class="w-12 h-12 shrink-0 -rotate-90" viewBox="0 0 52 52" aria-hidden="true">' +
-                        '<circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5"/>' +
+                        '<circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="5"/>' +
                         '<circle cx="26" cy="26" r="22" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + ringCirc + '" stroke-dashoffset="' + ringOffset + '" class="signin-ring-arc" style="--ring-target:' + ringOffset + ';"/>' +
                       '</svg>' +
                       '<div class="min-w-0 leading-tight">' +
-                        '<div class="text-lg font-extrabold tabular-nums">' + projAvg + '%</div>' +
-                        '<div class="text-[11px] opacity-85">District projects on track</div>' +
+                        '<div class="text-lg font-extrabold tabular-nums text-white">' + projAvg + '%</div>' +
+                        '<div class="text-[11px] text-white/85">District projects on track</div>' +
                       '</div>' +
                     '</div>' +
 
                     '<div class="flex items-stretch gap-3 max-w-[365px] pl-6">' +
-                      '<div class="signin-float-b flex-1 rounded-2xl border border-white/25 bg-white/15 backdrop-blur-md p-3 shadow-lg">' +
+                      '<div class="signin-float-b flex-1 rounded-2xl border border-white/25 bg-slate-900/20 backdrop-blur-md p-3 shadow-lg text-white">' +
                         '<div class="flex items-center justify-between gap-2 mb-2">' +
-                          '<span class="text-[10px] font-bold uppercase tracking-wide opacity-80">Tickets</span>' +
-                          '<span class="text-sm font-extrabold tabular-nums">' + activeTicketsCount + '</span>' +
+                          '<span class="text-[10px] font-bold uppercase tracking-wide text-white/80">Tickets</span>' +
+                          '<span class="text-sm font-extrabold tabular-nums text-white">' + activeTicketsCount + '</span>' +
                         '</div>' +
                         '<div class="flex items-end gap-1.5 h-8">' +
                           '<span class="signin-spark-bar flex-1 rounded-t-md bg-white/45 h-[42%]"></span>' +
@@ -11479,18 +11480,18 @@
                         '</div>' +
                       '</div>' +
 
-                      '<div class="signin-float-c flex-1 rounded-2xl border border-white/25 bg-white/15 backdrop-blur-md p-3 shadow-lg flex flex-col justify-between">' +
-                        '<span class="text-[10px] font-bold uppercase tracking-wide opacity-80">Proofs</span>' +
+                      '<div class="signin-float-c flex-1 rounded-2xl border border-white/25 bg-slate-900/20 backdrop-blur-md p-3 shadow-lg flex flex-col justify-between text-white">' +
+                        '<span class="text-[10px] font-bold uppercase tracking-wide text-white/80">Proofs</span>' +
                         '<div class="flex items-center gap-2">' +
                           '<span class="w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0 shadow-xs"></span>' +
-                          '<span class="text-xs font-bold leading-tight">' + openProofsCount + ' in review</span>' +
+                          '<span class="text-xs font-bold leading-tight text-white">' + openProofsCount + ' in review</span>' +
                         '</div>' +
                       '</div>' +
                     '</div>' +
                   '</div>' +
                 '</div>' +
 
-                '<div class="relative z-10 pt-4 border-t border-white/20 flex items-center justify-between text-[11px] font-medium opacity-85 signin-stagger-3">' +
+                '<div class="relative z-10 pt-4 border-t border-white/20 flex items-center justify-between text-[11px] font-medium text-white/90 signin-stagger-3">' +
                   '<span>' + totalDepts + ' Departments</span>' +
                   '<span>•</span>' +
                   '<span>' + totalSeats + ' Active Seats</span>' +
