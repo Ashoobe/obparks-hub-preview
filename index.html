@@ -506,32 +506,119 @@
       display: none !important;
     }
 
-    /* Branded Microsoft 365 Sign-In Screen */
+    /* Branded Microsoft 365 Sign-In Screen (Code & Chill animated split-panel style) */
     @keyframes signinFadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
     }
     @keyframes signinCardRise {
-      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      from { opacity: 0; transform: translateY(22px) scale(0.975); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+    @keyframes signinStaggerIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes signinOrbDrift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(18px, -16px) scale(1.08); }
+    }
+    @keyframes signinFloatA {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes signinFloatB {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+    @keyframes signinBarGrow {
+      from { transform: scaleY(0.15); }
+      to { transform: scaleY(1); }
+    }
+    @keyframes signinRingDraw {
+      from { stroke-dashoffset: 138.23; }
+      to { stroke-dashoffset: var(--ring-target, 44); }
+    }
     .signin-overlay {
-      animation: signinFadeIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: signinFadeIn 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
       background:
-        radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--brand) 18%, transparent) 0%, transparent 45%),
-        radial-gradient(circle at 84% 78%, color-mix(in srgb, var(--brand-2) 18%, transparent) 0%, transparent 46%),
+        radial-gradient(circle at 12% 16%, color-mix(in srgb, var(--brand) 16%, transparent) 0%, transparent 44%),
+        radial-gradient(circle at 88% 84%, color-mix(in srgb, var(--brand-2) 16%, transparent) 0%, transparent 46%),
         var(--surface-bg);
     }
     .signin-card {
-      animation: signinCardRise 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: signinCardRise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
+    .signin-showcase-grid {
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(circle at 40% 45%, #000 35%, transparent 88%);
+    }
+    .signin-orb {
+      animation: signinOrbDrift 10s ease-in-out infinite;
+    }
+    .signin-orb-2 {
+      animation: signinOrbDrift 13s ease-in-out infinite reverse;
+    }
+    .signin-float-a {
+      animation: signinStaggerIn 520ms 160ms cubic-bezier(0.16, 1, 0.3, 1) both, signinFloatA 6.5s 700ms ease-in-out infinite;
+    }
+    .signin-float-b {
+      animation: signinStaggerIn 520ms 280ms cubic-bezier(0.16, 1, 0.3, 1) both, signinFloatB 7.8s 850ms ease-in-out infinite;
+    }
+    .signin-float-c {
+      animation: signinStaggerIn 520ms 400ms cubic-bezier(0.16, 1, 0.3, 1) both, signinFloatA 8.4s 1s ease-in-out infinite;
+    }
+    .signin-spark-bar {
+      transform-origin: bottom center;
+      animation: signinBarGrow 680ms 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .signin-ring-arc {
+      animation: signinRingDraw 950ms 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .signin-stagger-1 { animation: signinStaggerIn 460ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .signin-stagger-2 { animation: signinStaggerIn 460ms 210ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .signin-stagger-3 { animation: signinStaggerIn 460ms 300ms cubic-bezier(0.16, 1, 0.3, 1) both; }
     .signin-role-item {
-      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, background-color 160ms ease;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
     }
     .signin-role-item:hover {
+      transform: translateX(3px);
+      border-color: var(--brand-border);
+      background-color: color-mix(in srgb, var(--brand) 7%, var(--surface-card));
+      box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.25);
+    }
+    .signin-ms-btn {
+      position: relative;
+      overflow: hidden;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .signin-ms-btn:hover {
       transform: translateY(-1px);
       border-color: var(--brand-border);
-      background-color: color-mix(in srgb, var(--brand) 6%, var(--surface-card));
+      box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.3);
+    }
+    .signin-ms-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 20%, color-mix(in srgb, var(--brand) 12%, transparent) 50%, transparent 80%);
+      transform: translateX(-120%);
+      transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    .signin-ms-btn:hover::after {
+      transform: translateX(120%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .signin-overlay, .signin-card, .signin-orb, .signin-orb-2,
+      .signin-float-a, .signin-float-b, .signin-float-c,
+      .signin-spark-bar, .signin-ring-arc,
+      .signin-stagger-1, .signin-stagger-2, .signin-stagger-3 {
+        animation: none !important;
+      }
     }
 
     /* Schedule Calendar Day Cells */
@@ -1204,13 +1291,6 @@
     .sidebar-section-label::after {
       background: linear-gradient(90deg, var(--sidebar-divider), transparent) !important;
     }
-    .sidebar-settings-wrap {
-      border-top-color: var(--sidebar-divider) !important;
-    }
-    #open-settings-btn:not(.is-active) {
-      background: var(--sidebar-hover-bg) !important;
-      color: var(--sidebar-fg) !important;
-    }
     .sidebar-nav-icon {
       background: transparent !important;
       border: none !important;
@@ -1417,21 +1497,6 @@
           <div id="sidebar-context-card" class="rounded-2xl border border-white/20 bg-[var(--surface-card)] overflow-hidden shadow-lg">
             <!-- Rendered by JS -->
           </div>
-        </div>
-
-        <div class="sidebar-settings-wrap pt-3 mt-auto border-t border-white/15 shrink-0">
-          <button id="open-settings-btn" type="button" data-tooltip="Settings" title="Settings — Colors, theme & accessibility" class="sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-transparent bg-white/10 text-white text-[13px] font-medium cursor-pointer">
-            <span class="flex items-center gap-2.5 min-w-0">
-              <span class="sidebar-nav-icon w-5 h-5 flex items-center justify-center shrink-0">
-                <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-              </span>
-              <span class="sidebar-hide-collapsed min-w-0 text-left leading-tight">
-                <span class="block font-semibold truncate">Settings</span>
-                <span class="sidebar-settings-meta block text-[10px] opacity-75 truncate">Colors &amp; theme</span>
-              </span>
-            </span>
-            <span class="sidebar-hide-collapsed w-3.5 h-3.5 rounded-full border border-white/50 brand-grad-bg shadow-xs shrink-0"></span>
-          </button>
         </div>
       </aside>
 
@@ -4595,18 +4660,6 @@
               bellPopoverHtml +
               accountPopoverHtml +
             '</div>';
-        }
-
-        const settingsBtn = document.getElementById("open-settings-btn");
-        if (settingsBtn) {
-          const activeSettings = !!state.showSettings;
-          settingsBtn.className = activeSettings
-            ? "sidebar-nav-btn is-active btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-[13px] font-semibold cursor-pointer"
-            : "sidebar-nav-btn btn-press w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border border-transparent bg-white/10 text-white/95 text-[13px] font-medium cursor-pointer";
-          const iconWrap = settingsBtn.querySelector(".sidebar-nav-icon");
-          if (iconWrap) {
-            iconWrap.className = "sidebar-nav-icon w-5 h-5 flex items-center justify-center shrink-0";
-          }
         }
       }
 
@@ -11345,6 +11398,17 @@
         const isDarkNow = getEffectiveCardBgHex() === "#0f172a";
         const sunSvg = '<svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
         const moonSvg = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+        const openProjects = getActiveOpenProjects();
+        const projAvg = openProjects.length
+          ? Math.round(openProjects.reduce((sum, p) => sum + calcProjectStats(p).overallPct, 0) / openProjects.length)
+          : 68;
+        const ringCirc = 138.23; // 2 * pi * 22
+        const ringOffset = (ringCirc * (1 - Math.max(0, Math.min(100, projAvg)) / 100)).toFixed(2);
+        const activeTicketsCount = (state.tickets || []).filter((t) => t.status !== "Scheduled").length;
+        const openProofsCount = (state.proofs || []).filter((p) => p.status !== "Approved").length;
+        const totalDepts = (state.departments || []).length;
+        const totalSeats = (state.departments || []).reduce((sum, d) => sum + (d.roster || []).length, 0);
+
         const personas = [
           { name: state.org.executiveName, title: "Executive Director", role: "Admin", scope: "All 3 portals", portal: "admin", deptId: "" },
           { name: "Brian DeWolf", title: "Superintendent of Recreation", role: "Lead Manager", scope: "All 3 portals", portal: "manager", deptId: "dept-rec" },
@@ -11359,56 +11423,148 @@
             '<rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>' +
             '<rect x="11" y="11" width="9" height="9" fill="#ffb900"/>' +
           '</svg>';
+
         el.innerHTML =
-          '<button id="signin-theme-btn" type="button" aria-label="Toggle dark mode" class="fixed top-4 right-4 z-10 btn-press w-10 h-10 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 backdrop-blur-md flex items-center justify-center text-[var(--ink)] shadow-sm cursor-pointer">' +
+          '<button id="signin-theme-btn" type="button" aria-label="Toggle dark mode" title="' + (isDarkNow ? "Switch to Light Mode" : "Switch to Dark Mode") + '" class="fixed top-4 right-4 z-20 btn-press w-10 h-10 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)]/90 backdrop-blur-md flex items-center justify-center text-[var(--ink)] shadow-sm cursor-pointer">' +
             (isDarkNow ? sunSvg : moonSvg) +
           '</button>' +
           '<div class="min-h-full flex items-center justify-center py-6">' +
-            '<div class="signin-card w-full max-w-[440px] rounded-3xl border border-[var(--surface-border)] bg-[var(--surface-card)]/95 backdrop-blur-xl shadow-2xl p-7 sm:p-9 space-y-6">' +
-              '<div class="text-center space-y-3">' +
-                '<div class="brand-logo-wrap flex justify-center">' +
-                  '<img src="https://www.obparks.org/themes/custom/obparks/logo.svg" alt="Oak Brook Park District" class="h-12 w-auto object-contain" />' +
+            '<div class="signin-card w-full max-w-[960px] rounded-[28px] border border-[var(--surface-border)] bg-[var(--surface-card)]/95 backdrop-blur-xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">' +
+
+              // Left Animated Showcase Panel (Code & Chill style)
+              '<div class="hidden lg:flex lg:col-span-6 relative flex-col justify-between p-9 brand-grad-bg overflow-hidden min-h-[560px]">' +
+                '<div class="signin-showcase-grid absolute inset-0 pointer-events-none"></div>' +
+                '<div class="signin-orb absolute -top-20 -right-16 w-64 h-64 rounded-full bg-white/15 blur-3xl pointer-events-none"></div>' +
+                '<div class="signin-orb-2 absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-black/15 blur-3xl pointer-events-none"></div>' +
+
+                '<div class="relative z-10 flex items-center justify-between gap-3 signin-stagger-1">' +
+                  '<div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-white/95 shadow-sm">' +
+                    '<img src="https://www.obparks.org/themes/custom/obparks/logo.svg" alt="Oak Brook Park District" class="h-7 w-auto object-contain" />' +
+                  '</div>' +
+                  '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[10px] font-bold uppercase tracking-wider">' +
+                    '<span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>Live Hub' +
+                  '</span>' +
                 '</div>' +
-                '<div class="space-y-1">' +
-                  '<h1 class="font-display text-2xl font-extrabold tracking-tight text-[var(--ink)]">Project &amp; Ticket Hub</h1>' +
-                  '<p class="text-xs text-[var(--ink-muted)]">Sign in with your <strong>@obparks.org</strong> Microsoft account to continue.</p>' +
+
+                '<div class="relative z-10 space-y-5 my-8">' +
+                  '<div class="space-y-2.5 signin-stagger-2">' +
+                    '<h2 class="font-display text-3xl font-extrabold tracking-tight leading-[1.12]">One hub for every park &amp; department.</h2>' +
+                    '<p class="text-sm opacity-90 leading-relaxed max-w-[360px]">Tickets, projects, creative proofs, and schedules — unified in one modern workspace.</p>' +
+                  '</div>' +
+
+                  // Floating Glass Metric Cards
+                  '<div class="relative pt-2 space-y-3">' +
+                    '<div class="signin-float-a flex items-center gap-3.5 rounded-2xl border border-white/25 bg-white/15 backdrop-blur-md p-3.5 shadow-lg max-w-[300px]">' +
+                      '<svg class="w-12 h-12 shrink-0 -rotate-90" viewBox="0 0 52 52" aria-hidden="true">' +
+                        '<circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5"/>' +
+                        '<circle cx="26" cy="26" r="22" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + ringCirc + '" stroke-dashoffset="' + ringOffset + '" class="signin-ring-arc" style="--ring-target:' + ringOffset + ';"/>' +
+                      '</svg>' +
+                      '<div class="min-w-0 leading-tight">' +
+                        '<div class="text-lg font-extrabold tabular-nums">' + projAvg + '%</div>' +
+                        '<div class="text-[11px] opacity-85">District projects on track</div>' +
+                      '</div>' +
+                    '</div>' +
+
+                    '<div class="flex items-stretch gap-3 max-w-[365px] pl-6">' +
+                      '<div class="signin-float-b flex-1 rounded-2xl border border-white/25 bg-white/15 backdrop-blur-md p-3 shadow-lg">' +
+                        '<div class="flex items-center justify-between gap-2 mb-2">' +
+                          '<span class="text-[10px] font-bold uppercase tracking-wide opacity-80">Tickets</span>' +
+                          '<span class="text-sm font-extrabold tabular-nums">' + activeTicketsCount + '</span>' +
+                        '</div>' +
+                        '<div class="flex items-end gap-1.5 h-8">' +
+                          '<span class="signin-spark-bar flex-1 rounded-t-md bg-white/45 h-[42%]"></span>' +
+                          '<span class="signin-spark-bar flex-1 rounded-t-md bg-white/60 h-[66%]"></span>' +
+                          '<span class="signin-spark-bar flex-1 rounded-t-md bg-white/75 h-[54%]"></span>' +
+                          '<span class="signin-spark-bar flex-1 rounded-t-md bg-white h-[100%]"></span>' +
+                        '</div>' +
+                      '</div>' +
+
+                      '<div class="signin-float-c flex-1 rounded-2xl border border-white/25 bg-white/15 backdrop-blur-md p-3 shadow-lg flex flex-col justify-between">' +
+                        '<span class="text-[10px] font-bold uppercase tracking-wide opacity-80">Proofs</span>' +
+                        '<div class="flex items-center gap-2">' +
+                          '<span class="w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0 shadow-xs"></span>' +
+                          '<span class="text-xs font-bold leading-tight">' + openProofsCount + ' in review</span>' +
+                        '</div>' +
+                      '</div>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="relative z-10 pt-4 border-t border-white/20 flex items-center justify-between text-[11px] font-medium opacity-85 signin-stagger-3">' +
+                  '<span>' + totalDepts + ' Departments</span>' +
+                  '<span>•</span>' +
+                  '<span>' + totalSeats + ' Active Seats</span>' +
+                  '<span>•</span>' +
+                  '<span>Role-based Access</span>' +
                 '</div>' +
               '</div>' +
 
-              '<button id="signin-ms-btn" type="button" class="btn-press w-full h-12 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] hover:border-[var(--brand-border)] hover:shadow-md flex items-center justify-center gap-3 text-sm font-semibold text-[var(--ink)] shadow-xs cursor-pointer transition-all">' +
-                msLogoSvg +
-                '<span>Sign in with Microsoft</span>' +
-              '</button>' +
+              // Right Crisp Sign-In Form Panel
+              '<div class="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-center space-y-6 bg-[var(--surface-card)]">' +
+                '<div class="space-y-2.5 signin-stagger-1">' +
+                  '<div class="brand-logo-wrap flex lg:hidden justify-center pb-2">' +
+                    '<img src="https://www.obparks.org/themes/custom/obparks/logo.svg" alt="Oak Brook Park District" class="h-11 w-auto object-contain" />' +
+                  '</div>' +
+                  '<div class="text-center lg:text-left space-y-1.5">' +
+                    '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider brand-soft border">Oak Brook Park District</span>' +
+                    '<h1 class="font-display text-2xl sm:text-[28px] font-extrabold tracking-tight text-[var(--ink)]">' + (state.signInShowPersonas ? "Choose an account" : "Welcome back") + '</h1>' +
+                    '<p class="text-xs sm:text-[13px] text-[var(--ink-muted)] leading-relaxed">' +
+                      (state.signInShowPersonas
+                        ? "Select a sample <strong>@obparks.org</strong> role to preview its exact dashboard permissions."
+                        : "Sign in to Project &amp; Ticket Hub with your <strong>@obparks.org</strong> Microsoft account.") +
+                    '</p>' +
+                  '</div>' +
+                '</div>' +
 
-              (state.signInShowPersonas
-                ? '<div class="space-y-3 pt-2 border-t border-[var(--surface-border)]">' +
-                    '<div class="flex items-center justify-between gap-2">' +
-                      '<span class="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">Demo SSO Accounts</span>' +
-                      '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--surface-muted)] text-[var(--ink-muted)]">Preview Only</span>' +
-                    '</div>' +
-                    '<div class="space-y-1.5">' +
-                      personas.map((p) =>
-                        '<button type="button" data-signin-persona="' + escapeHtml(p.name) + '" data-signin-portal="' + p.portal + '" data-signin-dept="' + escapeHtml(p.deptId) + '" class="signin-role-item w-full text-left px-3 py-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/35 flex items-center gap-3 cursor-pointer">' +
-                          '<span class="w-8 h-8 rounded-full brand-grad-bg text-white flex items-center justify-center text-[11px] font-bold shrink-0">' + escapeHtml(getInitials(p.name)) + '</span>' +
-                          '<div class="min-w-0 flex-1 leading-tight">' +
-                            '<div class="flex items-center justify-between gap-2">' +
-                              '<span class="text-xs font-bold text-[var(--ink)] truncate">' + escapeHtml(p.name) + '</span>' +
-                              '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold brand-soft border shrink-0">' + escapeHtml(p.role) + '</span>' +
+                (state.signInShowPersonas
+                  ? '<div class="space-y-3 signin-stagger-2">' +
+                      '<div class="space-y-1.5">' +
+                        personas.map((p) =>
+                          '<button type="button" data-signin-persona="' + escapeHtml(p.name) + '" data-signin-portal="' + p.portal + '" data-signin-dept="' + escapeHtml(p.deptId) + '" class="signin-role-item w-full text-left px-3 py-2.5 rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/30 flex items-center gap-3 cursor-pointer">' +
+                            '<span class="w-9 h-9 rounded-full brand-grad-bg text-white flex items-center justify-center text-[11px] font-bold shrink-0 shadow-xs">' + escapeHtml(getInitials(p.name)) + '</span>' +
+                            '<div class="min-w-0 flex-1 leading-tight">' +
+                              '<div class="flex items-center justify-between gap-2">' +
+                                '<span class="text-xs font-bold text-[var(--ink)] truncate">' + escapeHtml(p.name) + '</span>' +
+                                '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold brand-soft border shrink-0">' + escapeHtml(p.role) + '</span>' +
+                              '</div>' +
+                              '<div class="text-[10px] text-[var(--ink-muted)] truncate mt-0.5">' + escapeHtml(p.title + " · " + p.scope) + '</div>' +
                             '</div>' +
-                            '<div class="text-[10px] text-[var(--ink-muted)] truncate mt-0.5">' + escapeHtml(p.title + " · " + p.scope) + '</div>' +
-                          '</div>' +
-                        '</button>'
-                      ).join("") +
-                    '</div>' +
-                    '<label class="flex items-center gap-2 pt-1 text-[11px] text-[var(--ink-muted)] cursor-pointer select-none">' +
-                      '<input id="signin-enforce-access-chk" type="checkbox"' + (state.signInEnforceAccess ? " checked" : "") + ' class="rounded accent-[var(--brand)] cursor-pointer" />' +
-                      '<span>Preview exact role access only (hides restricted portals)</span>' +
-                    '</label>' +
-                  '</div>'
-                : '<p class="text-center text-[11px] text-[var(--ink-muted)]">Click above to choose a sample @obparks.org role and preview its exact dashboard access.</p>') +
+                          '</button>'
+                        ).join("") +
+                      '</div>' +
+                      '<div class="flex items-center justify-between gap-3 pt-1">' +
+                        '<label class="flex items-center gap-2 text-[11px] text-[var(--ink-muted)] cursor-pointer select-none">' +
+                          '<input id="signin-enforce-access-chk" type="checkbox"' + (state.signInEnforceAccess ? " checked" : "") + ' class="rounded accent-[var(--brand)] cursor-pointer" />' +
+                          '<span>Show only this role&#39;s access</span>' +
+                        '</label>' +
+                        '<button id="signin-back-btn" type="button" class="text-[11px] font-semibold text-[var(--brand-on-card)] hover:underline cursor-pointer shrink-0">← Back</button>' +
+                      '</div>' +
+                    '</div>'
+                  : '<div class="space-y-4 signin-stagger-2">' +
+                      '<button id="signin-ms-btn" type="button" class="signin-ms-btn btn-press w-full h-12 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-card)] flex items-center justify-center gap-3 text-sm font-semibold text-[var(--ink)] shadow-xs cursor-pointer">' +
+                        msLogoSvg +
+                        '<span>Sign in with Microsoft</span>' +
+                      '</button>' +
+                      '<div class="grid grid-cols-3 gap-2 text-center pt-1">' +
+                        '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/35 px-2 py-2.5">' +
+                          '<div class="text-[11px] font-bold text-[var(--ink)]">Requests</div>' +
+                          '<div class="text-[10px] text-[var(--ink-muted)]">Team &amp; Sup.</div>' +
+                        '</div>' +
+                        '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/35 px-2 py-2.5">' +
+                          '<div class="text-[11px] font-bold text-[var(--ink)]">Department</div>' +
+                          '<div class="text-[10px] text-[var(--ink-muted)]">Managers</div>' +
+                        '</div>' +
+                        '<div class="rounded-xl border border-[var(--surface-border)] bg-[var(--surface-muted)]/35 px-2 py-2.5">' +
+                          '<div class="text-[11px] font-bold text-[var(--ink)]">Organization</div>' +
+                          '<div class="text-[10px] text-[var(--ink-muted)]">Head Mgrs</div>' +
+                        '</div>' +
+                      '</div>' +
+                    '</div>') +
 
-              '<div class="pt-2 text-center text-[10px] text-[var(--ink-muted)] border-t border-[var(--surface-border)]/70">' +
-                'Protected by Oak Brook Park District Microsoft 365 SSO' +
+                '<div class="pt-4 border-t border-[var(--surface-border)]/70 flex items-center justify-between gap-2 text-[10px] text-[var(--ink-muted)] signin-stagger-3">' +
+                  '<span class="inline-flex items-center gap-1.5"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Microsoft 365 SSO</span>' +
+                  '<span>@obparks.org</span>' +
+                '</div>' +
               '</div>' +
             '</div>' +
           '</div>';
@@ -11429,6 +11585,13 @@
         if (msBtn) {
           msBtn.addEventListener("click", () => {
             state.signInShowPersonas = true;
+            renderSignInScreen();
+          });
+        }
+        const backBtn = document.getElementById("signin-back-btn");
+        if (backBtn) {
+          backBtn.addEventListener("click", () => {
+            state.signInShowPersonas = false;
             renderSignInScreen();
           });
         }
@@ -17135,15 +17298,6 @@
         if (state.portal === "team") state.teamTab = tab;
         else if (state.portal === "manager") state.managerTab = tab;
         else state.adminTab = tab;
-        closeMobileSidebar();
-        render();
-      });
-
-      document.getElementById("open-settings-btn").addEventListener("click", () => {
-        state.activeTicketId = null;
-        state.activeProofId = null;
-        state.ticketPauseComposerOpen = false;
-        state.showSettings = true;
         closeMobileSidebar();
         render();
       });
