@@ -612,6 +612,215 @@
     .signin-ms-btn:hover::after {
       transform: translateX(120%);
     }
+
+    /* Code & Chill 3D Flipping Search Bar (scry) */
+    .scry-host {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      width: min(410px, calc(100vw - 24px));
+      z-index: 70;
+      pointer-events: none;
+      --scry-ease: cubic-bezier(.55, .08, .4, .95);
+      --scry-w: 410px;
+      --scry-h: 48px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 160ms ease, visibility 0s linear 540ms;
+    }
+    .scry-host.is-mounted {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 120ms ease, visibility 0s linear 0s;
+    }
+    .scry-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.14);
+      backdrop-filter: blur(2px);
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 320ms ease;
+      pointer-events: none;
+    }
+    .scry-host.is-open .scry-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .scry__seat {
+      position: relative;
+      width: 100%;
+      height: var(--scry-h);
+      perspective: calc(var(--scry-w) * 3.3);
+    }
+    .scry__shadow {
+      position: absolute;
+      inset: 6px 10px -4px 10px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.22);
+      filter: blur(12px);
+      opacity: 0;
+      transform: scaleY(0.5);
+      pointer-events: none;
+      transition: opacity 0.42s var(--scry-ease), transform 0.53s var(--scry-ease);
+    }
+    .scry-host.is-open .scry__shadow {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+    .scry__field {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      background: var(--surface-card);
+      border: 1px solid var(--surface-border);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      transform-origin: 50% 50%;
+      transform: rotateX(-90deg);
+      transition: transform 0.53s var(--scry-ease);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      backface-visibility: hidden;
+    }
+    .scry-host.is-open .scry__field {
+      transform: rotateX(0deg);
+    }
+    .scry__sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 55%, rgba(15, 23, 42, 0.08) 100%);
+      opacity: 0.7;
+      transition: opacity 0.53s var(--scry-ease);
+    }
+    .scry-host.is-open .scry__sheen {
+      opacity: 0;
+    }
+    .scry__input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      padding: 0 56px 0 20px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .scry__input::placeholder {
+      color: var(--ink-muted);
+      opacity: 0.85;
+    }
+    .scry__btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 3;
+      background: var(--surface-card);
+      color: #0f172a;
+      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.35);
+      transform: translateX(calc((var(--scry-w) - 48px) * -0.5));
+      transition: transform 0.53s var(--scry-ease), background-color 260ms ease, color 260ms ease, box-shadow 260ms ease;
+    }
+    .scry-host.is-open .scry__btn {
+      transform: translateX(0);
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.45);
+    }
+    #app-shell[data-surface="dark"] .scry-host.is-open .scry__btn {
+      background: var(--brand);
+      color: var(--brand-fg);
+    }
+    .scry__btn:hover {
+      background: var(--brand);
+      color: var(--brand-fg);
+    }
+    .scry__icon-wrap {
+      position: relative;
+      width: 17px;
+      height: 17px;
+    }
+    .scry__icon-wrap svg {
+      position: absolute;
+      inset: 0;
+      width: 17px;
+      height: 17px;
+      transition: transform 320ms var(--scry-ease), opacity 220ms ease;
+    }
+    .scry__icon-x {
+      opacity: 0;
+      transform: rotate(-90deg) scale(0.5);
+    }
+    .scry-host.is-open .scry__icon-search {
+      opacity: 0;
+      transform: rotate(90deg) scale(0.5);
+    }
+    .scry-host.is-open .scry__icon-x {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+    .scry-results-panel {
+      margin-top: 8px;
+      border-radius: 18px;
+      border: 1px solid var(--surface-border);
+      background: var(--surface-card);
+      box-shadow: 0 22px 46px -14px rgba(15, 23, 42, 0.28);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.985);
+      transform-origin: top center;
+      pointer-events: none;
+      transition: opacity 280ms 140ms var(--scry-ease), transform 340ms 120ms var(--scry-ease);
+    }
+    .scry-host.is-open .scry-results-panel {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    /* Idle header search icon hover invert (matches reel!) */
+    #header-search-btn {
+      transition: background-color 220ms ease, color 220ms ease, transform 180ms ease, box-shadow 220ms ease;
+    }
+    #header-search-btn:hover {
+      background: #0f172a !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.45);
+    }
+    #app-shell[data-surface="dark"] #header-search-btn:hover {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    @media (max-width: 639px) {
+      .scry-host {
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        --scry-w: calc(100vw - 24px);
+      }
+      .scry__btn {
+        transform: translateX(0);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .scry-host, .scry-backdrop, .scry__shadow, .scry__field,
+      .scry__sheen, .scry__btn, .scry__icon-wrap svg, .scry-results-panel {
+        transition: none !important;
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
       .signin-overlay, .signin-card, .signin-orb, .signin-orb-2,
       .signin-float-a, .signin-float-b, .signin-float-c,
@@ -1469,6 +1678,30 @@
         </div>
       </div>
       <div id="route-progress-bar" aria-hidden="true"></div>
+      <!-- Code & Chill 3D Flipping Search Bar (scry) -->
+      <div id="scry-search-host" class="scry-host" role="dialog" aria-modal="false" aria-label="Quick Search">
+        <div id="scry-backdrop" class="scry-backdrop"></div>
+        <div class="scry__seat">
+          <span class="scry__shadow" aria-hidden="true"></span>
+          <div class="scry__field">
+            <span class="scry__sheen" aria-hidden="true"></span>
+            <input id="scry-search-input" type="search" class="scry__input" placeholder="Search tickets, projects, proofs..." autocomplete="off" />
+          </div>
+          <button id="scry-action-btn" type="button" class="scry__btn" aria-label="Close search">
+            <span class="scry__icon-wrap" aria-hidden="true">
+              <svg class="scry__icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <svg class="scry__icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </span>
+          </button>
+        </div>
+        <div class="scry-results-panel">
+          <div id="scry-results-list" class="max-h-[340px] overflow-y-auto thin-scroll p-2 space-y-1"></div>
+          <div class="px-3.5 py-2 border-t border-[var(--surface-border)] bg-[var(--surface-muted)]/35 flex items-center justify-between text-[10px] text-[var(--ink-muted)]">
+            <span>↑↓ Navigate · Enter Open · Esc Close</span>
+            <span id="scry-status-readout" class="font-mono font-semibold truncate max-w-[160px]">Ctrl K</span>
+          </div>
+        </div>
+      </div>
     </header>
 
     <!-- Main Layout -->
@@ -5378,76 +5611,150 @@
         return items;
       }
 
-      function openQuickSearchModal() {
-        const allItems = buildQuickSearchItems();
-        let activeIdx = 0;
-        let filtered = allItems.slice(0, 12);
-        const bodyHtml =
-          '<div class="space-y-3">' +
-            '<div class="relative">' +
-              '<input id="cmd-search-input" type="search" placeholder="Search tickets, projects, proofs, people, or views..." autocomplete="off" class="w-full h-11 px-4 rounded-xl border border-[var(--brand-border)] bg-[var(--surface-card)] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[var(--brand)]" />' +
+      let scryOpen = false;
+      let scryCloseTimer = null;
+      let scryAllItems = [];
+      let scryFiltered = [];
+      let scryActiveIdx = 0;
+
+      function updateScryButtonLabel() {
+        const btn = document.getElementById("scry-action-btn");
+        const inp = document.getElementById("scry-search-input");
+        if (!btn) return;
+        const hasText = !!(inp && inp.value.trim().length > 0);
+        const label = !scryOpen ? "Search" : (hasText ? "Clear search" : "Close search");
+        btn.setAttribute("aria-label", label);
+        btn.setAttribute("title", label);
+      }
+
+      function renderScryResults() {
+        const listEl = document.getElementById("scry-results-list");
+        const readout = document.getElementById("scry-status-readout");
+        const inp = document.getElementById("scry-search-input");
+        if (!listEl) return;
+        const q = inp ? inp.value.trim() : "";
+        if (readout) readout.textContent = q ? ('"' + q + '" · ' + scryFiltered.length) : "Ctrl K";
+        if (scryFiltered.length === 0) {
+          listEl.innerHTML = '<div class="py-8 text-center text-xs text-[var(--ink-muted)]">No matching tickets, projects, proofs, or people.</div>';
+          return;
+        }
+        listEl.innerHTML = scryFiltered.map((it, i) =>
+          '<button type="button" data-scry-idx="' + i + '" class="cmd-palette-item w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 cursor-pointer ' + (i === scryActiveIdx ? "is-active" : "") + '">' +
+            '<div class="min-w-0">' +
+              '<div class="text-xs font-bold text-[var(--ink)] truncate">' + escapeHtml(it.title) + '</div>' +
+              '<div class="text-[11px] text-[var(--ink-muted)] truncate mt-0.5">' + escapeHtml(it.sub) + '</div>' +
             '</div>' +
-            '<div id="cmd-search-results" class="max-h-80 overflow-y-auto thin-scroll divide-y divide-[var(--surface-border)] rounded-xl border border-[var(--surface-border)]"></div>' +
-            '<div class="flex items-center justify-between text-[11px] text-[var(--ink-muted)] px-1">' +
-              '<span>Use ↑ ↓ to navigate · Enter to open · Esc to close</span>' +
-              '<span class="font-mono">Ctrl+K</span>' +
-            '</div>' +
-          '</div>';
-        openModal("Quick Search", bodyHtml, () => {
-          const inp = document.getElementById("cmd-search-input");
-          const resEl = document.getElementById("cmd-search-results");
-          const draw = () => {
-            if (!resEl) return;
-            if (filtered.length === 0) {
-              resEl.innerHTML = '<div class="p-6 text-center text-xs text-[var(--ink-muted)]">No matching tickets, projects, proofs, or people.</div>';
-              return;
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold brand-soft border shrink-0">' + escapeHtml(it.type) + '</span>' +
+          '</button>'
+        ).join("");
+        listEl.querySelectorAll("[data-scry-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const chosen = scryFiltered[Number(btn.getAttribute("data-scry-idx"))];
+            if (chosen && chosen.run) {
+              closeScrySearch();
+              chosen.run();
             }
-            resEl.innerHTML = filtered.map((it, i) =>
-              '<button type="button" data-cmd-idx="' + i + '" class="cmd-palette-item w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--surface-muted)] ' + (i === activeIdx ? "is-active" : "") + '">' +
-                '<div class="min-w-0">' +
-                  '<div class="text-xs font-bold text-[var(--ink)] truncate">' + escapeHtml(it.title) + '</div>' +
-                  '<div class="text-[11px] text-[var(--ink-muted)] truncate">' + escapeHtml(it.sub) + '</div>' +
-                '</div>' +
-                '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold brand-soft border shrink-0">' + escapeHtml(it.type) + '</span>' +
-              '</button>'
-            ).join("");
-            resEl.querySelectorAll("[data-cmd-idx]").forEach((btn) => {
-              btn.addEventListener("click", () => {
-                const chosen = filtered[Number(btn.getAttribute("data-cmd-idx"))];
-                closeModal();
-                if (chosen && chosen.run) chosen.run();
-              });
-            });
-          };
-          draw();
-          if (inp) {
+          });
+        });
+      }
+
+      function closeScrySearch() {
+        const host = document.getElementById("scry-search-host");
+        const inp = document.getElementById("scry-search-input");
+        if (!host || !scryOpen) return;
+        scryOpen = false;
+        host.classList.remove("is-open");
+        updateScryButtonLabel();
+        if (scryCloseTimer) clearTimeout(scryCloseTimer);
+        scryCloseTimer = setTimeout(() => {
+          if (!scryOpen) {
+            host.classList.remove("is-mounted");
+            if (inp) inp.value = "";
+          }
+        }, 560);
+      }
+
+      function openQuickSearchModal() {
+        const host = document.getElementById("scry-search-host");
+        const inp = document.getElementById("scry-search-input");
+        if (!host || !inp) return;
+        if (scryCloseTimer) { clearTimeout(scryCloseTimer); scryCloseTimer = null; }
+        if (window.innerWidth >= 640) {
+          const w = Math.min(410, window.innerWidth - 32);
+          host.style.setProperty("--scry-w", w + "px");
+          host.style.width = w + "px";
+          host.style.left = "auto";
+          host.style.right = "16px";
+          const hdr = document.getElementById("app-header");
+          const topY = hdr ? Math.max(10, Math.round((hdr.getBoundingClientRect().height - 48) / 2)) : 12;
+          host.style.top = topY + "px";
+        } else {
+          host.style.top = "10px";
+          host.style.left = "12px";
+          host.style.right = "12px";
+          host.style.width = "";
+          host.style.setProperty("--scry-w", (window.innerWidth - 24) + "px");
+        }
+        scryAllItems = buildQuickSearchItems();
+        scryFiltered = scryAllItems.slice(0, 12);
+        scryActiveIdx = 0;
+        renderScryResults();
+        host.classList.add("is-mounted");
+        void host.offsetWidth;
+        scryOpen = true;
+        host.classList.add("is-open");
+        updateScryButtonLabel();
+        setTimeout(() => { if (scryOpen) inp.focus(); }, 120);
+      }
+
+      function initScrySearchBindings() {
+        const inp = document.getElementById("scry-search-input");
+        const btn = document.getElementById("scry-action-btn");
+        const bd = document.getElementById("scry-backdrop");
+        if (!inp || !btn) return;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (!scryOpen) { openQuickSearchModal(); return; }
+          if (inp.value.trim().length > 0) {
+            inp.value = "";
+            scryFiltered = scryAllItems.slice(0, 12);
+            scryActiveIdx = 0;
+            renderScryResults();
+            updateScryButtonLabel();
             inp.focus();
-            inp.addEventListener("input", () => {
-              const q = inp.value.trim().toLowerCase();
-              filtered = !q
-                ? allItems.slice(0, 12)
-                : allItems.filter((it) => (it.title + " " + it.sub + " " + it.type + " " + (it.keywords || "")).toLowerCase().includes(q)).slice(0, 16);
-              activeIdx = 0;
-              draw();
-            });
-            inp.addEventListener("keydown", (e) => {
-              if (e.key === "ArrowDown") {
-                e.preventDefault();
-                if (filtered.length) activeIdx = (activeIdx + 1) % filtered.length;
-                draw();
-              } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                if (filtered.length) activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
-                draw();
-              } else if (e.key === "Enter") {
-                e.preventDefault();
-                const chosen = filtered[activeIdx];
-                if (chosen && chosen.run) {
-                  closeModal();
-                  chosen.run();
-                }
-              }
-            });
+            return;
+          }
+          closeScrySearch();
+        });
+        if (bd) bd.addEventListener("click", () => closeScrySearch());
+        inp.addEventListener("input", () => {
+          const q = inp.value.trim().toLowerCase();
+          scryFiltered = !q
+            ? scryAllItems.slice(0, 12)
+            : scryAllItems.filter((it) => (it.title + " " + it.sub + " " + it.type + " " + (it.keywords || "")).toLowerCase().includes(q)).slice(0, 16);
+          scryActiveIdx = 0;
+          renderScryResults();
+          updateScryButtonLabel();
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (scryFiltered.length) scryActiveIdx = (scryActiveIdx + 1) % scryFiltered.length;
+            renderScryResults();
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            if (scryFiltered.length) scryActiveIdx = (scryActiveIdx - 1 + scryFiltered.length) % scryFiltered.length;
+            renderScryResults();
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            const chosen = scryFiltered[scryActiveIdx];
+            if (chosen && chosen.run) {
+              closeScrySearch();
+              chosen.run();
+            }
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            closeScrySearch();
           }
         });
       }
@@ -17371,6 +17678,10 @@
         }
         if (e.key === "Escape") {
           closeAllActionMenus();
+          if (scryOpen) {
+            closeScrySearch();
+            return;
+          }
           if (headerBellOpen || headerAccountOpen) {
             headerBellOpen = false;
             headerAccountOpen = false;
@@ -17456,6 +17767,7 @@
       }
       loadUserPrefsIntoState(state.currentStaff);
       runScheduledAutoOpenSweep(true);
+      initScrySearchBindings();
       render();
       updateHeaderHeight();
       handleWindowScroll();
